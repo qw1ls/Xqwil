@@ -27,8 +27,14 @@ https://raw.githubusercontent.com/LimeHi/LimeVPN/refs/heads/main/whitelist.txt
 https://gidroksi.fun/black-list
 https://raw.githubusercontent.com/WSJuJuB01/WSVPN/refs/heads/main/sub.txt
 https://raw.githubusercontent.com/FLAT447/v2ray-lists/refs/heads/main/BLACK_FULL.txt
+https://hub.mos.ru/rkp/sub-roskompozor/raw/main/bl
+https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub
+https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl
+https://hub.mos.ru/akelladejavu/bunker/-/raw/main/BLWL_MIX.txt
 
 # white list
+https://sub.vlessfo.ru/vlessforu/working_configs.txt
+https://hub.mos.ru/rkp/sub-roskompozor/raw/main/wl
 https://raw.githubusercontent.com/ksenkovsolo/HardVPN-bypass-WhiteLists-/refs/heads/main/vpn-lte/best_keys.txt
 https://gidroksi.fun/white-list
 https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_WHITE.txt
