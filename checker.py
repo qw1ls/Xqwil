@@ -20,7 +20,7 @@ import uuid
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
-from typing import Optional
+from typing import Any, Optional
 
 import requests
 import urllib3
@@ -29,6 +29,7 @@ from urllib3.util.retry import Retry
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+SOURCES_FILE = os.getenv("SOURCES_FILE", "sources.txt").strip()
 SOURCES_LIST_URL = os.getenv(
     "SOURCES_LIST_URL",
     "https://raw.githubusercontent.com/qw1ls/vlessqwils/refs/heads/main/sources.txt",
@@ -49,13 +50,18 @@ WORKING_OUTPUT = os.getenv("OUTPUT_FILE", "working_configs.txt").strip()
 SAFE_OUTPUT = os.getenv("SAFE_OUTPUT_FILE", "safe_configs.txt").strip()
 HAPP_JSON_FILE = os.getenv("HAPP_JSON_FILE", "happ_servers.json").strip()
 SAFE_JSON_FILE = os.getenv("SAFE_JSON_FILE", "safe_servers.json").strip()
+
+WL_WORKING_OUTPUT = os.getenv("WL_OUTPUT_FILE", "working_wl_configs.txt").strip()
+WL_SAFE_OUTPUT = os.getenv("WL_SAFE_OUTPUT_FILE", "safe_wl_configs.txt").strip()
+HAPP_WL_JSON_FILE = os.getenv("HAPP_WL_JSON_FILE", "happ_wl_servers.json").strip()
+SAFE_WL_JSON_FILE = os.getenv("SAFE_WL_JSON_FILE", "safe_wl_servers.json").strip()
+
 MAX_PER_COUNTRY = int(os.getenv("MAX_PER_COUNTRY", "20"))
 SECURITY_WORKERS = int(os.getenv("SECURITY_WORKERS", "14"))
 SECURITY_TIMEOUT = float(os.getenv("SECURITY_TIMEOUT", "4.0"))
 MAX_SAFE_LATENCY_MS = float(os.getenv("MAX_SAFE_LATENCY_MS", "2600.0"))
 BLACKLIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blacklist_local.txt")
 
-# Кандидаты RU-сайтов для предварительной проверки под Reality / TLS SNI
 RU_SNI_CANDIDATES = [
     d.strip()
     for d in os.getenv(
@@ -91,6 +97,7 @@ TSPU_CHECK_TIMEOUT = float(os.getenv("TSPU_CHECK_TIMEOUT", "4.5"))
 MAX_TSPU_LATENCY_MS = float(os.getenv("MAX_TSPU_LATENCY_MS", "3500.0"))
 FIFTH_CHECK_TIMEOUT = float(os.getenv("FIFTH_CHECK_TIMEOUT", "4.0"))
 MAX_PROBE_LATENCY_MS = float(os.getenv("MAX_PROBE_LATENCY_MS", "3200.0"))
+RU_3REG_POLL_TIMEOUT = float(os.getenv("RU_3REG_POLL_TIMEOUT", "10.0"))
 
 MAX_TCP_PING_MS = float(os.getenv("MAX_TCP_PING_MS", "650"))
 WHITE_MAX_TCP_PING_MS = float(os.getenv("WHITE_MAX_TCP_PING_MS", "1400"))
@@ -108,12 +115,13 @@ PING_WORKERS = int(os.getenv("PING_WORKERS", "100"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "28"))
 THIRD_CHECK_WORKERS = int(os.getenv("THIRD_CHECK_WORKERS", "20"))
 FOURTH_CHECK_WORKERS = int(os.getenv("FOURTH_CHECK_WORKERS", "16"))
-FIFTH_CHECK_WORKERS = int(os.getenv("FIFTH_CHECK_WORKERS", "14"))
-FETCH_WORKERS = int(os.getenv("FETCH_WORKERS", "10"))
+FIFTH_CHECK_WORKERS = int(os.getenv("FIFTH_CHECK_WORKERS", "3"))
+FETCH_WORKERS = int(os.getenv("FETCH_WORKERS", "14"))
 XRAY_STARTUP_TIMEOUT = 2.5
 
 MAX_CANDIDATES = int(os.getenv("MAX_CANDIDATES", "0"))
 MAX_RUN_SECONDS = int(os.getenv("MAX_RUN_SECONDS", "1500"))
+AUTO_SELECT_TOP_N = int(os.getenv("AUTO_SELECT_TOP_N", "25"))
 
 BASE_TEST_URLS = [
     "https://www.gstatic.com/generate_204",
@@ -186,7 +194,6 @@ SPEEDTEST_URLS = [
 ]
 BLOCKED_COUNTRIES = {"JP", "VN", "AF", "IR", "TM", "CN", "KR"}
 
-# Базовый шаблон Xray JSON для обычных серверов
 XRAY_BASE_TEMPLATE: dict = {
     "dns": {
         "tag": "dns_inbound",
@@ -564,7 +571,6 @@ XRAY_BASE_TEMPLATE: dict = {
     ],
 }
 
-# Шаблон Xray JSON для white list серверов (мобильный LTE/5G профиль с xhttp packet-up)
 XRAY_MOBILE_WHITELIST_TEMPLATE: dict = {
     "dns": {
         "tag": "dns_inbound",
@@ -768,6 +774,10 @@ def log_diag(msg: str) -> None:
             log(f"[DIAG] {msg}")
 
 
+def _valid_port(port: int) -> bool:
+    return isinstance(port, int) and 1 <= port <= 65535
+
+
 def _is_valid_uuid(val: str) -> bool:
     if not val or not isinstance(val, str):
         return False
@@ -787,6 +797,123 @@ def _is_valid_domain(val: str) -> bool:
     if re.search(r"[\s/\\:?#@!$&*()+=\[\]{}|<>\"']", d):
         return False
     return True
+
+
+def is_ipv4_literal(value: str) -> bool:
+    try:
+        socket.inet_aton(value.strip().strip("[]"))
+        return True
+    except OSError:
+        return False
+
+
+def is_private_or_loopback_ip(ip_str: str) -> bool:
+    try:
+        ip_clean = ip_str.strip().strip("[]")
+        socket.inet_aton(ip_clean)
+        parts = [int(x) for x in ip_clean.split(".")]
+        if parts[0] in (0, 10, 127):
+            return True
+        if parts[0] == 169 and parts[1] == 254:
+            return True
+        if parts[0] == 172 and 16 <= parts[1] <= 31:
+            return True
+        if parts[0] == 192 and parts[1] == 168:
+            return True
+        if parts[0] == 100 and 64 <= parts[1] <= 127:
+            return True
+        if parts[0] >= 224:
+            return True
+        return False
+    except Exception:
+        return False
+
+
+def clean_config_line(line: str) -> str:
+    s = (line or "").strip()
+    if s.startswith("```") and s.endswith("```"):
+        s = s.strip("`").strip()
+    return s.rstrip(",").strip()
+
+
+def extract_host_port(line: str) -> Optional[tuple[str, int]]:
+    cleaned = clean_config_line(line)
+    low = cleaned.lower()
+    if low.startswith("vmess://"):
+        b64 = cleaned[8:]
+        b64 += "=" * (-len(b64) % 4)
+        try:
+            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
+            host = str(data.get("add", "")).strip().strip("[]")
+            port = int(data.get("port", 0))
+            if host and _valid_port(port):
+                return host, port
+        except Exception:
+            return None
+        return None
+    try:
+        parsed = urllib.parse.urlparse(cleaned)
+        host = (parsed.hostname or "").strip().strip("[]")
+        port = parsed.port
+        if host and port and _valid_port(int(port)):
+            return host, int(port)
+    except Exception:
+        pass
+    return None
+
+
+def extract_address_port_id(line: str) -> Optional[tuple[str, int, str]]:
+    cleaned = clean_config_line(line)
+    low = cleaned.lower()
+    if low.startswith("vmess://"):
+        b64 = cleaned[8:]
+        b64 += "=" * (-len(b64) % 4)
+        try:
+            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
+            host = str(data.get("add", "")).strip().lower()
+            port = int(data.get("port", 0))
+            uid = str(data.get("id", "")).strip()
+            if host and _valid_port(port) and uid:
+                return host, port, uid
+        except Exception:
+            return None
+        return None
+    try:
+        parsed = urllib.parse.urlparse(cleaned)
+        host = (parsed.hostname or "").strip().lower()
+        port = parsed.port
+        ident = urllib.parse.unquote(parsed.username or "").strip()
+        if host and port and _valid_port(int(port)) and ident:
+            return host, int(port), ident
+    except Exception:
+        pass
+    return None
+
+
+def is_vless_reality(line: str) -> bool:
+    cleaned = clean_config_line(line)
+    if not cleaned.lower().startswith("vless://"):
+        return False
+    try:
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(cleaned).query)
+        sec = (q.get("security", [""])[0] or "").strip().lower()
+        return sec == "reality"
+    except Exception:
+        return False
+
+
+def replace_reality_sni(line: str, new_sni: str) -> Optional[str]:
+    cleaned = clean_config_line(line)
+    if not cleaned.lower().startswith("vless://") or not new_sni:
+        return None
+    try:
+        parsed = urllib.parse.urlparse(cleaned)
+        q = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+        q["sni"] = [new_sni]
+        new_query = urllib.parse.urlencode(q, doseq=True)
+        return urllib.parse.urlunparse(parsed._replace(query=new_query))
+    except Exception:
+        return None
 
 
 def probe_single_ru_sni(domain: str, timeout: float = RU_SNI_PROBE_TIMEOUT) -> Optional[tuple[str, float]]:
@@ -880,32 +1007,6 @@ def time_left(started_at: float) -> bool:
     return (time.monotonic() - started_at) < MAX_RUN_SECONDS
 
 
-def load_whitelist_domains() -> list[str]:
-    domains: list[str] = []
-    seen: set[str] = set()
-    for d in DEFAULT_WHITELIST_DOMAINS:
-        clean = d.strip().lower().lstrip(".")
-        if clean and clean not in seen:
-            seen.add(clean)
-            domains.append(clean)
-
-    if WHITELIST_URL:
-        try:
-            r = _session.get(WHITELIST_URL, timeout=10)
-            if r.status_code == 200:
-                for line in r.text.splitlines():
-                    clean = line.strip().lower().lstrip(".")
-                    if not clean or clean.startswith("#"):
-                        continue
-                    domain_part = clean.split()[0]
-                    if "." in domain_part and domain_part not in seen:
-                        seen.add(domain_part)
-                        domains.append(domain_part)
-        except Exception:
-            pass
-    return domains
-
-
 def resolve_host(host: str) -> Optional[str]:
     if not host:
         return None
@@ -925,370 +1026,162 @@ def resolve_host(host: str) -> Optional[str]:
         return None
 
 
-def is_ipv4_literal(value: str) -> bool:
-    try:
-        socket.inet_aton(value)
-        return True
-    except OSError:
-        return False
+def get_country_by_ip_or_host(ip_or_host: str) -> tuple[str, str]:
+    key = (ip_or_host or "").strip()
+    if not key:
+        return ("Unknown", EU_FLAG)
+    with country_lock:
+        if key in country_cache:
+            return country_cache[key]
 
-
-def is_private_or_loopback_ip(ip_str: str) -> bool:
-    try:
-        packed = socket.inet_aton(ip_str)
-        b0, b1 = packed[0], packed[1]
-        if b0 in (0, 10, 127) or (b0 >= 224):
-            return True
-        if b0 == 172 and 16 <= b1 <= 31:
-            return True
-        if b0 == 192 and b1 == 168:
-            return True
-        if b0 == 100 and 64 <= b1 <= 127:
-            return True
-        if b0 == 169 and b1 == 254:
-            return True
-        return False
-    except OSError:
-        return False
-
-
-def country_code_to_flag(code: str) -> str:
-    if not code or len(code) != 2 or not code.isalpha():
-        return "🌐"
-    c = code.upper()
-    return chr(ord(c[0]) + 0x1F1A5) + chr(ord(c[1]) + 0x1F1A5)
-
-
-def _parse_ipapi_com(d: dict):
-    if d.get("status") == "success":
-        return d.get("country", "Unknown"), d.get("countryCode", "").upper()
-    return None
-
-
-def _parse_ipwho_is(d: dict):
-    if d.get("country_code"):
-        return d.get("country", "Unknown"), d.get("country_code", "").upper()
-    return None
-
-
-def _parse_freeipapi(d: dict):
-    if d.get("countryCode"):
-        return d.get("countryName", "Unknown"), d.get("countryCode", "").upper()
-    return None
-
-
-def get_country_by_ip_or_host(target: str) -> tuple[str, str]:
-    ip = resolve_host(target) or target
+    ip = resolve_host(key)
     if not ip:
-        return "Unknown", ""
-    with country_lock:
-        if ip in country_cache:
-            return country_cache[ip]
+        res = ("Unknown", EU_FLAG)
+        with country_lock:
+            country_cache[key] = res
+        return res
 
-    providers = [
-        (f"http://ip-api.com/json/{ip}?fields=status,country,countryCode", _parse_ipapi_com),
-        (f"https://ipwho.is/{ip}", _parse_ipwho_is),
-        (f"https://freeipapi.com/api/json/{ip}", _parse_freeipapi),
-    ]
-    random.shuffle(providers)
-    for url, parser in providers:
+    code = "XX"
+    name = "Unknown"
+    try:
+        r = _session.get(f"http://ip-api.com/json/{ip}?fields=status,country,countryCode", timeout=2.5)
+        if r.status_code == 200:
+            data = r.json()
+            if data.get("status") == "success":
+                code = str(data.get("countryCode") or "XX").upper()
+                name = str(data.get("country") or code)
+    except Exception:
+        pass
+
+    if code == "XX":
         try:
-            r = requests.get(url, timeout=2.5)
+            r = _session.get(f"https://ipwho.is/{ip}", timeout=2.5)
             if r.status_code == 200:
-                res = parser(r.json())
-                if res and res[1]:
-                    with country_lock:
-                        country_cache[ip] = res
-                    return res
+                data = r.json()
+                if data.get("success"):
+                    code = str(data.get("country_code") or "XX").upper()
+                    name = str(data.get("country") or code)
         except Exception:
-            continue
+            pass
 
-    res = ("Unknown", "")
+    flag = EU_FLAG if code in ("XX", "EU") else "".join(
+        chr(127397 + ord(ch)) for ch in code if "A" <= ch <= "Z"
+    ) or EU_FLAG
+    res = (name, flag)
     with country_lock:
-        country_cache[ip] = res
+        country_cache[key] = res
     return res
 
 
 def load_blacklist() -> None:
-    global blacklist_dict
-    blacklist_dict = {}
+    now = int(time.time())
     if not os.path.exists(BLACKLIST_FILE):
         return
-    now = int(time.time())
     try:
         with open(BLACKLIST_FILE, "r", encoding="utf-8") as f:
             for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                parts = line.rsplit(":", 2)
-                if len(parts) != 3:
-                    continue
-                h, p, ts = parts
-                try:
-                    p_int, ts_int = int(p), int(ts)
-                except ValueError:
-                    continue
-                if now - ts_int <= BLACKLIST_AGE_LIMIT:
-                    blacklist_dict[(h, p_int)] = ts_int
-    except OSError:
+                parts = line.strip().split()
+                if len(parts) >= 3:
+                    host, port_s, ts_s = parts[0], parts[1], parts[2]
+                    ts = int(ts_s)
+                    if now - ts <= BLACKLIST_AGE_LIMIT:
+                        blacklist_dict[(host, int(port_s))] = ts
+    except Exception:
+        pass
+
+
+def save_blacklist() -> None:
+    now = int(time.time())
+    try:
+        with blacklist_lock:
+            active = {k: v for k, v in blacklist_dict.items() if now - v <= BLACKLIST_AGE_LIMIT}
+            blacklist_dict.clear()
+            blacklist_dict.update(active)
+            with open(BLACKLIST_FILE, "w", encoding="utf-8") as f:
+                for (host, port), ts in sorted(active.items()):
+                    f.write(f"{host} {port} {ts}\n")
+    except Exception:
         pass
 
 
 def is_blacklisted(host: str, port: int) -> bool:
+    now = int(time.time())
     with blacklist_lock:
         ts = blacklist_dict.get((host, port))
         if ts is None:
             return False
-        if int(time.time()) - ts > BLACKLIST_AGE_LIMIT:
+        if now - ts > BLACKLIST_AGE_LIMIT:
             del blacklist_dict[(host, port)]
             return False
         return True
 
 
-def add_to_blacklist_local(host: str, port: int) -> None:
-    key = (host, port)
+def mark_blacklisted(host: str, port: int) -> None:
     with blacklist_lock:
-        if key in blacklist_dict:
-            return
-        blacklist_dict[key] = int(time.time())
+        blacklist_dict[(host, port)] = int(time.time())
 
 
-def save_blacklist() -> None:
-    now = int(time.time())
-    with blacklist_lock:
-        snapshot = {k: ts for k, ts in blacklist_dict.items() if now - ts <= BLACKLIST_AGE_LIMIT}
-    try:
-        with open(BLACKLIST_FILE, "w", encoding="utf-8") as f:
-            for (h, p), ts in sorted(snapshot.items()):
-                f.write(f"{h}:{p}:{ts}\n")
-    except OSError:
-        pass
-
-
-def clean_config_line(line: str) -> str:
-    return re.split(r"[#\s]", line.strip(), maxsplit=1)[0].strip()
-
-
-def _valid_port(port: int) -> bool:
-    return 1 <= port <= 65535
-
-
-def extract_host_port(line: str) -> Optional[tuple[str, int]]:
-    cleaned = clean_config_line(line)
-    if not cleaned or len(cleaned) > 8192:
-        return None
-    try:
-        p = urllib.parse.urlparse(cleaned)
-        if p.scheme in ("vless", "trojan"):
-            if not p.hostname:
-                return None
-            port = int(p.port or 443)
-            if not _valid_port(port):
-                return None
-            return p.hostname.lower().strip("[]"), port
-        if p.scheme == "vmess":
-            b64 = cleaned[8:]
-            if not b64:
-                return None
-            b64 += "=" * (-len(b64) % 4)
-            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
-            add = str(data.get("add", "")).strip().strip("[]")
-            if not add:
-                return None
-            port = int(data.get("port", 443))
-            if not _valid_port(port):
-                return None
-            return add.lower(), port
-    except Exception:
-        pass
-    return None
-
-
-def extract_address_port_id(line: str) -> Optional[tuple[str, int, str]]:
-    """
-    Возвращает нормализованную связку (address, port, id) для проверки дублей и валидности узла.
-    """
-    cleaned = clean_config_line(line)
-    if not cleaned or len(cleaned) > 8192:
-        return None
-    try:
-        p = urllib.parse.urlparse(cleaned)
-        if p.scheme in ("vless", "trojan"):
-            host = (p.hostname or "").strip().strip("[]").lower()
-            port = int(p.port or 443)
-            ident = urllib.parse.unquote(p.username or "").strip()
-            if not host or not _valid_port(port) or not ident:
-                return None
-            if p.scheme == "vless" and not _is_valid_uuid(ident):
-                return None
-            if p.scheme == "trojan" and len(ident) < 6:
-                return None
-            return host, port, ident
-        if p.scheme == "vmess":
-            b64 = cleaned[8:]
-            if not b64:
-                return None
-            b64 += "=" * (-len(b64) % 4)
-            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
-            if not isinstance(data, dict):
-                return None
-            host = str(data.get("add", "")).strip().strip("[]").lower()
-            port = int(data.get("port", 443))
-            ident = str(data.get("id", "")).strip()
-            if not host or not _valid_port(port) or not _is_valid_uuid(ident):
-                return None
-            return host, port, ident
-    except Exception:
-        pass
-    return None
-
-
-def dedup_key(line: str) -> Optional[str]:
-    cleaned = clean_config_line(line)
-    if not cleaned:
-        return None
-    try:
-        p = urllib.parse.urlparse(cleaned)
-        if p.scheme in ("vless", "trojan") and p.hostname:
-            qs = urllib.parse.parse_qs(p.query, keep_blank_values=False)
-            norm_q = "&".join(f"{k}={','.join(sorted(v))}" for k, v in sorted(qs.items()))
-            return f"{p.scheme}|{p.username}|{p.hostname.lower()}|{int(p.port or 443)}|{norm_q}"
-        if p.scheme == "vmess":
-            b64 = cleaned[8:]
-            b64 += "=" * (-len(b64) % 4)
-            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
-            add = str(data.get("add", "")).lower()
-            port = int(data.get("port", 443))
-            uid = str(data.get("id", ""))
-            net = str(data.get("net", "tcp"))
-            sni = str(data.get("sni") or data.get("host") or "")
-            if add and uid:
-                return f"vmess|{uid}|{add}|{port}|{net}|{sni}"
-    except Exception:
-        pass
-    return cleaned
-
-
-def is_vless_reality(line: str) -> bool:
-    cleaned = clean_config_line(line)
-    if not cleaned.lower().startswith("vless://"):
-        return False
-    try:
-        p = urllib.parse.urlparse(cleaned)
-        q = urllib.parse.parse_qs(p.query)
-        sec = (q.get("security", [""])[0] or "").strip().lower()
-        pbk = (q.get("pbk", [""])[0] or "").strip()
-        return sec == "reality" and len(pbk) >= 16
-    except Exception:
-        return False
-
-
-def replace_reality_sni(line: str, new_sni: str) -> Optional[str]:
-    cleaned = clean_config_line(line)
-    if not is_vless_reality(cleaned) or not new_sni:
-        return None
-    try:
-        p = urllib.parse.urlparse(cleaned)
-        params = urllib.parse.parse_qsl(p.query, keep_blank_values=True)
-        updated: list[tuple[str, str]] = []
-        has_sni = False
-        for k, v in params:
-            if k == "sni":
-                updated.append(("sni", new_sni))
-                has_sni = True
-            elif k == "host" and not v:
-                updated.append(("host", new_sni))
-            else:
-                updated.append((k, v))
-        if not has_sni:
-            updated.append(("sni", new_sni))
-        new_query = urllib.parse.urlencode(updated)
-        return urllib.parse.urlunparse(
-            (p.scheme, p.netloc, p.path, p.params, new_query, "")
-        )
-    except Exception:
-        return None
-
-
-def _normalize_network(raw_net: str) -> str:
-    n = (raw_net or "tcp").strip().lower()
-    if n in ("websocket", "ws"):
-        return "ws"
-    if n in ("httpupgrade",):
-        return "httpupgrade"
-    if n in ("grpc", "gun"):
-        return "grpc"
-    if n in ("h2", "http"):
-        return "http"
-    if n in ("xhttp", "splithttp"):
-        return "xhttp"
-    return "tcp"
-
-
-def _build_stream_settings(query: dict, fallback_host: str) -> dict:
-    network = _normalize_network(query.get("type", ["tcp"])[0] or "tcp")
-    security = (query.get("security", ["none"])[0] or "none").strip().lower()
-    sni = (query.get("sni", query.get("host", [fallback_host]))[0] or fallback_host).strip()
+def _build_stream_settings(query: dict[str, list[str]], fallback_sni: str) -> dict[str, Any]:
+    net = (query.get("type", ["tcp"])[0] or "tcp").strip().lower()
+    sec = (query.get("security", ["none"])[0] or "none").strip().lower()
+    sni = (query.get("sni", [""])[0] or "").strip()
+    host_hdr = (query.get("host", [""])[0] or "").strip()
     fp = (query.get("fp", ["chrome"])[0] or "chrome").strip()
+    path = (query.get("path", ["/"])[0] or "/").strip()
+    service_name = (query.get("serviceName", [""])[0] or "").strip()
     pbk = (query.get("pbk", [""])[0] or "").strip()
     sid = (query.get("sid", [""])[0] or "").strip()
-    spx = (query.get("spx", [""])[0] or "").strip()
-    path = urllib.parse.unquote((query.get("path", ["/"])[0] or "/").strip()) or "/"
-    host_hdr = urllib.parse.unquote((query.get("host", [sni])[0] or sni).strip())
+    spx = (query.get("spx", ["/"])[0] or "/").strip()
+    alpn_raw = (query.get("alpn", [""])[0] or "").strip()
+    alpn = [x.strip() for x in alpn_raw.split(",") if x.strip()] if alpn_raw else []
 
-    stream: dict = {"network": network}
-
-    if security == "reality" and pbk:
-        stream["security"] = "reality"
-        reality_cfg: dict = {
+    stream: dict[str, Any] = {
+        "network": net,
+        "security": sec,
+    }
+    if sec == "tls":
+        tls_cfg: dict[str, Any] = {
+            "serverName": sni or host_hdr or fallback_sni,
             "fingerprint": fp or "chrome",
-            "serverName": sni or fallback_host,
+            "allowInsecure": False,
+        }
+        if alpn:
+            tls_cfg["alpn"] = alpn
+        stream["tlsSettings"] = tls_cfg
+    elif sec == "reality":
+        stream["realitySettings"] = {
+            "serverName": sni or fallback_sni,
+            "fingerprint": fp or "chrome",
             "publicKey": pbk,
             "shortId": sid,
+            "spiderX": spx or "/",
         }
-        if spx:
-            reality_cfg["spiderX"] = spx
-        stream["realitySettings"] = reality_cfg
-    elif security in ("tls", "reality"):
-        stream["security"] = "tls"
-        stream["tlsSettings"] = {
-            "serverName": sni or fallback_host,
-            "fingerprint": fp or "chrome",
-            "allowInsecure": True,
-        }
-    else:
-        stream["security"] = "none"
 
-    if network == "ws":
-        ws_cfg: dict = {"path": path}
-        if host_hdr:
-            ws_cfg["headers"] = {"Host": host_hdr}
-        stream["wsSettings"] = ws_cfg
-    elif network == "httpupgrade":
-        hu_cfg: dict = {"path": path}
-        if host_hdr:
-            hu_cfg["host"] = host_hdr
-        stream["httpupgradeSettings"] = hu_cfg
-    elif network == "grpc":
-        svc = (query.get("serviceName", [""])[0] or "").strip()
-        stream["grpcSettings"] = {
-            "serviceName": svc,
-            "multiMode": (query.get("mode", [""])[0] or "").lower() == "multi",
+    if net == "ws":
+        stream["wsSettings"] = {
+            "path": path or "/",
+            "headers": {"Host": host_hdr or sni or fallback_sni},
         }
-    elif network == "http":
-        http_cfg: dict = {"path": path}
-        if host_hdr:
-            http_cfg["host"] = [host_hdr]
-        stream["httpSettings"] = http_cfg
-    elif network == "xhttp":
-        xh_cfg: dict = {"path": path}
-        if host_hdr:
-            xh_cfg["host"] = host_hdr
-        mode = (query.get("mode", [""])[0] or "").strip()
-        if mode:
-            xh_cfg["mode"] = mode
+    elif net == "grpc":
+        stream["grpcSettings"] = {
+            "serviceName": service_name or path.lstrip("/"),
+            "multiMode": False,
+        }
+    elif net == "httpupgrade":
+        stream["httpupgradeSettings"] = {
+            "path": path or "/",
+            "host": host_hdr or sni or fallback_sni,
+        }
+    elif net == "xhttp":
+        xh_cfg: dict[str, Any] = {"path": path or "/"}
+        if host_hdr or sni:
+            xh_cfg["host"] = host_hdr or sni
         stream["xhttpSettings"] = xh_cfg
+    elif net == "http":
+        http_cfg: dict[str, Any] = {"path": path or "/"}
+        if host_hdr or sni:
+            http_cfg["host"] = [host_hdr or sni]
+        stream["httpSettings"] = http_cfg
 
     return stream
 
@@ -1300,66 +1193,62 @@ def parse_vless_to_outbound(line: str, tag: str) -> Optional[dict]:
     uid = urllib.parse.unquote(p.username or "").strip()
     if not host or not _valid_port(port) or not uid:
         return None
-
     query = urllib.parse.parse_qs(p.query)
-    stream = _build_stream_settings(query, host)
-    user: dict = {"id": uid, "encryption": "none"}
+    enc = (query.get("encryption", ["none"])[0] or "none").strip()
     flow = (query.get("flow", [""])[0] or "").strip()
-    if flow and stream.get("security") in ("tls", "reality") and stream.get("network") == "tcp":
-        user["flow"] = flow
-
+    user_obj: dict[str, Any] = {"id": uid, "encryption": enc}
+    if flow:
+        user_obj["flow"] = flow
+    stream = _build_stream_settings(query, host)
     return {
         "tag": tag,
         "protocol": "vless",
         "settings": {
-            "vnext": [{"address": host, "port": port, "users": [user]}]
+            "vnext": [
+                {
+                    "address": host,
+                    "port": port,
+                    "users": [user_obj],
+                }
+            ]
         },
         "streamSettings": stream,
     }
 
 
 def parse_vmess_to_outbound(line: str, tag: str) -> Optional[dict]:
-    b64 = line[8:].split("#")[0]
+    b64 = line[8:].strip()
     b64 += "=" * (-len(b64) % 4)
     data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
     if not isinstance(data, dict):
         return None
-
     host = str(data.get("add", "")).strip().strip("[]")
-    port = int(data.get("port", 443))
+    port = int(data.get("port", 0))
     uid = str(data.get("id", "")).strip()
+    aid = int(data.get("aid", 0) or 0)
     if not host or not _valid_port(port) or not uid:
         return None
-
-    net = _normalize_network(str(data.get("net", "tcp")))
-    sni = str(data.get("sni") or data.get("host") or host).strip()
+    net = str(data.get("net", "tcp") or "tcp").strip().lower()
+    tls_flag = str(data.get("tls", "")).strip().lower() in ("tls", "1", "true", "yes")
+    sni = str(data.get("sni") or "").strip()
+    h_host = str(data.get("host") or "").strip()
     path = str(data.get("path") or "/").strip() or "/"
-    h_host = str(data.get("host") or sni).strip()
-    fp = str(data.get("fp") or "chrome").strip()
-    aid = int(data.get("aid", 0) or 0)
-    tls_flag = str(data.get("tls", "")).strip().lower()
 
-    stream: dict = {"network": net}
-    if tls_flag in ("tls", "1", "true"):
-        stream["security"] = "tls"
+    stream: dict[str, Any] = {
+        "network": net,
+        "security": "tls" if tls_flag else "none",
+    }
+    if tls_flag:
         stream["tlsSettings"] = {
-            "serverName": sni,
-            "fingerprint": fp or "chrome",
-            "allowInsecure": True,
+            "serverName": sni or h_host or host,
+            "fingerprint": "chrome",
+            "allowInsecure": False,
         }
-    else:
-        stream["security"] = "none"
-
     if net == "ws":
-        ws_cfg: dict = {"path": path}
-        if h_host:
-            ws_cfg["headers"] = {"Host": h_host}
-        stream["wsSettings"] = ws_cfg
-    elif net == "httpupgrade":
-        hu_cfg: dict = {"path": path}
-        if h_host:
-            hu_cfg["host"] = h_host
-        stream["httpupgradeSettings"] = hu_cfg
+        stream["wsSettings"] = {
+            "path": path,
+            "headers": {"Host": h_host or sni or host},
+        }
     elif net == "grpc":
         stream["grpcSettings"] = {"serviceName": path, "multiMode": False}
     elif net == "http":
@@ -1738,11 +1627,7 @@ def _spawn_xray_from_full_config(full_cfg: dict, http_port: int):
             "protocol": "http",
         }
     ]
-    # Оставляем proxy, direct, block, dns-out
-    filtered_outbounds = []
-    for ob in cfg.get("outbounds") or []:
-        if ob.get("tag") not in ("metrics_out",):
-            filtered_outbounds.append(ob)
+    filtered_outbounds = [ob for ob in (cfg.get("outbounds") or []) if ob.get("tag") != "metrics_out"]
     if not any(ob.get("tag") == "direct" for ob in filtered_outbounds):
         filtered_outbounds.append({"protocol": "freedom", "tag": "direct"})
     cfg["outbounds"] = filtered_outbounds
@@ -1825,17 +1710,6 @@ def _stop_xray(proc, path, err_path: Optional[str] = None) -> None:
                 os.unlink(p)
             except OSError:
                 pass
-
-
-def _read_err_snippet(err_path: Optional[str]) -> str:
-    if not err_path or not os.path.exists(err_path):
-        return ""
-    try:
-        with open(err_path, "r", encoding="utf-8", errors="ignore") as f:
-            txt = " | ".join(line.strip() for line in f.readlines() if line.strip())
-            return txt[:240]
-    except OSError:
-        return ""
 
 
 def check_white_domains_via_proxy(http_port: int, timeout: float = WHITE_DOMAIN_TIMEOUT) -> bool:
@@ -1951,6 +1825,224 @@ def _probe_url(
     return True
 
 
+def _run_xray_url_checks(
+    line: str,
+    checks: list[tuple[str, str, Optional[int], Optional[str]]],
+    timeout: float,
+    min_hits: int,
+    started_at: float,
+    max_latency_ms: Optional[float] = None,
+    require_white_domains: bool = False,
+) -> bool:
+    if not time_left(started_at):
+        return False
+    outbound = _line_to_outbound(line)
+    if not outbound:
+        return False
+
+    http_port = get_free_port()
+    proc, cfg_path, err_path = _spawn_xray(outbound, http_port)
+    if not proc:
+        return False
+
+    try:
+        if not wait_for_port(http_port, proc=proc):
+            return False
+        proxies = {
+            "http": f"http://127.0.0.1:{http_port}",
+            "https": f"http://127.0.0.1:{http_port}",
+        }
+        if require_white_domains and not check_white_domains_via_proxy(http_port):
+            return False
+
+        hits = 0
+        lats: list[float] = []
+        for _, url, exp_st, marker in checks:
+            if not time_left(started_at):
+                break
+            try:
+                if _probe_url(url, timeout, expected_status=exp_st, body_marker=marker, proxies=proxies, latency_out=lats):
+                    hits += 1
+            except requests.RequestException:
+                continue
+
+        if hits < min_hits:
+            return False
+        if max_latency_ms is not None and lats and max(lats) > max_latency_ms:
+            return False
+        return True
+    except Exception:
+        return False
+    finally:
+        _stop_xray(proc, cfg_path, err_path)
+
+
+def measure_speed_via_proxy(line: str, min_speed_mbps: float, started_at: float) -> float:
+    if not time_left(started_at):
+        return 0.0
+    outbound = _line_to_outbound(line)
+    if not outbound:
+        return 0.0
+
+    http_port = get_free_port()
+    proc, cfg_path, err_path = _spawn_xray(outbound, http_port)
+    if not proc:
+        return 0.0
+
+    try:
+        if not wait_for_port(http_port, proc=proc):
+            return 0.0
+        proxies = {
+            "http": f"http://127.0.0.1:{http_port}",
+            "https": f"http://127.0.0.1:{http_port}",
+        }
+        best_mbps = 0.0
+        for st_url in SPEEDTEST_URLS:
+            if not time_left(started_at):
+                break
+            try:
+                t0 = time.perf_counter()
+                total_bytes = 0
+                with requests.get(st_url, proxies=proxies, timeout=SPEEDTEST_TIMEOUT, stream=True, verify=False) as r:
+                    if r.status_code != 200:
+                        continue
+                    for chunk in r.iter_content(chunk_size=65536):
+                        if chunk:
+                            total_bytes += len(chunk)
+                        if (time.perf_counter() - t0) >= SPEEDTEST_TIMEOUT:
+                            break
+                elapsed = max(time.perf_counter() - t0, 0.05)
+                if total_bytes >= MIN_TRANSFER_BYTES:
+                    mbps = (total_bytes * 8.0) / (elapsed * 1_000_000.0)
+                    if 0.0 < mbps <= MAX_SANE_SPEED_MBPS and mbps > best_mbps:
+                        best_mbps = round(mbps, 2)
+            except requests.RequestException:
+                continue
+        return best_mbps if best_mbps >= min_speed_mbps else 0.0
+    except Exception:
+        return 0.0
+    finally:
+        _stop_xray(proc, cfg_path, err_path)
+
+
+def resolve_three_ru_regions() -> list[tuple[str, str]]:
+    """
+    5-й шаг — 3 региона РФ:
+    1) Московская область / Москва
+    2) Санкт-Петербург
+    3) Третий регион РФ
+    """
+    try:
+        resp = _session.get("https://check-host.net/nodes/hosts", timeout=8.0)
+        if resp.status_code != 200:
+            return []
+        nodes_map = resp.json().get("nodes", {})
+        ru_list: list[tuple[str, str]] = []
+        for nid, meta in nodes_map.items():
+            loc = meta.get("location") or []
+            if len(loc) >= 3 and str(loc[0]).strip().lower() == "ru":
+                city = str(loc[2]).strip()
+                ru_list.append((city, str(nid).strip()))
+
+        picked: list[tuple[str, str]] = []
+        used_cities: set[str] = set()
+
+        for city, nid in ru_list:
+            low = city.lower()
+            if any(k in low for k in ("moscow", "moskva", "moscow oblast", "podmoskov")):
+                picked.append((f"МО/Москва ({city})", nid))
+                used_cities.add(city)
+                break
+
+        for city, nid in ru_list:
+            low = city.lower()
+            if city not in used_cities and any(k in low for k in ("petersburg", "spb", "saint")):
+                picked.append((f"СПб ({city})", nid))
+                used_cities.add(city)
+                break
+
+        for city, nid in ru_list:
+            if len(picked) >= 3:
+                break
+            if city not in used_cities:
+                picked.append((f"Регион РФ ({city})", nid))
+                used_cities.add(city)
+
+        existing = {nid for _, nid in picked}
+        for city, nid in ru_list:
+            if len(picked) >= 3:
+                break
+            if nid not in existing:
+                picked.append((f"РФ ({city})", nid))
+                existing.add(nid)
+
+        return picked[:3]
+    except Exception:
+        return []
+
+
+def fifth_step_check_3_ru_regions(
+    item: tuple[float, str, str, str, bool, Optional[str]],
+    ru_regions: list[tuple[str, str]],
+    started_at: float,
+) -> Optional[tuple[float, str, str, str, bool, Optional[str]]]:
+    """
+    5-й шаг: проверяет доступность узла из 3 регионов РФ.
+    Если хотя бы 1 из 3 регионов не ответил — сервер убирается (возвращает None).
+    """
+    if not time_left(started_at) or len(ru_regions) < 3:
+        return None
+
+    spd, c_name, c_code, line, is_w, sni_tag = item
+    hp = extract_host_port(line)
+    if not hp:
+        return None
+    target_host = resolve_host(hp[0]) or hp[0]
+    port = hp[1]
+    node_ids = [nid for _, nid in ru_regions]
+
+    try:
+        params: list[tuple[str, str]] = [("host", f"{target_host}:{port}")]
+        for nid in node_ids:
+            params.append(("node", nid))
+
+        req = _session.get(
+            "https://check-host.net/check-tcp",
+            params=params,
+            headers={"Accept": "application/json"},
+            timeout=6.0,
+        )
+        if req.status_code != 200:
+            return None
+        req_id = req.json().get("request_id")
+        if not req_id:
+            return None
+
+        deadline = time.time() + RU_3REG_POLL_TIMEOUT
+        while time.time() < deadline:
+            time.sleep(1.5)
+            poll = _session.get(
+                f"https://check-host.net/check-result/{req_id}",
+                headers={"Accept": "application/json"},
+                timeout=6.0,
+            )
+            if poll.status_code != 200:
+                continue
+            data = poll.json()
+            if all(data.get(nid) is not None for nid in node_ids):
+                for _, nid in ru_regions:
+                    arr = data.get(nid)
+                    if not isinstance(arr, list) or not arr:
+                        return None
+                    first = arr[0]
+                    if not isinstance(first, dict) or "error" in first or "time" not in first:
+                        return None
+                return item
+        return None
+    except Exception:
+        return None
+
+
 def _verify_reality_sni_variant(variant_line: str) -> bool:
     outbound = _line_to_outbound(variant_line)
     if not outbound:
@@ -2026,12 +2118,6 @@ def expand_reality_with_sni_pool(
 
 
 def _passes_strict_security_config(line: str) -> bool:
-    """
-    Строгая проверка узла для безопасных серверов:
-    1) только security=reality или security=tls (без открытого трафика / слабых схем / allowInsecure);
-    2) валидные address, port, id (UUID для vless/vmess, пароль >= 6 символов для trojan);
-    3) для reality обязательны pbk и sni.
-    """
     cleaned = clean_config_line(line)
     low = cleaned.lower()
     api_id_port = extract_address_port_id(cleaned)
@@ -2097,10 +2183,6 @@ def _passes_strict_security_config(line: str) -> bool:
 
 
 def _validate_built_xray_json(cfg: dict) -> bool:
-    """
-    Проверяет собранный JSON-профиль безопасного узла перед реальным прокси-тестом:
-    наличие outbound proxy, валидные address/port/id, security=tls или reality, pbk/sni для reality.
-    """
     if not isinstance(cfg, dict):
         return False
     outbounds = cfg.get("outbounds")
@@ -2171,13 +2253,6 @@ def security_check_item(
     item: tuple[float, str, str, str, bool, Optional[str]],
     started_at: float,
 ) -> Optional[tuple[float, str, str, str, bool, Optional[str], dict]]:
-    """
-    Полная проверка безопасного узла:
-    - строгая проверка схемы (tls/reality), id, address, port, pbk/sni;
-    - TCP-доступность и отсутствие в чёрном списке / заблокированных странах;
-    - сборка исправленного JSON-профиля и его валидация;
-    - реальная прокси-проверка через Xray с замером задержки и проверкой внешнего IP.
-    """
     spd, c_name, c_code, line, is_w, sni_tag = item
     if not time_left(started_at):
         return None
@@ -2197,7 +2272,6 @@ def security_check_item(
     if resolved_ip and is_private_or_loopback_ip(resolved_ip):
         return None
 
-    # Реальная TCP-проверка соединения перед запуском Xray
     if tcp_ping(host, port, timeout_s=min(SECURITY_TIMEOUT, 3.0)) is None:
         return None
 
@@ -2281,847 +2355,476 @@ def security_check_item(
         _stop_xray(proc, cfg_path, err_path)
 
 
-def _run_xray_url_checks(
-    line: str,
-    checks: list[tuple[str, str, Optional[int], Optional[str]]],
-    timeout: float,
-    min_hits: int,
-    started_at: float,
-    max_latency_ms: Optional[float] = None,
-    require_white_domains: bool = False,
-) -> bool:
-    if not time_left(started_at):
-        return False
-    hp = extract_host_port(line)
-    if not hp:
-        return False
-    host, port = hp
-    if is_blacklisted(host, port):
-        return False
-
-    outbound = _line_to_outbound(line)
-    if not outbound:
-        return False
-
-    http_port = get_free_port()
-    proc, cfg, err_path = _spawn_xray(outbound, http_port)
-    if not proc:
-        return False
-
-    try:
-        if not wait_for_port(http_port, proc=proc):
-            add_to_blacklist_local(host, port)
-            return False
-
-        if require_white_domains and not check_white_domains_via_proxy(http_port):
-            return False
-
-        http_proxies = {
-            "http": f"http://127.0.0.1:{http_port}",
-            "https": f"http://127.0.0.1:{http_port}",
-        }
-
-        hits = 0
-        for _, url, exp_status, marker in checks:
-            if not time_left(started_at):
-                break
-            try:
-                latencies: list[float] = []
-                if not _probe_url(url, timeout, exp_status, marker, proxies=http_proxies, latency_out=latencies):
-                    continue
-                if max_latency_ms is not None and latencies and latencies[0] > max_latency_ms:
-                    continue
-                hits += 1
-            except requests.RequestException:
-                continue
-
-        if hits < min_hits:
-            add_to_blacklist_local(host, port)
-            return False
-        return True
-    except Exception:
-        add_to_blacklist_local(host, port)
-        return False
-    finally:
-        _stop_xray(proc, cfg, err_path)
-
-
-def quick_reachability_check(item: tuple[str, bool]) -> Optional[tuple[str, bool]]:
-    line, is_white = item
-    original = line.strip()
-    hp = extract_host_port(original)
-    if not hp:
-        return None
-    host, port = hp
-    if host in ("0.0.0.0", "127.0.0.1", "localhost") or port == 0:
-        return None
-    if is_blacklisted(host, port):
-        return None
-
-    limit_ms = WHITE_MAX_TCP_PING_MS if is_white else MAX_TCP_PING_MS
-    ping = tcp_ping(host, port, timeout_s=limit_ms / 1000.0)
-    if ping is None or ping > limit_ms:
-        add_to_blacklist_local(host, port)
-        return None
-    return original, is_white
-
-
-def test_and_measure_config(item: tuple[str, bool], started_at: float) -> Optional[tuple[str, float, bool]]:
-    line, is_white = item
-    if not time_left(started_at):
-        return None
-    original = line.strip()
-    hp = extract_host_port(original)
-    if not hp:
-        return None
-    host, port = hp
-    if host in ("0.0.0.0", "127.0.0.1", "localhost") or port == 0:
-        return None
-    if is_blacklisted(host, port):
-        return None
-
-    outbound = _line_to_outbound(original)
-    if not outbound:
-        log_diag(f"outbound parse/validation failed for {host}:{port}")
-        return None
-
-    http_port = get_free_port()
-    proc, cfg, err_path = _spawn_xray(outbound, http_port)
-    if not proc:
-        return None
-
-    try:
-        if not wait_for_port(http_port, proc=proc):
-            err_snip = _read_err_snippet(err_path)
-            log_diag(f"xray port {http_port} not ready for {host}:{port} (rc={proc.poll()}) {err_snip}")
-            add_to_blacklist_local(host, port)
-            return None
-
-        if is_white and not check_white_domains_via_proxy(http_port):
-            log_diag(f"white domains failed for {host}:{port}")
-            return None
-
-        http_proxies = {
-            "http": f"http://127.0.0.1:{http_port}",
-            "https": f"http://127.0.0.1:{http_port}",
-        }
-
-        probe_ok = False
-        last_exc = ""
-        for url in BASE_TEST_URLS:
-            try:
-                if _probe_url(url, TIMEOUT_PER_URL, proxies=http_proxies):
-                    probe_ok = True
-                    break
-            except requests.RequestException as exc:
-                last_exc = f"{type(exc).__name__}: {exc}"
-                continue
-
-        if not probe_ok:
-            log_diag(f"base probe failed for {host}:{port} -> {last_exc}")
-            add_to_blacklist_local(host, port)
-            return None
-
-        min_spd = WHITE_MIN_SPEED_MBPS if is_white else MIN_SPEED_MBPS
-        speeds: list[float] = []
-        for url in SPEEDTEST_URLS:
-            if not time_left(started_at):
-                break
-            try:
-                with requests.get(url, proxies=http_proxies, timeout=SPEEDTEST_TIMEOUT, stream=True) as r:
-                    if r.status_code != 200:
-                        continue
-                    downloaded = 0
-                    start = time.perf_counter()
-                    for chunk in r.iter_content(chunk_size=32768):
-                        if not chunk:
-                            break
-                        downloaded += len(chunk)
-                        if (time.perf_counter() - start) >= SPEEDTEST_TIMEOUT or downloaded >= 4 * 1024 * 1024:
-                            break
-                    elapsed = time.perf_counter() - start
-                    if downloaded >= MIN_TRANSFER_BYTES and elapsed >= 0.25:
-                        mbps = (downloaded * 8.0) / (elapsed * 1_000_000.0)
-                        if min_spd <= mbps <= MAX_SANE_SPEED_MBPS:
-                            speeds.append(mbps)
-                        else:
-                            log_diag(f"speed out of bounds ({mbps:.2f} Mbps) for {host}:{port}")
-            except requests.RequestException as exc:
-                log_diag(f"speedtest failed for {host}:{port} -> {type(exc).__name__}: {exc}")
-                continue
-
-        if not speeds:
-            add_to_blacklist_local(host, port)
-            return None
-
-        return original, round(statistics.median(speeds), 1), is_white
-    except Exception as exc:
-        log_diag(f"unexpected error on {host}:{port} -> {type(exc).__name__}: {exc}")
-        add_to_blacklist_local(host, port)
-        return None
-    finally:
-        _stop_xray(proc, cfg, err_path)
-
-
-def pop_apps_check(item: tuple[str, float, bool], started_at: float) -> Optional[tuple[str, float, bool]]:
-    line, spd, is_white = item
-    if _run_xray_url_checks(
-        line=line,
-        checks=POP_APP_CHECKS,
-        timeout=POP_APP_TIMEOUT,
-        min_hits=MIN_POP_APP_HITS,
-        started_at=started_at,
-        require_white_domains=is_white,
-    ):
-        return line, spd, is_white
-    return None
-
-
-def tspu_bypass_check_4th_step(
-    item: tuple[str, float, bool],
-    started_at: float,
-) -> Optional[tuple[str, float, bool]]:
-    line, spd, is_white = item
-    if _run_xray_url_checks(
-        line=line,
-        checks=TSPU_CHECKS,
-        timeout=TSPU_CHECK_TIMEOUT,
-        min_hits=MIN_TSPU_HITS,
-        started_at=started_at,
-        max_latency_ms=MAX_TSPU_LATENCY_MS,
-        require_white_domains=is_white,
-    ):
-        return line, spd, is_white
-    return None
-
-
-def fifth_step_stability_check(
-    item: tuple[str, float, bool],
-    started_at: float,
-) -> Optional[tuple[str, float, bool]]:
-    line, spd, is_white = item
-    if not _run_xray_url_checks(
-        line=line,
-        checks=FIFTH_STEP_CHECKS,
-        timeout=FIFTH_CHECK_TIMEOUT,
-        min_hits=MIN_FIFTH_HITS,
-        started_at=started_at,
-        max_latency_ms=MAX_PROBE_LATENCY_MS,
-        require_white_domains=is_white,
-    ):
-        return None
-    return line, spd, is_white
-
-
-def _extract_configs_from_bytes(raw: bytes, url_hint: str = "") -> list[str]:
-    found_lines: list[str] = []
-
-    if raw[:2] == b"PK" or url_hint.lower().endswith(".zip"):
-        try:
-            with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-                for name in zf.namelist():
-                    if name.endswith("/"):
-                        continue
-                    try:
-                        member_bytes = zf.read(name)
-                        member_text = member_bytes.decode("utf-8", errors="ignore")
-                        found_lines.extend(re.findall(r"(?:vless|vmess|trojan)://[^\s\"'<>]+", member_text))
-                    except Exception:
-                        continue
-        except Exception:
-            pass
-
-    text = raw.decode("utf-8", errors="ignore").strip()
-    if not text:
-        return found_lines
-
-    found_lines.extend(re.findall(r"(?:vless|vmess|trojan)://[^\s\"'<>]+", text))
-
-    try:
-        clean_b64 = "".join(text.split())
-        padded = clean_b64 + "=" * (-len(clean_b64) % 4)
-        decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
-        found_lines.extend(re.findall(r"(?:vless|vmess|trojan)://[^\s\"'<>]+", decoded))
-    except Exception:
-        pass
-
-    return found_lines
-
-
-def fetch_configs_from_source(url: str) -> list[str]:
-    raw_bytes = b""
-    try:
-        with _session.get(url, timeout=(4, 10), stream=True) as r:
-            if r.status_code == 200:
-                content, downloaded, start_time = [], 0, time.time()
-                for chunk in r.iter_content(chunk_size=65536):
-                    if chunk:
-                        content.append(chunk)
-                        downloaded += len(chunk)
-                    if downloaded > 10 * 1024 * 1024 or (time.time() - start_time) > 15:
-                        break
-                raw_bytes = b"".join(content)
-    except requests.RequestException:
-        return []
-
-    if not raw_bytes:
-        return []
-
-    found_lines = _extract_configs_from_bytes(raw_bytes, url)
-    unique_lines: list[str] = []
-    seen: set[str] = set()
-    for line in found_lines:
-        line = line.strip()
-        if line and line not in seen:
-            seen.add(line)
-            unique_lines.append(line)
-    return unique_lines
-
-
-def get_sources() -> list[tuple[str, bool]]:
-    resp = _session.get(SOURCES_LIST_URL, timeout=12)
-    resp.raise_for_status()
-    entries: list[tuple[str, bool]] = []
-    is_white_section = False
-
-    for line in resp.text.splitlines():
-        raw_line = line.strip()
-        if not raw_line:
-            continue
-        low_line = raw_line.lower()
-        if raw_line.startswith("#"):
-            if "white list" in low_line or "whitelist" in low_line:
-                is_white_section = True
-            continue
-        for part in raw_line.split():
-            if part and not part.startswith("#"):
-                entries.append((part.strip(), is_white_section))
-
-    white_cnt = sum(1 for _, w in entries if w)
-    log(
-        f"Загружено {len(entries)} источников из {SOURCES_LIST_URL} "
-        f"(обычных: {len(entries) - white_cnt}, # white list: {white_cnt})"
-    )
-    return entries
-
-
-def fetch_all_configs_dedup() -> list[tuple[str, bool]]:
-    all_cfgs: list[tuple[str, bool]] = []
-    source_list = get_sources()
-    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
-        futures = {ex.submit(fetch_configs_from_source, src): (src, is_w) for src, is_w in source_list}
-        for future in as_completed(futures):
-            src, is_w = futures[future]
-            try:
-                cfgs = future.result()
-            except Exception:
-                cfgs = []
-            tag_w = " [WHITE]" if is_w else ""
-            log(f"{src}{tag_w} -> {len(cfgs)} конфигов")
-            for c in cfgs:
-                all_cfgs.append((c, is_w))
-
-    log(f"Собрано {len(all_cfgs)} сырых конфигов. Жёстко удаляем дубликаты...")
-    unique_by_api_id: dict[tuple[str, int, str], tuple[str, bool]] = {}
-    unique_by_key: dict[str, tuple[str, bool]] = {}
-    for cfg, is_w in all_cfgs:
-        api_id = extract_address_port_id(cfg)
-        dkey = dedup_key(cfg)
-        if not api_id or not dkey:
-            continue
-        if api_id in unique_by_api_id:
-            prev_cfg, prev_w = unique_by_api_id[api_id]
-            if is_w and not prev_w:
-                unique_by_api_id[api_id] = (prev_cfg, True)
-                if dkey in unique_by_key:
-                    unique_by_key[dkey] = (prev_cfg, True)
-            continue
-        if dkey in unique_by_key:
-            prev_cfg, prev_w = unique_by_key[dkey]
-            if is_w and not prev_w:
-                unique_by_key[dkey] = (prev_cfg, True)
-            continue
-        unique_by_api_id[api_id] = (cfg, is_w)
-        unique_by_key[dkey] = (cfg, is_w)
-
-    configs = list(unique_by_key.values())
-    log(f"Уникальных конфигов после очистки дублей (address+port+id): {len(configs)}")
-    return configs
-
-
-def rename_config_with_label(line: str, label: str) -> str:
-    cleaned = clean_config_line(line)
-    if cleaned.lower().startswith("vmess://"):
-        b64 = cleaned[8:]
-        b64 += "=" * (-len(b64) % 4)
-        try:
-            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
-            data["ps"] = label
-            new_b64 = base64.b64encode(
-                json.dumps(data, ensure_ascii=False).encode("utf-8")
-            ).decode("utf-8")
-            return f"vmess://{new_b64}"
-        except Exception:
-            pass
-    return f"{cleaned}#{urllib.parse.quote(label, safe='')}"
-
-
-def format_server_label(
-    idx: int,
-    spd: float,
-    country_display: str,
-    is_white: bool,
-    is_safe: bool = False,
-    sni_tag: Optional[str] = None,
-) -> str:
-    sni_part = f" | SNI: {sni_tag}" if sni_tag else ""
-    if is_safe:
-        wl_part = f"{MOBILE_WL_FLAG} LTE/5G white list | " if is_white else ""
-        return f"{SAFE_BADGE} | {wl_part}{country_display}{sni_part} | {spd:.1f} Mbps | {TAG_HANDLE}"
-    if is_white:
-        return f"{EU_FLAG} {MOBILE_WL_FLAG} LTE/5G white list | {country_display}{sni_part} | {spd:.1f} Mbps | {TAG_HANDLE}"
-    prefix = "⚡ " if idx < 3 else ""
-    return f"{prefix}{country_display}{sni_part} | {spd:.1f} Mbps | {TAG_HANDLE}"
-
-
-def _format_updated_desc(sni_pool: list[str]) -> str:
-    now_utc = datetime.datetime.now(datetime.timezone.utc)
-    now_msk = now_utc + datetime.timedelta(hours=3)
-    time_str = f"{now_msk.strftime('%H:%M')} МСК ({now_utc.strftime('%H:%M')} UTC) {now_msk.strftime('%d.%m.%Y')}"
-    sni_list_str = ", ".join(sni_pool) if sni_pool else "gosuslugi.ru, yandex.ru, ozon.ru"
-    desc = SUB_DESC.replace("время обновления", time_str).replace("рабочие РФ сайты", sni_list_str)
-    if time_str not in desc:
-        desc = f"{desc} | {time_str}"
-    return desc
-
-
-def save_happ_country_json(
-    located_items: list[tuple[float, str, str, str, bool, Optional[str]]],
-    sni_pool: list[str],
-    file_path: str = HAPP_JSON_FILE,
-) -> tuple[int, int]:
+def _load_sources_from_file_or_url() -> tuple[list[str], list[str]]:
     """
-    Сохраняет JSON в виде массива готовых Xray-конфигов (по одному на каждый сервер):
-    - для white list серверов используется мобильный LTE/5G профиль (xhttp packet-up);
-    - для обычных серверов используется стандартный Xray-шаблон.
+    Читает sources.txt (или SOURCES_LIST_URL):
+    до '#white list' -> ЧБ (чёрные списки / общий поток)
+    после '#white list' -> БС (white list)
     """
-    by_country: dict[str, list[tuple[float, str, str, str, bool, Optional[str]]]] = {}
-    for spd, country_name, country_code, line, is_w, sni_tag in located_items:
-        key = country_name.strip() or "Unknown"
-        by_country.setdefault(key, []).append((spd, key, country_code, line, is_w, sni_tag))
+    lines: list[str] = []
+    if SOURCES_FILE and os.path.exists(SOURCES_FILE):
+        try:
+            with open(SOURCES_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                lines = f.read().splitlines()
+        except Exception:
+            lines = []
+    if not lines and SOURCES_LIST_URL:
+        try:
+            r = _session.get(SOURCES_LIST_URL, timeout=12.0)
+            if r.status_code == 200 and r.text:
+                lines = r.text.splitlines()
+        except Exception:
+            lines = []
 
-    xray_profiles: list[dict] = []
-    groups_count = 0
-
-    for country_name in sorted(by_country.keys(), key=lambda s: (-len(by_country[s]), s.lower())):
-        items = sorted(by_country[country_name], key=lambda x: x[0], reverse=True)[:MAX_PER_COUNTRY]
-        if not items:
+    cb_urls: list[str] = []
+    bs_urls: list[str] = []
+    wl_mode = False
+    for raw in lines:
+        s = raw.strip()
+        if not s:
             continue
-        groups_count += 1
-        country_lower = country_name.lower()
-        flag = country_code_to_flag(items[0][2])
-
-        for idx, (spd, c_name, c_code, line, is_w, sni_tag) in enumerate(items, 1):
-            outbound = _line_to_outbound(line, tag="proxy")
-            if not outbound:
-                continue
-            sni_suffix = f" | SNI: {sni_tag}" if sni_tag else ""
-            if is_w:
-                node_title = (
-                    f"{flag} {MOBILE_WL_FLAG} LTE/5G white list {country_lower} #{idx:02d}"
-                    f"{sni_suffix} | {spd:.1f} Mbps | {TAG_HANDLE}"
-                )
+        norm = re.sub(r"\s+", " ", s.lower())
+        if norm in ("#white list", "#whitelist", "#white_list", "#bs", "#бс") or norm.startswith("#white list"):
+            wl_mode = True
+            continue
+        if s.startswith("#"):
+            continue
+        if s.startswith(("http://", "https://")):
+            if wl_mode:
+                bs_urls.append(s)
             else:
-                node_title = (
-                    f"{flag} {country_lower} #{idx:02d}"
-                    f"{sni_suffix} | {spd:.1f} Mbps | {TAG_HANDLE}"
-                )
-            xray_cfg = build_full_xray_config(
+                cb_urls.append(s)
+
+    def _dedup(seq: list[str]) -> list[str]:
+        seen: set[str] = set()
+        out: list[str] = []
+        for x in seq:
+            if x not in seen:
+                seen.add(x)
+                out.append(x)
+        return out
+
+    return _dedup(cb_urls), _dedup(bs_urls)
+
+
+def _fetch_uris_from_url(url: str) -> list[str]:
+    try:
+        r = _session.get(url, timeout=TIMEOUT_PER_URL + 3.0)
+        if r.status_code != 200 or not r.text:
+            return []
+        return extract_uris_from_text(r.text)
+    except Exception:
+        return []
+
+
+def _dedup_raw_lines(lines: list[str]) -> list[str]:
+    seen_keys: set[str] = set()
+    out: list[str] = []
+    for raw in lines:
+        c = clean_config_line(raw)
+        if not _line_to_outbound(c):
+            continue
+        api_id_port = extract_address_port_id(c)
+        if not api_id_port:
+            continue
+        host, port, ident = api_id_port
+        key = f"{host.lower()}:{port}:{ident}"
+        if key not in seen_keys:
+            seen_keys.add(key)
+            out.append(c)
+    return out
+
+
+def _build_autoselect_entry(
+    items: list[tuple[float, str, str, str, bool, Optional[str]]],
+    is_white: bool,
+    mode_tag: str,
+) -> Optional[dict]:
+    """
+    Создаёт самый первый элемент (индекс 0) в JSON-списке для Happ:
+    автовыбор (`leastPing`) по всем серверам данной версии (ЧБ или БС).
+    """
+    base_cfg = copy.deepcopy(XRAY_MOBILE_WHITELIST_TEMPLATE if is_white else XRAY_BASE_TEMPLATE)
+    server_outbounds: list[dict] = []
+    tags: list[str] = []
+
+    for idx, (_, _, _, line, _, _) in enumerate(items[:AUTO_SELECT_TOP_N], start=1):
+        tag = f"srv-{idx:02d}"
+        ob = _line_to_outbound(line, tag=tag)
+        if not ob:
+            continue
+        if is_white:
+            full_m = build_mobile_whitelist_xray_config(
                 line=line,
-                outbound=outbound,
-                remarks=node_title,
-                is_white=is_w,
-                sni_pool=sni_pool,
+                outbound=ob,
+                remarks=tag,
+                sni_pool=active_sni_pool,
                 strict_tls=False,
             )
-            xray_profiles.append(xray_cfg)
+            m_proxy = next((o for o in (full_m.get("outbounds") or []) if o.get("tag") == "proxy"), None)
+            if m_proxy:
+                m_proxy["tag"] = tag
+                server_outbounds.append(m_proxy)
+                tags.append(tag)
+                continue
+        server_outbounds.append(ob)
+        tags.append(tag)
 
-    parent_dir = os.path.dirname(os.path.abspath(file_path))
-    if parent_dir:
-        os.makedirs(parent_dir, exist_ok=True)
+    if not server_outbounds:
+        return None
 
-    with open(file_path, "w", encoding="utf-8") as f:
-        json.dump(xray_profiles, f, ensure_ascii=False, indent=2)
-
-    return groups_count, len(xray_profiles)
-
-
-def save_safe_servers_json(
-    safe_items: list[tuple[float, str, str, str, bool, Optional[str], dict]],
-    file_path: str = SAFE_JSON_FILE,
-) -> int:
-    """
-    Сохраняет проверенные безопасные серверы в виде массива исправленных Xray JSON-профилей
-    без дубликатов по связке (address, port, id).
-    """
-    seen_api_id: set[tuple[str, int, str]] = set()
-    safe_profiles: list[dict] = []
-
-    for idx, (spd, c_name, c_code, line, is_w, sni_tag, full_cfg) in enumerate(safe_items, 1):
-        api_id = extract_address_port_id(line)
-        if not api_id or api_id in seen_api_id:
-            continue
-        seen_api_id.add(api_id)
-
-        flag = country_code_to_flag(c_code)
-        sni_suffix = f" | SNI: {sni_tag}" if sni_tag else ""
-        wl_part = f"{MOBILE_WL_FLAG} LTE/5G white list | " if is_w else ""
-        remarks = (
-            f"{SAFE_BADGE} #{idx:02d} | {wl_part}{flag} {c_name.lower()}"
-            f"{sni_suffix} | {spd:.1f} Mbps | {TAG_HANDLE}"
-        )
-        cfg_copy = copy.deepcopy(full_cfg)
-        cfg_copy["remarks"] = remarks
-        if _validate_built_xray_json(cfg_copy):
-            safe_profiles.append(cfg_copy)
-
-    parent_dir = os.path.dirname(os.path.abspath(file_path))
-    if parent_dir:
-        os.makedirs(parent_dir, exist_ok=True)
-
-    with open(file_path, "w", encoding="utf-8") as f:
-        json.dump(safe_profiles, f, ensure_ascii=False, indent=2)
-
-    return len(safe_profiles)
-
-
-def upload_to_github_with_retry(content: str, file_path: str) -> bool:
-    if not GITHUB_TOKEN or not GITHUB_REPOSITORY:
-        return False
-    url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/contents/{file_path}"
-    headers = {"Authorization": f"token {GITHUB_TOKEN}"}
-    try:
-        r = _session.get(url, headers=headers, timeout=15)
-        sha = r.json().get("sha") if r.status_code == 200 else None
-        data = {
-            "message": f"Update {file_path} ({datetime.datetime.now().isoformat()})",
-            "content": base64.b64encode(content.encode("utf-8")).decode("utf-8"),
-            "branch": BRANCH,
-        }
-        if sha:
-            data["sha"] = sha
-        put = _session.put(url, headers=headers, json=data, timeout=25)
-        if put.status_code in (200, 201):
-            log(f"{file_path} обновлён через GitHub API")
-            return True
-    except requests.RequestException:
-        pass
-    return False
-
-
-def build_subscription_header(server_count: int, sni_pool: list[str], safe_mode: bool = False) -> list[str]:
-    desc_text = _format_updated_desc(sni_pool)
-    title_text = f"{SUB_TITLE} SAFE" if safe_mode else SUB_TITLE
-    return [
-        "#profile-web-page-url: https://github.com/qw1ls/vlessqwils",
-        "#support-url: https://t.me/qw1lsVPN",
-        "#profile-update-interval: 2",
-        f"#profile-title: {title_text}",
-        f"#announce: {desc_text} | серверов: {server_count} | {DISCLAIMER_SUFFIX}",
+    base_cfg["remarks"] = f"⚡ Автовыбор (все серверы) [{mode_tag}] | {TAG_HANDLE}"
+    existing_outbounds = base_cfg.get("outbounds") or []
+    base_cfg["outbounds"] = [
+        {"tag": "auto-select", "protocol": "freedom", "settings": {}},
+        *server_outbounds,
+        *existing_outbounds,
     ]
+    base_cfg["observatory"] = {
+        "subjectSelector": tags,
+        "probeURL": "https://www.gstatic.com/generate_204",
+        "probeInterval": "30s",
+        "enableConcurrency": True,
+    }
+    routing = base_cfg.get("routing") or {}
+    balancers = list(routing.get("balancers") or [])
+    balancers.append(
+        {
+            "tag": "auto-balancer",
+            "selector": ["srv-"],
+            "strategy": {"type": "leastPing"},
+        }
+    )
+    routing["balancers"] = balancers
+    rules = list(routing.get("rules") or [])
+    rules.insert(
+        0,
+        {
+            "type": "field",
+            "network": "tcp,udp",
+            "balancerTag": "auto-balancer",
+        },
+    )
+    routing["rules"] = rules
+    base_cfg["routing"] = routing
+    return base_cfg
+
+
+def _build_happ_json_list(
+    items: list[tuple[float, str, str, str, bool, Optional[str]]],
+    is_white: bool,
+    mode_tag: str,
+    strict_tls: bool = False,
+) -> list[dict]:
+    """
+    Собирает список Xray JSON-профилей для Happ:
+    индекс 0 — автовыбор по всем серверам, далее — каждый сервер по порядку.
+    """
+    result: list[dict] = []
+    auto_entry = _build_autoselect_entry(items, is_white=is_white, mode_tag=mode_tag)
+    if auto_entry is not None:
+        result.append(auto_entry)
+
+    for idx, (spd, c_name, c_code, line, is_w, sni_tag) in enumerate(items, start=1):
+        ob = _line_to_outbound(line, tag="proxy")
+        if not ob:
+            continue
+        sni_part = f" | SNI:{sni_tag}" if sni_tag else ""
+        safe_part = f" {SAFE_BADGE}" if strict_tls else ""
+        wl_part = f" {MOBILE_WL_FLAG}" if is_w else ""
+        remarks = (
+            f"{idx}. {c_name} ({c_code}) | {spd:.1f} Mbps{sni_part}{safe_part}{wl_part} "
+            f"[{mode_tag}] | {TAG_HANDLE} | {DISCLAIMER_SUFFIX}"
+        )
+        cfg = build_full_xray_config(
+            line=line,
+            outbound=ob,
+            remarks=remarks,
+            is_white=is_w,
+            sni_pool=active_sni_pool,
+            strict_tls=strict_tls,
+        )
+        result.append(cfg)
+
+    return result
+
+
+def _run_pipeline_for_mode(
+    mode_tag: str,
+    urls: list[str],
+    ru_regions: list[tuple[str, str]],
+    max_tcp_ms: float,
+    min_speed_mbps: float,
+    is_white: bool,
+    started_at: float,
+) -> tuple[list[tuple[float, str, str, str, bool, Optional[str]]], list[tuple[float, str, str, str, bool, Optional[str]]]]:
+    log(f"=== Режим [{mode_tag}] | источников: {len(urls)} ===")
+    if not urls or not time_left(started_at):
+        return [], []
+
+    raw_uris: list[str] = []
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
+        futs = [ex.submit(_fetch_uris_from_url, u) for u in urls]
+        for fut in as_completed(futs):
+            if not time_left(started_at):
+                break
+            try:
+                raw_uris.extend(fut.result())
+            except Exception:
+                continue
+
+    dedup_uris = _dedup_raw_lines(raw_uris)
+    if MAX_CANDIDATES > 0:
+        dedup_uris = dedup_uris[:MAX_CANDIDATES]
+    log(f"[{mode_tag}] Уникальных конфигов после дедупликации: {len(dedup_uris)}")
+
+    # Шаг 1: TCP-пинг
+    tcp_alive: list[tuple[float, str]] = []
+    with ThreadPoolExecutor(max_workers=PING_WORKERS) as ex:
+        fmap = {}
+        for line in dedup_uris:
+            hp = extract_host_port(line)
+            if not hp:
+                continue
+            host, port = hp
+            if is_blacklisted(host, port):
+                continue
+            ip = resolve_host(host)
+            if not ip or is_private_or_loopback_ip(ip):
+                continue
+            fmap[ex.submit(tcp_ping, ip, port, min(TCP_PING_TIMEOUT, max_tcp_ms / 1000.0))] = line
+
+        for fut in as_completed(fmap):
+            if not time_left(started_at):
+                break
+            line = fmap[fut]
+            try:
+                rtt = fut.result()
+                if rtt is not None and rtt <= max_tcp_ms:
+                    tcp_alive.append((rtt, line))
+                else:
+                    hp = extract_host_port(line)
+                    if hp:
+                        mark_blacklisted(hp[0], hp[1])
+            except Exception:
+                continue
+    log(f"[{mode_tag}] Прошли TCP-пинг: {len(tcp_alive)}")
+
+    # Шаг 2: Базовая проверка через Xray
+    xray_ok: list[tuple[float, str]] = []
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+        fmap = {
+            ex.submit(
+                _run_xray_url_checks,
+                line,
+                [(u, u, 204, None) for u in BASE_TEST_URLS],
+                TIMEOUT_PER_URL,
+                1,
+                started_at,
+                MAX_PROBE_LATENCY_MS,
+                is_white,
+            ): (rtt, line)
+            for rtt, line in tcp_alive
+        }
+        for fut in as_completed(fmap):
+            if not time_left(started_at):
+                break
+            rtt, line = fmap[fut]
+            try:
+                if fut.result():
+                    xray_ok.append((rtt, line))
+            except Exception:
+                continue
+    log(f"[{mode_tag}] Прошли базовую Xray-проверку: {len(xray_ok)}")
+
+    # Шаг 3: Проверка популярных сервисов
+    pop_ok: list[tuple[float, str]] = []
+    with ThreadPoolExecutor(max_workers=THIRD_CHECK_WORKERS) as ex:
+        fmap = {
+            ex.submit(
+                _run_xray_url_checks,
+                line,
+                POP_APP_CHECKS,
+                POP_APP_TIMEOUT,
+                MIN_POP_APP_HITS,
+                started_at,
+                MAX_PROBE_LATENCY_MS,
+                False,
+            ): (rtt, line)
+            for rtt, line in xray_ok
+        }
+        for fut in as_completed(fmap):
+            if not time_left(started_at):
+                break
+            rtt, line = fmap[fut]
+            try:
+                if fut.result():
+                    pop_ok.append((rtt, line))
+            except Exception:
+                continue
+    log(f"[{mode_tag}] Прошли проверку популярных сервисов: {len(pop_ok)}")
+
+    # Шаг 4: Проверка устойчивости (TSPU_CHECKS) + геолокация + расширение RU SNI
+    located: list[tuple[float, str, str, str, bool]] = []
+    with ThreadPoolExecutor(max_workers=FOURTH_CHECK_WORKERS) as ex:
+        fmap = {
+            ex.submit(
+                _run_xray_url_checks,
+                line,
+                TSPU_CHECKS,
+                TSPU_CHECK_TIMEOUT,
+                MIN_TSPU_HITS,
+                started_at,
+                MAX_TSPU_LATENCY_MS,
+                False,
+            ): (rtt, line)
+            for rtt, line in pop_ok
+        }
+        for fut in as_completed(fmap):
+            if not time_left(started_at):
+                break
+            rtt, line = fmap[fut]
+            try:
+                if fut.result():
+                    c_name, c_code = detect_exit_location(line)
+                    if c_code not in BLOCKED_COUNTRIES:
+                        located.append((rtt, c_name, c_code, line, is_white))
+            except Exception:
+                continue
+    log(f"[{mode_tag}] Прошли 4-й шаг и геолокацию: {len(located)}")
+
+    expanded = expand_reality_with_sni_pool(located, active_sni_pool, started_at)
+
+    # Шаг 5: Строгая проверка доступности из 3 регионов РФ (если хотя бы 1 не отвечает — сервер убирается)
+    fifth_passed: list[tuple[float, str, str, str, bool, Optional[str]]] = []
+    if len(ru_regions) >= 3:
+        with ThreadPoolExecutor(max_workers=FIFTH_CHECK_WORKERS) as ex:
+            fmap = {
+                ex.submit(fifth_step_check_3_ru_regions, item, ru_regions, started_at): item
+                for item in expanded
+            }
+            for fut in as_completed(fmap):
+                if not time_left(started_at):
+                    break
+                time.sleep(0.35)
+                try:
+                    res = fut.result()
+                    if res is not None:
+                        fifth_passed.append(res)
+                except Exception:
+                    continue
+    else:
+        log(f"[{mode_tag}] Не получено 3 узла РФ для 5-го шага, используем пул после 4-го шага.")
+        fifth_passed = expanded
+
+    log(f"[{mode_tag}] Прошли 5-й шаг (3 региона РФ): {len(fifth_passed)}")
+
+    # Замер скорости и сбор итогового списка
+    speed_checked: list[tuple[float, str, str, str, bool, Optional[str]]] = []
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+        fmap = {
+            ex.submit(measure_speed_via_proxy, item[3], min_speed_mbps, started_at): item
+            for item in fifth_passed
+        }
+        for fut in as_completed(fmap):
+            if not time_left(started_at):
+                break
+            _, c_name, c_code, line, is_w, sni_tag = fmap[fut]
+            try:
+                spd = fut.result()
+                if spd > 0.0:
+                    speed_checked.append((spd, c_name, c_code, line, is_w, sni_tag))
+            except Exception:
+                continue
+
+    speed_checked.sort(key=lambda x: x[0], reverse=True)
+    final_all = speed_checked[:MAX_PER_COUNTRY]
+
+    # Строгая проверка безопасности (SECURITY_WORKERS)
+    safe_candidates: list[tuple[float, str, str, str, bool, Optional[str]]] = []
+    with ThreadPoolExecutor(max_workers=SECURITY_WORKERS) as ex:
+        fmap = {ex.submit(security_check_item, item, started_at): item for item in final_all}
+        for fut in as_completed(fmap):
+            if not time_left(started_at):
+                break
+            try:
+                sec_res = fut.result()
+                if sec_res is not None:
+                    spd, c_name, c_code, line, is_w, sni_tag, _ = sec_res
+                    safe_candidates.append((spd, c_name, c_code, line, is_w, sni_tag))
+            except Exception:
+                continue
+
+    safe_candidates.sort(key=lambda x: x[0], reverse=True)
+    final_safe = safe_candidates[:MAX_PER_COUNTRY]
+    log(f"[{mode_tag}] Итого: all={len(final_all)}, safe={len(final_safe)}")
+    return final_all, final_safe
+
+
+def _write_text(path: str, lines: list[str]) -> None:
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + ("\n" if lines else ""))
+    os.replace(tmp, path)
+
+
+def _write_json(path: str, payload: Any) -> None:
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
 
 
 def main() -> None:
-    global active_sni_pool
     started_at = time.monotonic()
+    load_blacklist()
 
-    # 1. Сначала чекаем рабочие RU-сайты для SNI
+    global active_sni_pool
     active_sni_pool = select_working_ru_sni_pool()
 
-    xray_bin = find_xray_binary()
-    log(f"Xray бинарник: {xray_bin or 'НЕ НАЙДЕН'}")
-    log(
-        f"Активный пул SNI: {', '.join(active_sni_pool) if active_sni_pool else 'выключен'}"
+    ru_regions = resolve_three_ru_regions()
+    log(f"3 региона РФ для 5-го шага: {[lbl for lbl, _ in ru_regions]}")
+
+    cb_urls, bs_urls = _load_sources_from_file_or_url()
+
+    # ЧБ (до #white list в sources.txt)
+    cb_all, cb_safe = _run_pipeline_for_mode(
+        mode_tag="ЧБ",
+        urls=cb_urls,
+        ru_regions=ru_regions,
+        max_tcp_ms=MAX_TCP_PING_MS,
+        min_speed_mbps=MIN_SPEED_MBPS,
+        is_white=False,
+        started_at=started_at,
     )
 
-    load_blacklist()
-    whitelist_domains = load_whitelist_domains()
-    log(f"Чёрный список: {len(blacklist_dict)} | Белый список доменов: {len(whitelist_domains)}")
-
-    configs = fetch_all_configs_dedup()
-    if MAX_CANDIDATES > 0 and len(configs) > MAX_CANDIDATES:
-        random.shuffle(configs)
-        configs = configs[:MAX_CANDIDATES]
-        log(f"Ограничено до {MAX_CANDIDATES} кандидатов.")
-    else:
-        random.shuffle(configs)
-        log(f"Проверяем все {len(configs)} уникальных конфигов.")
-
-    total = len(configs)
-    log(
-        f"Шаг 1/5: TCP-пинг ({PING_WORKERS} потоков, лимит {MAX_TCP_PING_MS:.0f} мс, "
-        f"white list {WHITE_MAX_TCP_PING_MS:.0f} мс) для {total} конфигов..."
+    # БС / white list (после #white list в sources.txt)
+    bs_all, bs_safe = _run_pipeline_for_mode(
+        mode_tag="БС",
+        urls=bs_urls,
+        ru_regions=ru_regions,
+        max_tcp_ms=WHITE_MAX_TCP_PING_MS,
+        min_speed_mbps=WHITE_MIN_SPEED_MBPS,
+        is_white=True,
+        started_at=started_at,
     )
 
-    alive: list[tuple[str, bool]] = []
-    with ThreadPoolExecutor(max_workers=PING_WORKERS) as ex:
-        futures = {ex.submit(quick_reachability_check, item): item for item in configs}
-        for i, future in enumerate(as_completed(futures), 1):
-            try:
-                res = future.result()
-            except Exception:
-                res = None
-            if res:
-                alive.append(res)
-            if i % 500 == 0 or i == total:
-                log(f"  шаг 1 (пинг): {i}/{total}, живых: {len(alive)}")
+    # Запись ЧБ: 1-м пунктом автовыбор по всем серверам ЧБ
+    _write_json(HAPP_JSON_FILE, _build_happ_json_list(cb_all, is_white=False, mode_tag="ЧБ", strict_tls=False))
+    _write_json(SAFE_JSON_FILE, _build_happ_json_list(cb_safe, is_white=False, mode_tag="ЧБ-SAFE", strict_tls=True))
+    _write_text(WORKING_OUTPUT, [x[3] for x in cb_all])
+    _write_text(SAFE_OUTPUT, [x[3] for x in cb_safe])
 
-    if not time_left(started_at):
-        log("Лимит времени после шага 1.")
-        save_blacklist()
-        return
-
-    log(f"Шаг 2/5: Xray-тест и скорость >= {MIN_SPEED_MBPS} Mbps ({len(alive)} конфигов, {MAX_WORKERS} потоков)...")
-    measured: list[tuple[str, float, bool]] = []
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        futures = {ex.submit(test_and_measure_config, item, started_at): item for item in alive}
-        done = 0
-        for future in as_completed(futures):
-            done += 1
-            try:
-                res = future.result()
-            except Exception:
-                res = None
-            if res:
-                measured.append(res)
-            if done % 100 == 0 or done == len(alive):
-                log(f"  шаг 2 (xray+скорость): {done}/{len(alive)}, прошло: {len(measured)}")
-
-    if not measured:
-        log("Рабочих серверов не найдено после шага 2 — оставляем текущие файлы без перезаписи.")
-        save_blacklist()
-        return
-
-    if not time_left(started_at):
-        log("Лимит времени перед шагом 3.")
-        save_blacklist()
-        return
-
-    app_names = ", ".join(name for name, _, _, _ in POP_APP_CHECKS)
-    log(
-        f"Шаг 3/5: Проверка сервисов ({app_names}) "
-        f"в {THIRD_CHECK_WORKERS} потоках (нужно >= {MIN_POP_APP_HITS}/{len(POP_APP_CHECKS)})..."
-    )
-    checked_apps: list[tuple[str, float, bool]] = []
-    with ThreadPoolExecutor(max_workers=THIRD_CHECK_WORKERS) as ex:
-        futures = {ex.submit(pop_apps_check, item, started_at): item for item in measured}
-        done_apps = 0
-        for future in as_completed(futures):
-            done_apps += 1
-            try:
-                res = future.result()
-            except Exception:
-                res = None
-            if res:
-                checked_apps.append(res)
-            if done_apps % 50 == 0 or done_apps == len(measured):
-                log(f"  шаг 3 (приложения): {done_apps}/{len(measured)}, прошло: {len(checked_apps)}")
-
-    if not checked_apps:
-        save_blacklist()
-        log("Ни один сервер не прошёл шаг 3 — файлы не перезаписаны.")
-        return
-
-    if not time_left(started_at):
-        log("Лимит времени перед шагом 4.")
-        save_blacklist()
-        return
-
-    log(
-        f"Шаг 4/5: Проверка обхода ТСПУ и блокировок ({len(checked_apps)} конфигов, "
-        f"нужно >= {MIN_TSPU_HITS}/{len(TSPU_CHECKS)}, <= {MAX_TSPU_LATENCY_MS:.0f} мс, {FOURTH_CHECK_WORKERS} потоков)..."
-    )
-    checked_tspu: list[tuple[str, float, bool]] = []
-    with ThreadPoolExecutor(max_workers=FOURTH_CHECK_WORKERS) as ex:
-        futures = {
-            ex.submit(tspu_bypass_check_4th_step, item, started_at): item
-            for item in checked_apps
-        }
-        done_tspu = 0
-        for future in as_completed(futures):
-            done_tspu += 1
-            try:
-                res = future.result()
-            except Exception:
-                res = None
-            if res:
-                checked_tspu.append(res)
-            if done_tspu % 25 == 0 or done_tspu == len(checked_apps):
-                log(f"  шаг 4 (ТСПУ): {done_tspu}/{len(checked_apps)}, прошло: {len(checked_tspu)}")
-
-    if not checked_tspu:
-        save_blacklist()
-        log("Ни один сервер не прошёл шаг 4 — файлы не перезаписаны.")
-        return
-
-    if not time_left(started_at):
-        log("Лимит времени перед шагом 5.")
-        save_blacklist()
-        return
-
-    log(
-        f"Шаг 5/5: Контрольная проверка стабильности и отклика (<= {MAX_PROBE_LATENCY_MS:.0f} мс, "
-        f"нужно >= {MIN_FIFTH_HITS}/{len(FIFTH_STEP_CHECKS)}, {len(checked_tspu)} конфигов, {FIFTH_CHECK_WORKERS} потоков)..."
-    )
-    checked: list[tuple[str, float, bool]] = []
-    with ThreadPoolExecutor(max_workers=FIFTH_CHECK_WORKERS) as ex:
-        futures = {
-            ex.submit(fifth_step_stability_check, item, started_at): item
-            for item in checked_tspu
-        }
-        done_fifth = 0
-        for future in as_completed(futures):
-            done_fifth += 1
-            try:
-                res = future.result()
-            except Exception:
-                res = None
-            if res:
-                checked.append(res)
-            if done_fifth % 20 == 0 or done_fifth == len(checked_tspu):
-                log(f"  шаг 5 (стабильность): {done_fifth}/{len(checked_tspu)}, прошло: {len(checked)}")
+    # Запись БС / white list: 1-м пунктом автовыбор по всем серверам БС
+    _write_json(HAPP_WL_JSON_FILE, _build_happ_json_list(bs_all, is_white=True, mode_tag="БС", strict_tls=False))
+    _write_json(SAFE_WL_JSON_FILE, _build_happ_json_list(bs_safe, is_white=True, mode_tag="БС-SAFE", strict_tls=True))
+    _write_text(WL_WORKING_OUTPUT, [x[3] for x in bs_all])
+    _write_text(WL_SAFE_OUTPUT, [x[3] for x in bs_safe])
 
     save_blacklist()
-
-    if not checked:
-        log("Ни один сервер не прошёл шаг 5 — файлы не перезаписаны.")
-        return
-
-    located_base: list[tuple[float, str, str, str, bool]] = []
-    with ThreadPoolExecutor(max_workers=12) as ex:
-        fut_map = {
-            ex.submit(detect_exit_location, line): (line, spd, is_w)
-            for line, spd, is_w in checked
-            if time_left(started_at)
-        }
-        for fut in as_completed(fut_map):
-            line, spd, is_w = fut_map[fut]
-            try:
-                country_name, country_code = fut.result()
-            except Exception:
-                country_name, country_code = "Unknown", ""
-            if country_code in BLOCKED_COUNTRIES:
-                continue
-            c_name = (country_name or "Unknown").strip()
-            c_code = (country_code or "").strip().upper()
-            located_base.append((spd, c_name, c_code, line, is_w))
-
-    located = expand_reality_with_sni_pool(located_base, active_sni_pool, started_at)
-    reality_variants_cnt = sum(1 for item in located if item[5])
-    log(f"Доп. вариантов vless+reality с SNI из проверенного пула: {reality_variants_cnt}")
-
-    regular_located = [x for x in located if not x[4]]
-    white_located = [x for x in located if x[4]]
-
-    regular_located.sort(key=lambda x: x[0], reverse=True)
-    white_located.sort(key=lambda x: x[0], reverse=True)
-
-    final_configs: list[str] = []
-
-    for idx, (spd, c_name, c_code, line, _, sni_tag) in enumerate(regular_located):
-        flag = country_code_to_flag(c_code)
-        country_display = f"{flag} {c_name}".strip()
-        label = format_server_label(idx, spd, country_display, is_white=False, is_safe=False, sni_tag=sni_tag)
-        final_configs.append(rename_config_with_label(line, label))
-
-    for spd, c_name, c_code, line, _, sni_tag in white_located:
-        flag = country_code_to_flag(c_code)
-        country_display = f"{flag} {c_name}".strip()
-        label = format_server_label(0, spd, country_display, is_white=True, is_safe=False, sni_tag=sni_tag)
-        final_configs.append(rename_config_with_label(line, label))
-
-    if not final_configs:
-        log("Ни один сервер не прошёл проверку — файлы не перезаписаны.")
-        return
-
-    groups_cnt, nodes_cnt = save_happ_country_json(located, active_sni_pool, HAPP_JSON_FILE)
-    log(
-        f"Сохранено Happ JSON ({HAPP_JSON_FILE}): групп по странам — {groups_cnt}, "
-        f"серверов (до {MAX_PER_COUNTRY} на страну) — {nodes_cnt}"
-    )
-
-    headers = build_subscription_header(len(final_configs), active_sni_pool, safe_mode=False)
-    plain_text = "\n".join(headers + final_configs) + "\n"
-    with open(WORKING_OUTPUT, "w", encoding="utf-8") as f:
-        f.write(plain_text)
-
-    upload_to_github_with_retry(plain_text, WORKING_OUTPUT)
-    top_item = regular_located[0] if regular_located else white_located[0]
-    top_spd = top_item[0]
-    top_flag = country_code_to_flag(top_item[2])
-    top_country = f"{top_flag} {top_item[1]}".strip()
-    log(
-        f"Готово! Серверов: {len(final_configs)} (обычных: {len(regular_located)}, "
-        f"white list в конце: {len(white_located)}) | Топ-1: {top_country} ({top_spd:.1f} Mbps)"
-    )
-
-    # Этап безопасных серверов: строгая валидация tls/reality + id/address/port/pbk/sni +
-    # дедупликация address+port+id + сборка исправленного JSON + реальная проверка соединения
-    log(
-        f"Этап безопасных серверов (исправленный JSON): проверяем {len(located)} узлов "
-        f"в {SECURITY_WORKERS} потоках (лимит отклика <= {MAX_SAFE_LATENCY_MS:.0f} мс)..."
-    )
-    safe_located: list[tuple[float, str, str, str, bool, Optional[str], dict]] = []
-    seen_safe_api_id: set[tuple[str, int, str]] = set()
-    safe_lock = Lock()
-
-    with ThreadPoolExecutor(max_workers=SECURITY_WORKERS) as ex:
-        sec_futures = {ex.submit(security_check_item, item, started_at): item for item in located}
-        for fut in as_completed(sec_futures):
-            try:
-                res = fut.result()
-            except Exception:
-                res = None
-            if res:
-                api_id = extract_address_port_id(res[3])
-                if not api_id:
-                    continue
-                with safe_lock:
-                    if api_id in seen_safe_api_id:
-                        continue
-                    seen_safe_api_id.add(api_id)
-                    safe_located.append(res)
-
-    safe_located.sort(key=lambda x: (x[4], -x[0]))
-    safe_json_cnt = save_safe_servers_json(safe_located, SAFE_JSON_FILE)
-    log(f"Безопасных серверов в исправленном JSON ({SAFE_JSON_FILE}): {safe_json_cnt}")
-
-    safe_regular = sorted([x for x in safe_located if not x[4]], key=lambda x: x[0], reverse=True)
-    safe_white = sorted([x for x in safe_located if x[4]], key=lambda x: x[0], reverse=True)
-
-    safe_configs: list[str] = []
-    for idx, (spd, c_name, c_code, line, _, sni_tag, _) in enumerate(safe_regular):
-        flag = country_code_to_flag(c_code)
-        country_display = f"{flag} {c_name}".strip()
-        label = format_server_label(idx, spd, country_display, is_white=False, is_safe=True, sni_tag=sni_tag)
-        safe_configs.append(rename_config_with_label(line, label))
-
-    for spd, c_name, c_code, line, _, sni_tag, _ in safe_white:
-        flag = country_code_to_flag(c_code)
-        country_display = f"{flag} {c_name}".strip()
-        label = format_server_label(0, spd, country_display, is_white=True, is_safe=True, sni_tag=sni_tag)
-        safe_configs.append(rename_config_with_label(line, label))
-
-    if safe_configs:
-        safe_headers = build_subscription_header(len(safe_configs), active_sni_pool, safe_mode=True)
-        safe_text = "\n".join(safe_headers + safe_configs) + "\n"
-        with open(SAFE_OUTPUT, "w", encoding="utf-8") as f:
-            f.write(safe_text)
-        upload_to_github_with_retry(safe_text, SAFE_OUTPUT)
-        log(f"Безопасных серверов сохранено в {SAFE_OUTPUT}: {len(safe_configs)}")
-    else:
-        log(f"Ни один сервер не прошёл строгую проверку безопасности — {SAFE_OUTPUT} не перезаписан.")
+    log("Работа чекера полностью завершена.")
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(SystemExit(0)))
     main()
