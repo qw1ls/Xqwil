@@ -30,7 +30,6 @@ SOURCES_LIST_URL = os.getenv(
     "SOURCES_LIST_URL",
     "https://raw.githubusercontent.com/qw1ls/vlessqwils/refs/heads/main/sources.txt",
 ).strip()
-WHITELIST_URL = os.getenv("WHITELIST_URL", "").strip()
 
 SUB_TITLE = os.getenv("SUB_TITLE", "Pockompozop JSON t.me/qw1lsVPN").strip()
 SUB_DESC = os.getenv(
@@ -49,7 +48,7 @@ HAPP_WL_JSON_FILE = os.getenv("HAPP_WL_JSON_FILE", "happ_wl_servers.json").strip
 SAFE_WL_JSON_FILE = os.getenv("SAFE_WL_JSON_FILE", "safe_wl_servers.json").strip()
 
 MAX_PER_COUNTRY = int(os.getenv("MAX_PER_COUNTRY", "20"))
-SECURITY_WORKERS = int(os.getenv("SECURITY_WORKERS", "20"))
+SECURITY_WORKERS = int(os.getenv("SECURITY_WORKERS", "16"))
 SECURITY_TIMEOUT = float(os.getenv("SECURITY_TIMEOUT", "3.0"))
 MAX_SAFE_LATENCY_MS = float(os.getenv("MAX_SAFE_LATENCY_MS", "2800.0"))
 BLACKLIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blacklist_local.txt")
@@ -72,7 +71,7 @@ EU_FLAG = "🇪🇺"
 MOBILE_WL_FLAG = "📱"
 SAFE_BADGE = "🛡️ безопасный"
 DISCLAIMER_SUFFIX = "автор не гарантирует ПОЛНОЙ безопасности!"
-BLACKLIST_AGE_LIMIT = int(os.getenv("BLACKLIST_AGE_LIMIT", str(45 * 60)))
+BLACKLIST_AGE_LIMIT = int(os.getenv("BLACKLIST_AGE_LIMIT", str(30 * 60)))
 
 TIMEOUT_PER_URL = float(os.getenv("TIMEOUT_PER_URL", "3.0"))
 POP_APP_TIMEOUT = float(os.getenv("POP_APP_TIMEOUT", "3.2"))
@@ -90,25 +89,24 @@ WHITE_MIN_SPEED_MBPS = float(os.getenv("WHITE_MIN_SPEED_MBPS", "0.6"))
 MAX_SANE_SPEED_MBPS = float(os.getenv("MAX_SANE_SPEED_MBPS", "1000.0"))
 MIN_TRANSFER_BYTES = int(os.getenv("MIN_TRANSFER_BYTES", "131072"))
 MIN_POP_APP_HITS = int(os.getenv("MIN_POP_APP_HITS", "3"))
-MIN_TSPU_HITS = int(os.getenv("MIN_TSPU_HITS", "3"))
+MIN_TSPU_HITS = int(os.getenv("MIN_TSPU_HITS", "2"))
 
-PING_WORKERS = int(os.getenv("PING_WORKERS", "120"))
-MAX_WORKERS = int(os.getenv("MAX_WORKERS", "48"))
-THIRD_CHECK_WORKERS = int(os.getenv("THIRD_CHECK_WORKERS", "36"))
-FOURTH_CHECK_WORKERS = int(os.getenv("FOURTH_CHECK_WORKERS", "28"))
-FIFTH_CHECK_WORKERS = int(os.getenv("FIFTH_CHECK_WORKERS", "6"))
-FETCH_WORKERS = int(os.getenv("FETCH_WORKERS", "20"))
-XRAY_STARTUP_TIMEOUT = float(os.getenv("XRAY_STARTUP_TIMEOUT", "1.6"))
+PING_WORKERS = int(os.getenv("PING_WORKERS", "60"))
+MAX_WORKERS = int(os.getenv("MAX_WORKERS", "24"))
+THIRD_CHECK_WORKERS = int(os.getenv("THIRD_CHECK_WORKERS", "20"))
+FOURTH_CHECK_WORKERS = int(os.getenv("FOURTH_CHECK_WORKERS", "16"))
+FIFTH_CHECK_WORKERS = int(os.getenv("FIFTH_CHECK_WORKERS", "3"))
+FETCH_WORKERS = int(os.getenv("FETCH_WORKERS", "16"))
+XRAY_STARTUP_TIMEOUT = float(os.getenv("XRAY_STARTUP_TIMEOUT", "1.8"))
 
 MAX_CANDIDATES = int(os.getenv("MAX_CANDIDATES", "0"))
-MAX_XRAY_STAGE_CANDIDATES = int(os.getenv("MAX_XRAY_STAGE_CANDIDATES", "1800"))
-MAX_POP_CANDIDATES = int(os.getenv("MAX_POP_CANDIDATES", "500"))
-MAX_TSPU_CANDIDATES = int(os.getenv("MAX_TSPU_CANDIDATES", "250"))
-MAX_FIFTH_CANDIDATES = int(os.getenv("MAX_FIFTH_CANDIDATES", "90"))
-MAX_SPEED_CANDIDATES = int(os.getenv("MAX_SPEED_CANDIDATES", "60"))
+MAX_XRAY_STAGE_CANDIDATES = int(os.getenv("MAX_XRAY_STAGE_CANDIDATES", "1200"))
+MAX_POP_CANDIDATES = int(os.getenv("MAX_POP_CANDIDATES", "350"))
+MAX_TSPU_CANDIDATES = int(os.getenv("MAX_TSPU_CANDIDATES", "180"))
+MAX_FIFTH_CANDIDATES = int(os.getenv("MAX_FIFTH_CANDIDATES", "30"))
+MAX_SPEED_CANDIDATES = int(os.getenv("MAX_SPEED_CANDIDATES", "50"))
 
-# Общий бюджет времени на весь скрипт (по умолчанию 15 мин, чтобы не ловить отмену шага/джоба)
-MAX_RUN_SECONDS = int(os.getenv("MAX_RUN_SECONDS", "900"))
+MAX_RUN_SECONDS = int(os.getenv("MAX_RUN_SECONDS", "1500"))
 AUTO_SELECT_TOP_N = int(os.getenv("AUTO_SELECT_TOP_N", "25"))
 
 BASE_TEST_URLS = [
@@ -247,6 +245,7 @@ blacklist_lock = Lock()
 country_cache: dict[str, tuple[str, str]] = {}
 country_lock = Lock()
 dns_cache: dict[str, Optional[str]] = {}
+dns_lock = Lock()
 diag_lock = Lock()
 diag_shown = 0
 xray_bin_cache: Optional[str] = None
@@ -261,7 +260,7 @@ _session.headers.update(
     }
 )
 _retry = Retry(total=1, backoff_factor=0.15, status_forcelist=[429, 500, 502, 503])
-_adapter = HTTPAdapter(max_retries=_retry, pool_connections=60, pool_maxsize=60)
+_adapter = HTTPAdapter(max_retries=_retry, pool_connections=40, pool_maxsize=40)
 _session.mount("http://", _adapter)
 _session.mount("https://", _adapter)
 
@@ -276,6 +275,10 @@ def log_diag(msg: str) -> None:
         if diag_shown < 12:
             diag_shown += 1
             log(f"[DIAG] {msg}")
+
+
+def time_left(deadline_monotonic: float) -> bool:
+    return time.monotonic() < deadline_monotonic
 
 
 def _valid_port(port: int) -> bool:
@@ -506,10 +509,6 @@ def find_xray_binary() -> Optional[str]:
     return None
 
 
-def time_left(started_at: float) -> bool:
-    return (time.monotonic() - started_at) < MAX_RUN_SECONDS
-
-
 def resolve_host(host: str) -> Optional[str]:
     if not host:
         return None
@@ -518,14 +517,17 @@ def resolve_host(host: str) -> Optional[str]:
         return host
     except OSError:
         pass
-    if host in dns_cache:
-        return dns_cache[host]
+    with dns_lock:
+        if host in dns_cache:
+            return dns_cache[host]
     try:
         ip = socket.gethostbyname(host)
-        dns_cache[host] = ip
+        with dns_lock:
+            dns_cache[host] = ip
         return ip
     except socket.gaierror:
-        dns_cache[host] = None
+        with dns_lock:
+            dns_cache[host] = None
         return None
 
 
@@ -744,7 +746,7 @@ def parse_trojan_to_outbound(line: str, tag: str) -> Optional[dict]:
     stream = _build_stream_settings(query, host)
     if stream.get("security") == "none":
         stream["security"] = "tls"
-        stream["tlsSettings"] = {"serverName": host, "fingerprint": "chrome", "allowInsecure": True}
+        stream["tlsSettings"] = {"serverName": host, "fingerprint": "chrome", "allowInsecure": False}
     return {
         "tag": tag,
         "protocol": "trojan",
@@ -794,10 +796,10 @@ def extract_uris_from_text(text: str) -> list[str]:
     for blob in blobs:
         for line in blob.splitlines():
             item = line.strip().strip('"').strip("'").rstrip(",")
-            if item.startswith(("vless://", "vmess://", "trojan://", "ss://")):
+            if item.startswith(("vless://", "vmess://", "trojan://")):
                 found.append(item)
         if not found:
-            for m in re.findall(r"(?:vless|vmess|trojan|ss)://[^\s\"'<>]+", blob):
+            for m in re.findall(r"(?:vless|vmess|trojan)://[^\s\"'<>]+", blob):
                 found.append(m.strip().rstrip(","))
     return found
 
@@ -811,6 +813,7 @@ def _load_sources_from_file_or_url() -> tuple[list[str], list[str]]:
         except Exception:
             raw_text = ""
     if not raw_text.strip() and SOURCES_LIST_URL:
+        log("Локальный файл источников пуст/не найден, пробуем fallback SOURCES_LIST_URL...")
         try:
             r = _session.get(SOURCES_LIST_URL, timeout=12.0)
             if r.status_code == 200 and r.text:
@@ -855,14 +858,14 @@ def _load_sources_from_file_or_url() -> tuple[list[str], list[str]]:
     return _uniq(cb_urls), _uniq(bs_urls)
 
 
-def _fetch_uris_from_url(url: str) -> list[str]:
+def _fetch_uris_from_url(url: str) -> tuple[str, list[str]]:
     try:
         r = _session.get(url, timeout=TIMEOUT_PER_URL + 2.0)
         if r.status_code != 200 or not r.text:
-            return []
-        return extract_uris_from_text(r.text)
+            return url, []
+        return url, extract_uris_from_text(r.text)
     except Exception:
-        return []
+        return url, []
 
 
 def _dedup_raw_lines(lines: list[str]) -> list[str]:
@@ -876,7 +879,14 @@ def _dedup_raw_lines(lines: list[str]) -> list[str]:
         if not api_id_port:
             continue
         host, port, ident = api_id_port
-        key = f"{host.lower()}:{port}:{ident}"
+        try:
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(c).query)
+            sni = (q.get("sni", [""])[0] or "").strip().lower()
+            net = (q.get("type", ["tcp"])[0] or "tcp").strip().lower()
+            path = (q.get("path", [q.get("serviceName", [""])[0]])[0] or "").strip()
+        except Exception:
+            sni, net, path = "", "tcp", ""
+        key = f"{host.lower()}:{port}:{ident}:{net}:{sni}:{path}"
         if key not in seen_keys:
             seen_keys.add(key)
             out.append(c)
@@ -922,17 +932,39 @@ def build_mobile_whitelist_xray_config(
 
     if proto == "vless" and vnext:
         u0 = (vnext[0].get("users") or [{}])[0]
+        user_entry: dict[str, Any] = {
+            "id": u0.get("id", ""),
+            "encryption": u0.get("encryption", "none"),
+            "level": 8,
+        }
+        if u0.get("flow"):
+            user_entry["flow"] = u0.get("flow")
         mobile_outbound: dict = {
             "tag": "proxy",
             "protocol": "vless",
-            "settings": {"vnext": [{"address": address, "port": port, "users": [{"id": u0.get("id", ""), "encryption": u0.get("encryption", "none"), "level": 8}]}]},
+            "settings": {"vnext": [{"address": address, "port": port, "users": [user_entry]}]},
         }
     elif proto == "vmess" and vnext:
         u0 = (vnext[0].get("users") or [{}])[0]
         mobile_outbound = {
             "tag": "proxy",
             "protocol": "vmess",
-            "settings": {"vnext": [{"address": address, "port": port, "users": [{"id": u0.get("id", ""), "alterId": int(u0.get("alterId", 0) or 0), "security": u0.get("security", "auto"), "level": 8}]}]},
+            "settings": {
+                "vnext": [
+                    {
+                        "address": address,
+                        "port": port,
+                        "users": [
+                            {
+                                "id": u0.get("id", ""),
+                                "alterId": int(u0.get("alterId", 0) or 0),
+                                "security": u0.get("security", "auto"),
+                                "level": 8,
+                            }
+                        ],
+                    }
+                ]
+            },
         }
     elif proto == "trojan" and servers_list:
         s0 = servers_list[0]
@@ -953,18 +985,18 @@ def build_mobile_whitelist_xray_config(
     if not orig_path.startswith("/"):
         orig_path = "/" + orig_path
 
-    if strict_tls and orig_stream.get("security") == "reality":
+    if orig_stream.get("security") == "reality":
         r_cfg = orig_stream.get("realitySettings") or {}
-        r_sni = r_cfg.get("serverName") or active_sni
+        r_sni = active_sni if active_sni else (r_cfg.get("serverName") or "")
         mobile_outbound["streamSettings"] = {
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
                 "serverName": r_sni,
-                "fingerprint": r_cfg.get("fingerprint") or "firefox",
+                "fingerprint": r_cfg.get("fingerprint") or "chrome",
                 "publicKey": r_cfg.get("publicKey") or "",
                 "shortId": r_cfg.get("shortId") or "",
-                "spiderX": r_cfg.get("spiderX") or "",
+                "spiderX": r_cfg.get("spiderX") or "/",
             },
             "xhttpSettings": {"mode": "packet-up", "host": r_sni, "path": orig_path},
         }
@@ -972,7 +1004,12 @@ def build_mobile_whitelist_xray_config(
         mobile_outbound["streamSettings"] = {
             "network": "xhttp",
             "security": "tls",
-            "tlsSettings": {"serverName": active_sni, "alpn": ["h2", "http/1.1"], "fingerprint": "firefox", "allowInsecure": False},
+            "tlsSettings": {
+                "serverName": active_sni,
+                "alpn": ["h2", "http/1.1"],
+                "fingerprint": "chrome",
+                "allowInsecure": False,
+            },
             "xhttpSettings": {"mode": "packet-up", "host": active_sni, "path": orig_path},
         }
 
@@ -1075,41 +1112,6 @@ def _stop_xray(proc, path, err_path: Optional[str] = None) -> None:
                 pass
 
 
-def detect_exit_location(line: str) -> tuple[str, str]:
-    hp = extract_host_port(line)
-    fallback_host = hp[0] if hp else ""
-    outbound = _line_to_outbound(line)
-    if not outbound:
-        return get_country_by_ip_or_host(fallback_host)
-
-    http_port = get_free_port()
-    proc, cfg, err_path = _spawn_xray(outbound, http_port)
-    if not proc:
-        return get_country_by_ip_or_host(fallback_host)
-
-    exit_ip: Optional[str] = None
-    try:
-        if wait_for_port(http_port, proc=proc):
-            http_proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
-            for ip_url in ("https://api.ipify.org", "https://ifconfig.me/ip"):
-                try:
-                    r = requests.get(ip_url, proxies=http_proxies, timeout=2.0)
-                    cand = (r.text or "").strip()
-                    if r.status_code == 200 and cand and len(cand) <= 64:
-                        exit_ip = cand
-                        break
-                except requests.RequestException:
-                    continue
-    finally:
-        _stop_xray(proc, cfg, err_path)
-
-    if exit_ip:
-        loc = get_country_by_ip_or_host(exit_ip)
-        if loc[1]:
-            return loc
-    return get_country_by_ip_or_host(fallback_host)
-
-
 def _probe_url(
     url: str,
     timeout: float,
@@ -1117,7 +1119,7 @@ def _probe_url(
     body_marker: Optional[str] = None,
     proxies: Optional[dict[str, str]] = None,
     latency_out: Optional[list[float]] = None,
-    verify_ssl: bool = False,
+    verify_ssl: bool = True,
 ) -> bool:
     t0 = time.perf_counter()
     r = requests.get(url, proxies=proxies, timeout=timeout, allow_redirects=True, verify=verify_ssl)
@@ -1142,54 +1144,132 @@ def _probe_url(
     return True
 
 
-def _run_xray_url_checks(
-    line: str,
+def _probe_urls_with_proxies(
+    proxies: dict[str, str],
     checks: list[tuple[str, str, Optional[int], Optional[str]]],
     timeout: float,
     min_hits: int,
-    started_at: float,
+    deadline_monotonic: float,
     max_latency_ms: Optional[float] = None,
     fast_any_hit: bool = False,
-) -> bool:
-    if not time_left(started_at):
-        return False
+) -> tuple[bool, float]:
+    hits = 0
+    lats: list[float] = []
+    for _, url, exp_st, marker in checks:
+        if not time_left(deadline_monotonic):
+            break
+        try:
+            if _probe_url(url, timeout, expected_status=exp_st, body_marker=marker, proxies=proxies, latency_out=lats):
+                hits += 1
+                if fast_any_hit and hits >= min_hits:
+                    if max_latency_ms is None or (lats and max(lats) <= max_latency_ms):
+                        return True, max(lats) if lats else 0.0
+        except requests.RequestException:
+            continue
+    if hits < min_hits:
+        return False, 0.0
+    best_lat = max(lats) if lats else 0.0
+    if max_latency_ms is not None and best_lat > max_latency_ms:
+        return False, best_lat
+    return True, best_lat
+
+
+def _detect_exit_ip_with_proxies(proxies: dict[str, str]) -> Optional[str]:
+    for ip_url in ("https://api.ipify.org", "https://ifconfig.me/ip"):
+        try:
+            r = requests.get(ip_url, proxies=proxies, timeout=2.0)
+            cand = (r.text or "").strip()
+            if r.status_code == 200 and cand and len(cand) <= 64:
+                return cand
+        except requests.RequestException:
+            continue
+    return None
+
+
+def evaluate_config_session(
+    line: str,
+    deadline_monotonic: float,
+    check_pop: bool = True,
+    check_tspu: bool = True,
+    detect_loc: bool = True,
+) -> Optional[dict[str, Any]]:
+    """
+    Поднимает Xray один раз для конфига и выполняет базовую проверку,
+    проверку популярных сервисов, устойчивости и определение геолокации.
+    """
+    if not time_left(deadline_monotonic):
+        return None
     outbound = _line_to_outbound(line)
     if not outbound:
-        return False
+        return None
+
     http_port = get_free_port()
     proc, cfg_path, err_path = _spawn_xray(outbound, http_port)
     if not proc:
-        return False
+        return None
+
     try:
         if not wait_for_port(http_port, proc=proc):
-            return False
+            return None
         proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
-        hits = 0
-        lats: list[float] = []
-        for _, url, exp_st, marker in checks:
-            if not time_left(started_at):
-                break
-            try:
-                if _probe_url(url, timeout, expected_status=exp_st, body_marker=marker, proxies=proxies, latency_out=lats):
-                    hits += 1
-                    if fast_any_hit and hits >= min_hits:
-                        if max_latency_ms is None or (lats and max(lats) <= max_latency_ms):
-                            return True
-            except requests.RequestException:
-                continue
-        if hits < min_hits:
-            return False
-        if max_latency_ms is not None and lats and max(lats) > max_latency_ms:
-            return False
-        return True
+
+        ok_base, base_lat = _probe_urls_with_proxies(
+            proxies=proxies,
+            checks=[(u, u, 204, None) for u in BASE_TEST_URLS],
+            timeout=TIMEOUT_PER_URL,
+            min_hits=1,
+            deadline_monotonic=deadline_monotonic,
+            max_latency_ms=MAX_PROBE_LATENCY_MS,
+            fast_any_hit=True,
+        )
+        if not ok_base:
+            return None
+
+        if check_pop:
+            ok_pop, _ = _probe_urls_with_proxies(
+                proxies=proxies,
+                checks=POP_APP_CHECKS,
+                timeout=POP_APP_TIMEOUT,
+                min_hits=MIN_POP_APP_HITS,
+                deadline_monotonic=deadline_monotonic,
+                max_latency_ms=MAX_PROBE_LATENCY_MS,
+            )
+            if not ok_pop:
+                return None
+
+        if check_tspu:
+            ok_tspu, _ = _probe_urls_with_proxies(
+                proxies=proxies,
+                checks=TSPU_CHECKS,
+                timeout=TSPU_CHECK_TIMEOUT,
+                min_hits=MIN_TSPU_HITS,
+                deadline_monotonic=deadline_monotonic,
+                max_latency_ms=MAX_TSPU_LATENCY_MS,
+            )
+            if not ok_tspu:
+                return None
+
+        country_name, country_code = ("Unknown", EU_FLAG)
+        if detect_loc:
+            hp = extract_host_port(line)
+            fallback_host = hp[0] if hp else ""
+            exit_ip = _detect_exit_ip_with_proxies(proxies)
+            country_name, country_code = get_country_by_ip_or_host(exit_ip or fallback_host)
+
+        return {
+            "ok": True,
+            "latency_ms": base_lat,
+            "country_name": country_name,
+            "country_code": country_code,
+        }
     except Exception:
-        return False
+        return None
     finally:
         _stop_xray(proc, cfg_path, err_path)
 
 
-def measure_speed_via_proxy(line: str, min_speed_mbps: float, started_at: float) -> float:
-    if not time_left(started_at):
+def measure_speed_via_proxy(line: str, min_speed_mbps: float, deadline_monotonic: float) -> float:
+    if not time_left(deadline_monotonic):
         return 0.0
     outbound = _line_to_outbound(line)
     if not outbound:
@@ -1204,12 +1284,12 @@ def measure_speed_via_proxy(line: str, min_speed_mbps: float, started_at: float)
         proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
         best_mbps = 0.0
         for st_url in SPEEDTEST_URLS:
-            if not time_left(started_at):
+            if not time_left(deadline_monotonic):
                 break
             try:
                 t0 = time.perf_counter()
                 total_bytes = 0
-                with requests.get(st_url, proxies=proxies, timeout=SPEEDTEST_TIMEOUT, stream=True, verify=False) as r:
+                with requests.get(st_url, proxies=proxies, timeout=SPEEDTEST_TIMEOUT, stream=True, verify=True) as r:
                     if r.status_code != 200:
                         continue
                     for chunk in r.iter_content(chunk_size=65536):
@@ -1234,12 +1314,6 @@ def measure_speed_via_proxy(line: str, min_speed_mbps: float, started_at: float)
 
 
 def resolve_three_ru_regions() -> list[tuple[str, str]]:
-    """
-    5-й шаг — 3 разных региона РФ:
-    1) Московская область / Москва
-    2) Санкт-Петербург
-    3) Другой регион РФ (исключая Москву и Санкт-Петербург и дубликаты городов)
-    """
     try:
         resp = _session.get("https://check-host.net/nodes/hosts", timeout=6.0)
         if resp.status_code != 200:
@@ -1299,10 +1373,10 @@ def resolve_three_ru_regions() -> list[tuple[str, str]]:
 def fifth_step_check_3_ru_regions(
     item: tuple[float, str, str, str, bool, Optional[str]],
     ru_regions: list[tuple[str, str]],
-    started_at: float,
+    deadline_monotonic: float,
 ) -> Optional[tuple[float, str, str, str, bool, Optional[str]]]:
-    if not time_left(started_at) or len(ru_regions) < 3:
-        return None
+    if not time_left(deadline_monotonic) or len(ru_regions) < 3:
+        return item
 
     _, _, _, line, _, _ = item
     hp = extract_host_port(line)
@@ -1321,10 +1395,10 @@ def fifth_step_check_3_ru_regions(
             timeout=4.5,
         )
         if req.status_code != 200:
-            return None
+            return item
         req_id = req.json().get("request_id")
         if not req_id:
-            return None
+            return item
 
         deadline = time.time() + RU_3REG_POLL_TIMEOUT
         while time.time() < deadline:
@@ -1338,51 +1412,36 @@ def fifth_step_check_3_ru_regions(
                 continue
             data = poll.json()
             if all(data.get(nid) is not None for nid in node_ids):
+                ok_regions = 0
                 for _, nid in ru_regions:
                     arr = data.get(nid)
-                    if not isinstance(arr, list) or not arr:
-                        return None
-                    first = arr[0]
-                    if not isinstance(first, dict) or "error" in first or "time" not in first:
-                        return None
-                return item
-        return None
+                    if isinstance(arr, list) and arr and isinstance(arr[0], dict) and "time" in arr[0] and "error" not in arr[0]:
+                        ok_regions += 1
+                # Требуем прохождения минимум 2 из 3 регионов, чтобы не резать живые ноды из-за сбоя одной ноды check-host
+                return item if ok_regions >= 2 else None
+        return item
     except Exception:
-        return None
+        return item
 
 
 def _verify_reality_sni_variant(variant_line: str) -> bool:
-    outbound = _line_to_outbound(variant_line)
-    if not outbound:
-        return False
-    http_port = get_free_port()
-    proc, cfg, err_path = _spawn_xray(outbound, http_port)
-    if not proc:
-        return False
-    try:
-        if not wait_for_port(http_port, proc=proc):
-            return False
-        proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
-        for url in BASE_TEST_URLS:
-            try:
-                if _probe_url(url, REALITY_SNI_CHECK_TIMEOUT, proxies=proxies):
-                    return True
-            except requests.RequestException:
-                continue
-        return False
-    except Exception:
-        return False
-    finally:
-        _stop_xray(proc, cfg, err_path)
+    res = evaluate_config_session(
+        variant_line,
+        deadline_monotonic=time.monotonic() + REALITY_SNI_CHECK_TIMEOUT + 2.0,
+        check_pop=False,
+        check_tspu=False,
+        detect_loc=False,
+    )
+    return bool(res and res.get("ok"))
 
 
 def expand_reality_with_sni_pool(
     located_items: list[tuple[float, str, str, str, bool]],
     sni_pool: list[str],
-    started_at: float,
+    deadline_monotonic: float,
 ) -> list[tuple[float, str, str, str, bool, Optional[str]]]:
     base_list = [(spd, c_name, c_code, line, is_w, None) for spd, c_name, c_code, line, is_w in located_items]
-    if not REALITY_SNI_EXPAND or not sni_pool or not time_left(started_at):
+    if not REALITY_SNI_EXPAND or not sni_pool or not time_left(deadline_monotonic):
         return base_list
 
     candidate_variants: list[tuple[float, str, str, str, bool, str]] = []
@@ -1398,10 +1457,10 @@ def expand_reality_with_sni_pool(
         return base_list
 
     verified_lines: set[str] = set()
-    with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 32)) as ex:
+    with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 20)) as ex:
         fut_map = {ex.submit(_verify_reality_sni_variant, var_line): var_line for _, _, _, var_line, _, _ in candidate_variants}
         for fut in as_completed(fut_map):
-            if not time_left(started_at):
+            if not time_left(deadline_monotonic):
                 break
             var_line = fut_map[fut]
             try:
@@ -1472,10 +1531,10 @@ def _passes_strict_security_config(line: str) -> bool:
 
 def security_check_item(
     item: tuple[float, str, str, str, bool, Optional[str]],
-    started_at: float,
+    deadline_monotonic: float,
 ) -> Optional[tuple[float, str, str, str, bool, Optional[str], dict]]:
     spd, c_name, c_code, line, is_w, sni_tag = item
-    if not time_left(started_at) or c_code in BLOCKED_COUNTRIES:
+    if not time_left(deadline_monotonic) or c_code in BLOCKED_COUNTRIES:
         return None
     if not _passes_strict_security_config(line):
         return None
@@ -1508,19 +1567,19 @@ def security_check_item(
         if not wait_for_port(http_port, proc=proc):
             return None
         proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
-        latencies: list[float] = []
-        hits = 0
-        for url, exp_status, marker in (
-            ("https://www.google.com/generate_204", 204, None),
-            ("https://cp.cloudflare.com/generate_204", 204, None),
-            ("https://cloudflare.com/cdn-cgi/trace", 200, "uag="),
-        ):
-            try:
-                if _probe_url(url, SECURITY_TIMEOUT, expected_status=exp_status, body_marker=marker, proxies=proxies, latency_out=latencies):
-                    hits += 1
-            except requests.RequestException:
-                continue
-        if hits < 2 or not latencies or max(latencies) > MAX_SAFE_LATENCY_MS:
+        ok_sec, _ = _probe_urls_with_proxies(
+            proxies=proxies,
+            checks=[
+                ("Google 204", "https://www.google.com/generate_204", 204, None),
+                ("Cloudflare 204", "https://cp.cloudflare.com/generate_204", 204, None),
+                ("CF Trace", "https://cloudflare.com/cdn-cgi/trace", 200, "uag="),
+            ],
+            timeout=SECURITY_TIMEOUT,
+            min_hits=2,
+            deadline_monotonic=deadline_monotonic,
+            max_latency_ms=MAX_SAFE_LATENCY_MS,
+        )
+        if not ok_sec:
             return None
         return spd, c_name, c_code, line, is_w, sni_tag, full_cfg
     except Exception:
@@ -1614,10 +1673,10 @@ def _run_pipeline_for_mode(
     max_tcp_ms: float,
     min_speed_mbps: float,
     is_white: bool,
-    started_at: float,
+    deadline_monotonic: float,
 ) -> tuple[list[tuple[float, str, str, str, bool, Optional[str]]], list[tuple[float, str, str, str, bool, Optional[str]]]]:
     log(f"=== Режим [{mode_tag}] | источников: {len(urls)} ===")
-    if not urls or not time_left(started_at):
+    if not urls or not time_left(deadline_monotonic):
         return [], []
 
     raw_uris: list[str] = []
@@ -1625,13 +1684,14 @@ def _run_pipeline_for_mode(
     with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
         futs = {ex.submit(_fetch_uris_from_url, u): u for u in urls}
         for fut in as_completed(futs):
-            if not time_left(started_at):
+            if not time_left(deadline_monotonic):
                 break
             try:
-                got = fut.result()
+                src_url, got = fut.result()
                 if got:
                     non_empty_sources += 1
                     raw_uris.extend(got)
+                    log(f"  [{mode_tag}] +{len(got)} конфигов из {src_url}")
             except Exception:
                 continue
 
@@ -1640,7 +1700,7 @@ def _run_pipeline_for_mode(
         dedup_uris = dedup_uris[:MAX_CANDIDATES]
     log(f"[{mode_tag}] Ответили ссылками источников: {non_empty_sources}/{len(urls)}, уникальных конфигов: {len(dedup_uris)}")
 
-    # Шаг 1: TCP-пинг
+    # Шаг 1: TCP-пинг (без перманентного бана за разовый таймаут)
     tcp_alive: list[tuple[float, str]] = []
     with ThreadPoolExecutor(max_workers=PING_WORKERS) as ex:
         fmap = {}
@@ -1657,17 +1717,13 @@ def _run_pipeline_for_mode(
             fmap[ex.submit(tcp_ping, ip, port, min(TCP_PING_TIMEOUT, max_tcp_ms / 1000.0))] = line
 
         for fut in as_completed(fmap):
-            if not time_left(started_at):
+            if not time_left(deadline_monotonic):
                 break
             line = fmap[fut]
             try:
                 rtt = fut.result()
                 if rtt is not None and rtt <= max_tcp_ms:
                     tcp_alive.append((rtt, line))
-                else:
-                    hp = extract_host_port(line)
-                    if hp:
-                        mark_blacklisted(hp[0], hp[1])
             except Exception:
                 continue
 
@@ -1676,90 +1732,54 @@ def _run_pipeline_for_mode(
         tcp_alive = tcp_alive[:MAX_XRAY_STAGE_CANDIDATES]
     log(f"[{mode_tag}] Прошли TCP-пинг (взято в Xray: {len(tcp_alive)})")
 
-    # Шаг 2: Базовая Xray-проверка (быстрый выход при первом успешном 204)
-    xray_ok: list[tuple[float, str]] = []
+    # Шаг 2-4: Единая сессия Xray на конфиг (база + сервисы + устойчивость + геолокация)
+    located: list[tuple[float, str, str, str, bool]] = []
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         fmap = {
             ex.submit(
-                _run_xray_url_checks,
+                evaluate_config_session,
                 line,
-                [(u, u, 204, None) for u in BASE_TEST_URLS],
-                TIMEOUT_PER_URL,
-                1,
-                started_at,
-                MAX_PROBE_LATENCY_MS,
+                deadline_monotonic,
+                True,
+                True,
                 True,
             ): (rtt, line)
             for rtt, line in tcp_alive
         }
         for fut in as_completed(fmap):
-            if not time_left(started_at):
+            if not time_left(deadline_monotonic):
                 break
             rtt, line = fmap[fut]
             try:
-                if fut.result():
-                    xray_ok.append((rtt, line))
-            except Exception:
-                continue
-
-    xray_ok.sort(key=lambda x: x[0])
-    if MAX_POP_CANDIDATES > 0 and len(xray_ok) > MAX_POP_CANDIDATES:
-        xray_ok = xray_ok[:MAX_POP_CANDIDATES]
-    log(f"[{mode_tag}] Прошли базовую Xray-проверку (в 3-й шаг: {len(xray_ok)})")
-
-    # Шаг 3: Популярные сервисы
-    pop_ok: list[tuple[float, str]] = []
-    with ThreadPoolExecutor(max_workers=THIRD_CHECK_WORKERS) as ex:
-        fmap = {
-            ex.submit(_run_xray_url_checks, line, POP_APP_CHECKS, POP_APP_TIMEOUT, MIN_POP_APP_HITS, started_at, MAX_PROBE_LATENCY_MS): (rtt, line)
-            for rtt, line in xray_ok
-        }
-        for fut in as_completed(fmap):
-            if not time_left(started_at):
-                break
-            rtt, line = fmap[fut]
-            try:
-                if fut.result():
-                    pop_ok.append((rtt, line))
-            except Exception:
-                continue
-
-    pop_ok.sort(key=lambda x: x[0])
-    if MAX_TSPU_CANDIDATES > 0 and len(pop_ok) > MAX_TSPU_CANDIDATES:
-        pop_ok = pop_ok[:MAX_TSPU_CANDIDATES]
-    log(f"[{mode_tag}] Прошли проверку популярных сервисов (в 4-й шаг: {len(pop_ok)})")
-
-    # Шаг 4: Устойчивость + геолокация + RU SNI
-    located: list[tuple[float, str, str, str, bool]] = []
-    with ThreadPoolExecutor(max_workers=FOURTH_CHECK_WORKERS) as ex:
-        fmap = {
-            ex.submit(_run_xray_url_checks, line, TSPU_CHECKS, TSPU_CHECK_TIMEOUT, MIN_TSPU_HITS, started_at, MAX_TSPU_LATENCY_MS): (rtt, line)
-            for rtt, line in pop_ok
-        }
-        for fut in as_completed(fmap):
-            if not time_left(started_at):
-                break
-            rtt, line = fmap[fut]
-            try:
-                if fut.result():
-                    c_name, c_code = detect_exit_location(line)
+                info = fut.result()
+                if info and info.get("ok"):
+                    c_name = str(info.get("country_name") or "Unknown")
+                    c_code = str(info.get("country_code") or EU_FLAG)
                     if c_code not in BLOCKED_COUNTRIES:
                         located.append((rtt, c_name, c_code, line, is_white))
+                else:
+                    hp = extract_host_port(line)
+                    if hp:
+                        mark_blacklisted(hp[0], hp[1])
             except Exception:
                 continue
-    log(f"[{mode_tag}] Прошли 4-й шаг и геолокацию: {len(located)}")
 
-    expanded = expand_reality_with_sni_pool(located, active_sni_pool, started_at)
+    located.sort(key=lambda x: x[0])
+    if MAX_TSPU_CANDIDATES > 0 and len(located) > MAX_TSPU_CANDIDATES:
+        located = located[:MAX_TSPU_CANDIDATES]
+    log(f"[{mode_tag}] Прошли Xray-проверки и геолокацию: {len(located)}")
+
+    expanded = expand_reality_with_sni_pool(located, active_sni_pool, deadline_monotonic)
     if MAX_FIFTH_CANDIDATES > 0 and len(expanded) > MAX_FIFTH_CANDIDATES:
         expanded = expanded[:MAX_FIFTH_CANDIDATES]
 
-    # Шаг 5: 3 региона РФ (отсев, если хотя бы 1 регион не ответил)
+    # Шаг 5: Проверка по регионам РФ (check-host)
     fifth_passed: list[tuple[float, str, str, str, bool, Optional[str]]] = []
-    if len(ru_regions) >= 3:
+    if len(ru_regions) >= 3 and expanded:
         with ThreadPoolExecutor(max_workers=FIFTH_CHECK_WORKERS) as ex:
-            fmap = {ex.submit(fifth_step_check_3_ru_regions, item, ru_regions, started_at): item for item in expanded}
+            fmap = {ex.submit(fifth_step_check_3_ru_regions, item, ru_regions, deadline_monotonic): item for item in expanded}
             for fut in as_completed(fmap):
-                if not time_left(started_at):
+                if not time_left(deadline_monotonic):
                     break
                 try:
                     res = fut.result()
@@ -1768,19 +1788,18 @@ def _run_pipeline_for_mode(
                 except Exception:
                     continue
     else:
-        log(f"[{mode_tag}] Не получено 3 узла РФ для 5-го шага, используем пул после 4-го шага.")
         fifth_passed = expanded
 
     if MAX_SPEED_CANDIDATES > 0 and len(fifth_passed) > MAX_SPEED_CANDIDATES:
         fifth_passed = fifth_passed[:MAX_SPEED_CANDIDATES]
-    log(f"[{mode_tag}] Прошли 5-й шаг (3 региона РФ): {len(fifth_passed)}")
+    log(f"[{mode_tag}] Прошли проверку регионов РФ: {len(fifth_passed)}")
 
     # Замер скорости
     speed_checked: list[tuple[float, str, str, str, bool, Optional[str]]] = []
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        fmap = {ex.submit(measure_speed_via_proxy, item[3], min_speed_mbps, started_at): item for item in fifth_passed}
+    with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 16)) as ex:
+        fmap = {ex.submit(measure_speed_via_proxy, item[3], min_speed_mbps, deadline_monotonic): item for item in fifth_passed}
         for fut in as_completed(fmap):
-            if not time_left(started_at):
+            if not time_left(deadline_monotonic):
                 break
             _, c_name, c_code, line, is_w, sni_tag = fmap[fut]
             try:
@@ -1795,9 +1814,9 @@ def _run_pipeline_for_mode(
 
     safe_candidates: list[tuple[float, str, str, str, bool, Optional[str]]] = []
     with ThreadPoolExecutor(max_workers=SECURITY_WORKERS) as ex:
-        fmap = {ex.submit(security_check_item, item, started_at): item for item in final_all}
+        fmap = {ex.submit(security_check_item, item, deadline_monotonic): item for item in final_all}
         for fut in as_completed(fmap):
-            if not time_left(started_at):
+            if not time_left(deadline_monotonic):
                 break
             try:
                 sec_res = fut.result()
@@ -1829,20 +1848,20 @@ def _write_json(path: str, payload: Any) -> None:
 
 def main() -> None:
     started_at = time.monotonic()
+    overall_deadline = started_at + MAX_RUN_SECONDS
     load_blacklist()
 
     global active_sni_pool
     active_sni_pool = select_working_ru_sni_pool()
 
     ru_regions = resolve_three_ru_regions()
-    log(f"3 региона РФ для 5-го шага: {[lbl for lbl, _ in ru_regions]}")
+    log(f"Регионы РФ для проверки: {[lbl for lbl, _ in ru_regions]}")
 
     cb_urls, bs_urls = _load_sources_from_file_or_url()
 
-    # Выделяем ~65% времени на ЧБ и ~35% на БС, чтобы оба режима успели записать файлы до лимита
     cb_deadline = started_at + (MAX_RUN_SECONDS * 0.65)
     cb_all, cb_safe = _run_pipeline_for_mode("ЧБ", cb_urls, ru_regions, MAX_TCP_PING_MS, MIN_SPEED_MBPS, False, cb_deadline)
-    bs_all, bs_safe = _run_pipeline_for_mode("БС", bs_urls, ru_regions, WHITE_MAX_TCP_PING_MS, WHITE_MIN_SPEED_MBPS, True, started_at)
+    bs_all, bs_safe = _run_pipeline_for_mode("БС", bs_urls, ru_regions, WHITE_MAX_TCP_PING_MS, WHITE_MIN_SPEED_MBPS, True, overall_deadline)
 
     _write_json(HAPP_JSON_FILE, _build_happ_json_list(cb_all, is_white=False, mode_tag="ЧБ", strict_tls=False))
     _write_json(SAFE_JSON_FILE, _build_happ_json_list(cb_safe, is_white=False, mode_tag="ЧБ-SAFE", strict_tls=True))
