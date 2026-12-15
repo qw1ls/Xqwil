@@ -81,11 +81,11 @@
         "settings": {
           "vnext": [
             {
-              "address": "15.204.97.219",
-              "port": 23576,
+              "address": "38.128.66.32",
+              "port": 52014,
               "users": [
                 {
-                  "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                  "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
                   "encryption": "none",
                   "level": 8,
                   "flow": "xtls-rprx-vision"
@@ -98,95 +98,21 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "fingerprint": "chrome",
-            "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-            "shortId": "01",
+            "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+            "shortId": "d4b7e8c1a9f2b3e5",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
         "tag": "srv-02",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "207.244.243.12",
-              "port": 443,
-              "users": [
-                {
-                  "id": "a33f9fb8-51bb-46d0-8d3a-6b54fdc15943",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "random",
-            "publicKey": "7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg",
-            "shortId": "d5f348390b201e86",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "srv-03",
-        "protocol": "vmess",
-        "settings": {
-          "vnext": [
-            {
-              "address": "38.128.66.212",
-              "port": 1270,
-              "users": [
-                {
-                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                  "alterId": 0,
-                  "security": "auto",
-                  "level": 8
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "tls",
-          "tlsSettings": {
-            "serverName": "avito.ru",
-            "alpn": [
-              "h2",
-              "http/1.1"
-            ],
-            "fingerprint": "chrome",
-            "allowInsecure": false
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "srv-04",
         "protocol": "vmess",
         "settings": {
           "vnext": [
@@ -208,7 +134,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -218,63 +144,24 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-05",
-        "protocol": "vmess",
-        "settings": {
-          "vnext": [
-            {
-              "address": "38.128.66.249",
-              "port": 1270,
-              "users": [
-                {
-                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                  "alterId": 0,
-                  "security": "auto",
-                  "level": 8
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "tls",
-          "tlsSettings": {
-            "serverName": "avito.ru",
-            "alpn": [
-              "h2",
-              "http/1.1"
-            ],
-            "fingerprint": "chrome",
-            "allowInsecure": false
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "srv-06",
+        "tag": "srv-03",
         "protocol": "vless",
         "settings": {
           "vnext": [
             {
-              "address": "xray1-direct-mci1-fs-ce.freesocks.work",
-              "port": 443,
+              "address": "74.208.55.79",
+              "port": 2053,
               "users": [
                 {
-                  "id": "f3b17752-83d9-4d20-9c1a-9eaed5e6ef9c",
+                  "id": "b52f332a-b1d6-4f65-bfd2-3c3568f68ca0",
                   "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
+                  "level": 8
                 }
               ]
             }
@@ -284,21 +171,21 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "chrome",
-            "publicKey": "7j3hmlHrEDk3Kjx-dFG3E3jf0c6PZF45trIPFsuKWmI",
-            "shortId": "",
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "uJFFIQoLQDAx8qUhwptf0Z1ZyO6qukNTo9b1asj1Wk0",
+            "shortId": "792f4a18f25a3fdb",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-07",
+        "tag": "srv-04",
         "protocol": "vmess",
         "settings": {
           "vnext": [
@@ -320,7 +207,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -330,125 +217,18 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-08",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "38.128.66.32",
-              "port": 52014,
-              "users": [
-                {
-                  "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-            "shortId": "d4b7e8c1a9f2b3e5",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "srv-09",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "74.208.55.79",
-              "port": 2053,
-              "users": [
-                {
-                  "id": "b52f332a-b1d6-4f65-bfd2-3c3568f68ca0",
-                  "encryption": "none",
-                  "level": 8
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "uJFFIQoLQDAx8qUhwptf0Z1ZyO6qukNTo9b1asj1Wk0",
-            "shortId": "792f4a18f25a3fdb",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "srv-10",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "82.148.230.250",
-              "port": 443,
-              "users": [
-                {
-                  "id": "bc912911-ebd1-4df7-85aa-8173ff03637c",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "random",
-            "publicKey": "sgtRcZvxxrP1uoF_5nYyz4C_hTwemsil4MRR0CUljwg",
-            "shortId": "34d522eb873ccc55",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "srv-11",
+        "tag": "srv-05",
         "protocol": "vmess",
         "settings": {
           "vnext": [
             {
-              "address": "38.91.100.69",
+              "address": "38.128.66.212",
               "port": 1270,
               "users": [
                 {
@@ -465,7 +245,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -475,22 +255,22 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-12",
+        "tag": "srv-06",
         "protocol": "vless",
         "settings": {
           "vnext": [
             {
-              "address": "45.144.112.55",
+              "address": "207.244.243.12",
               "port": 443,
               "users": [
                 {
-                  "id": "d65cc14c-f53f-4fe2-b262-97856601319c",
+                  "id": "a33f9fb8-51bb-46d0-8d3a-6b54fdc15943",
                   "encryption": "none",
                   "level": 8,
                   "flow": "xtls-rprx-vision"
@@ -503,33 +283,33 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "fingerprint": "chrome",
-            "publicKey": "e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg",
-            "shortId": "c39cc7310a",
+            "publicKey": "7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg",
+            "shortId": "d5f348390b201e86",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-13",
-        "protocol": "vless",
+        "tag": "srv-07",
+        "protocol": "vmess",
         "settings": {
           "vnext": [
             {
-              "address": "82.148.230.250",
-              "port": 443,
+              "address": "38.128.66.249",
+              "port": 1270,
               "users": [
                 {
-                  "id": "bc912911-ebd1-4df7-85aa-8173ff03637c",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
+                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                  "alterId": 0,
+                  "security": "auto",
+                  "level": 8
                 }
               ]
             }
@@ -537,59 +317,25 @@
         },
         "streamSettings": {
           "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "yandex.ru",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ],
             "fingerprint": "chrome",
-            "publicKey": "sgtRcZvxxrP1uoF_5nYyz4C_hTwemsil4MRR0CUljwg",
-            "shortId": "34d522eb873ccc55",
-            "spiderX": "/"
+            "allowInsecure": false
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-14",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "clash.zehh.de5.net",
-              "port": 443,
-              "users": [
-                {
-                  "id": "753c69a3-c2c5-42fc-b212-d65be44eff11",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "MTckR4GDlgw8BzqJQh5l5f9N_kUyc1RdkY4otPcmEV0",
-            "shortId": "c5265be9bcd5c30c",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "srv-15",
+        "tag": "srv-08",
         "protocol": "vmess",
         "settings": {
           "vnext": [
@@ -611,7 +357,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -621,13 +367,159 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-16",
+        "tag": "srv-09",
+        "protocol": "vmess",
+        "settings": {
+          "vnext": [
+            {
+              "address": "38.91.100.69",
+              "port": 1270,
+              "users": [
+                {
+                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                  "alterId": 0,
+                  "security": "auto",
+                  "level": 8
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "yandex.ru",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ],
+            "fingerprint": "chrome",
+            "allowInsecure": false
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-10",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "45.144.112.55",
+              "port": 443,
+              "users": [
+                {
+                  "id": "d65cc14c-f53f-4fe2-b262-97856601319c",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "chrome",
+            "publicKey": "e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg",
+            "shortId": "c39cc7310a",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-11",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "api.mapleshoal.top",
+              "port": 443,
+              "users": [
+                {
+                  "id": "ce72a1ed-d74d-4e2c-9114-9633760a18a8",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "r5WB5FnSCt4eeBC1FJMfkWHbzsMuabo0Rc6wuAhlZUs",
+            "shortId": "a8",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-12",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "216.219.92.181",
+              "port": 25323,
+              "users": [
+                {
+                  "id": "53a44f0c-a480-4042-802c-92e796ed77c9",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "MV2M8Vs3Gkznnm9OZXaPzkqU04IgY6j-a6bJBTy6Hl4",
+            "shortId": "9b4f3c3936a17085",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-13",
         "protocol": "vless",
         "settings": {
           "vnext": [
@@ -649,7 +541,7 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "fingerprint": "random",
             "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
             "shortId": "d4b7e8c1a9f2b3e5",
@@ -657,24 +549,25 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-17",
+        "tag": "srv-14",
         "protocol": "vless",
         "settings": {
           "vnext": [
             {
-              "address": "us02.dedione.mirrorspeed.com",
+              "address": "209.200.246.148",
               "port": 443,
               "users": [
                 {
-                  "id": "a0cbcae7-53b0-5972-a140-c896694207c2",
+                  "id": "ca52e2b6-fb9f-4dac-b6dc-49da9923f251",
                   "encryption": "none",
-                  "level": 8
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
                 }
               ]
             }
@@ -684,26 +577,26 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "QaUDS7LuBlI9nqp38If1qiSgCJDJfnLiaSOGgs3HyWw",
-            "shortId": "85338d3f6157600a",
+            "serverName": "yandex.ru",
+            "fingerprint": "chrome",
+            "publicKey": "uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk",
+            "shortId": "f98843107912e782",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-18",
+        "tag": "srv-15",
         "protocol": "vless",
         "settings": {
           "vnext": [
             {
-              "address": "38.91.101.135",
+              "address": "149.40.57.135",
               "port": 52014,
               "users": [
                 {
@@ -720,30 +613,30 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "safari",
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
             "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
             "shortId": "d4b7e8c1a9f2b3e5",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
       },
       {
-        "tag": "srv-19",
+        "tag": "srv-16",
         "protocol": "vless",
         "settings": {
           "vnext": [
             {
-              "address": "116.206.93.33",
+              "address": "5.161.18.186",
               "port": 443,
               "users": [
                 {
-                  "id": "6860a77e-bade-46f9-a014-07a9d5403e1f",
+                  "id": "3c86ce8d-764e-4268-8271-2b6315919a4c",
                   "encryption": "none",
                   "level": 8,
                   "flow": "xtls-rprx-vision"
@@ -756,15 +649,161 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "chrome",
-            "publicKey": "QoCCSRIMj631OMBMek7rWkL8MiZgHbhzjqwVObkLPwI",
-            "shortId": "9b395e284c122848",
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "TIsfOQUxVJdRqqUCH9v_8G2lVHH59z99BjMrjgfFj1M",
+            "shortId": "82ac653a007b1ae8",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-17",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "15.204.97.219",
+              "port": 23576,
+              "users": [
+                {
+                  "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "chrome",
+            "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+            "shortId": "01",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-18",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "51.158.206.34",
+              "port": 23576,
+              "users": [
+                {
+                  "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+            "shortId": "01",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-19",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "31.58.212.162",
+              "port": 443,
+              "users": [
+                {
+                  "id": "95967c4e-f3ed-441c-b593-1b1e70f6154a",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "DoZSKLwNQjogQMlE7oEEuB8TqpNa-umXzG-2Q6dTTEY",
+            "shortId": "4fa44664f6a566d3",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "srv-20",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "196.240.125.197",
+              "port": 8443,
+              "users": [
+                {
+                  "id": "ec4d4019-f8a4-4507-9f23-7abbdacfde6d",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "yandex.ru",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ],
+            "fingerprint": "chrome",
+            "allowInsecure": false
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -864,7 +903,8 @@
         "srv-16",
         "srv-17",
         "srv-18",
-        "srv-19"
+        "srv-19",
+        "srv-20"
       ],
       "probeURL": "https://www.gstatic.com/generate_204",
       "probeInterval": "30s",
@@ -948,11 +988,11 @@
         "settings": {
           "vnext": [
             {
-              "address": "15.204.97.219",
-              "port": 23576,
+              "address": "38.128.66.32",
+              "port": 52014,
               "users": [
                 {
-                  "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                  "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
                   "encryption": "none",
                   "level": 8,
                   "flow": "xtls-rprx-vision"
@@ -965,15 +1005,15 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "fingerprint": "chrome",
-            "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-            "shortId": "01",
+            "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+            "shortId": "d4b7e8c1a9f2b3e5",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -1003,343 +1043,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "1. United States (🇺🇸) | 128.4 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
-    "routing": {
-      "domainMatcher": "hybrid",
-      "domainStrategy": "IPIfNonMatch",
-      "rules": [
-        {
-          "inboundTag": [
-            "metrics_in"
-          ],
-          "outboundTag": "metrics_out"
-        },
-        {
-          "network": "udp",
-          "outboundTag": "dns-out",
-          "port": "53"
-        },
-        {
-          "ip": [
-            "geoip:private",
-            "geoip:ru"
-          ],
-          "outboundTag": "direct"
-        },
-        {
-          "domain": [
-            "geosite:private",
-            "geosite:category-ru",
-            "regexp:.*\\.ru$"
-          ],
-          "outboundTag": "direct"
-        }
-      ]
-    },
-    "stats": {}
-  },
-  {
-    "dns": {
-      "tag": "dns_inbound",
-      "hosts": {
-        "dns.google": [
-          "8.8.8.8",
-          "8.8.4.4"
-        ],
-        "one.one.one.one": [
-          "1.1.1.1",
-          "1.0.0.1"
-        ],
-        "common.dot.dns.yandex.net": [
-          "77.88.8.8",
-          "77.88.8.1"
-        ]
-      },
-      "queryStrategy": "UseIPv4",
-      "disableCache": false,
-      "disableFallback": false,
-      "servers": [
-        "https://common.dot.dns.yandex.net/dns-query",
-        "https://one.one.one.one/dns-query",
-        "https://dns.google/dns-query"
-      ]
-    },
-    "inbounds": [
-      {
-        "listen": "127.0.0.1",
-        "port": 10808,
-        "protocol": "socks",
-        "settings": {
-          "accounts": [
-            {
-              "pass": "7k7LC4mor5H9",
-              "user": "happ-socks"
-            }
-          ],
-          "auth": "password",
-          "udp": true,
-          "userLevel": 8
-        },
-        "tag": "socks"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 10809,
-        "protocol": "http",
-        "settings": {
-          "allowTransparent": false,
-          "userLevel": 8
-        },
-        "tag": "http"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 11111,
-        "protocol": "dokodemo-door",
-        "settings": {
-          "address": "127.0.0.1"
-        },
-        "tag": "metrics_in"
-      }
-    ],
-    "log": {
-      "loglevel": "warning"
-    },
-    "metrics": {
-      "tag": "metrics_out"
-    },
-    "outbounds": [
-      {
-        "tag": "proxy",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "207.244.243.12",
-              "port": 443,
-              "users": [
-                {
-                  "id": "a33f9fb8-51bb-46d0-8d3a-6b54fdc15943",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "random",
-            "publicKey": "7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg",
-            "shortId": "d5f348390b201e86",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "direct",
-        "protocol": "freedom",
-        "settings": {
-          "domainStrategy": "UseIPv4"
-        }
-      },
-      {
-        "tag": "block",
-        "protocol": "blackhole",
-        "settings": {
-          "response": {
-            "type": "http"
-          }
-        }
-      },
-      {
-        "tag": "dns-out",
-        "protocol": "dns"
-      },
-      {
-        "tag": "metrics_out",
-        "protocol": "freedom"
-      }
-    ],
-    "remarks": "2. United States (🇺🇸) | 35.1 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
-    "routing": {
-      "domainMatcher": "hybrid",
-      "domainStrategy": "IPIfNonMatch",
-      "rules": [
-        {
-          "inboundTag": [
-            "metrics_in"
-          ],
-          "outboundTag": "metrics_out"
-        },
-        {
-          "network": "udp",
-          "outboundTag": "dns-out",
-          "port": "53"
-        },
-        {
-          "ip": [
-            "geoip:private",
-            "geoip:ru"
-          ],
-          "outboundTag": "direct"
-        },
-        {
-          "domain": [
-            "geosite:private",
-            "geosite:category-ru",
-            "regexp:.*\\.ru$"
-          ],
-          "outboundTag": "direct"
-        }
-      ]
-    },
-    "stats": {}
-  },
-  {
-    "dns": {
-      "tag": "dns_inbound",
-      "hosts": {
-        "dns.google": [
-          "8.8.8.8",
-          "8.8.4.4"
-        ],
-        "one.one.one.one": [
-          "1.1.1.1",
-          "1.0.0.1"
-        ],
-        "common.dot.dns.yandex.net": [
-          "77.88.8.8",
-          "77.88.8.1"
-        ]
-      },
-      "queryStrategy": "UseIPv4",
-      "disableCache": false,
-      "disableFallback": false,
-      "servers": [
-        "https://common.dot.dns.yandex.net/dns-query",
-        "https://one.one.one.one/dns-query",
-        "https://dns.google/dns-query"
-      ]
-    },
-    "inbounds": [
-      {
-        "listen": "127.0.0.1",
-        "port": 10808,
-        "protocol": "socks",
-        "settings": {
-          "accounts": [
-            {
-              "pass": "7k7LC4mor5H9",
-              "user": "happ-socks"
-            }
-          ],
-          "auth": "password",
-          "udp": true,
-          "userLevel": 8
-        },
-        "tag": "socks"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 10809,
-        "protocol": "http",
-        "settings": {
-          "allowTransparent": false,
-          "userLevel": 8
-        },
-        "tag": "http"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 11111,
-        "protocol": "dokodemo-door",
-        "settings": {
-          "address": "127.0.0.1"
-        },
-        "tag": "metrics_in"
-      }
-    ],
-    "log": {
-      "loglevel": "warning"
-    },
-    "metrics": {
-      "tag": "metrics_out"
-    },
-    "outbounds": [
-      {
-        "tag": "proxy",
-        "protocol": "vmess",
-        "settings": {
-          "vnext": [
-            {
-              "address": "38.128.66.212",
-              "port": 1270,
-              "users": [
-                {
-                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                  "alterId": 0,
-                  "security": "auto",
-                  "level": 8
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "tls",
-          "tlsSettings": {
-            "serverName": "avito.ru",
-            "alpn": [
-              "h2",
-              "http/1.1"
-            ],
-            "fingerprint": "chrome",
-            "allowInsecure": false
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "direct",
-        "protocol": "freedom",
-        "settings": {
-          "domainStrategy": "UseIPv4"
-        }
-      },
-      {
-        "tag": "block",
-        "protocol": "blackhole",
-        "settings": {
-          "response": {
-            "type": "http"
-          }
-        }
-      },
-      {
-        "tag": "dns-out",
-        "protocol": "dns"
-      },
-      {
-        "tag": "metrics_out",
-        "protocol": "freedom"
-      }
-    ],
-    "remarks": "3. United States (🇺🇸) | 32.4 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "1. United States (🇺🇸) | 108.5 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -1468,7 +1172,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -1478,7 +1182,7 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -1508,176 +1212,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "4. United States (🇺🇸) | 32.2 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
-    "routing": {
-      "domainMatcher": "hybrid",
-      "domainStrategy": "IPIfNonMatch",
-      "rules": [
-        {
-          "inboundTag": [
-            "metrics_in"
-          ],
-          "outboundTag": "metrics_out"
-        },
-        {
-          "network": "udp",
-          "outboundTag": "dns-out",
-          "port": "53"
-        },
-        {
-          "ip": [
-            "geoip:private",
-            "geoip:ru"
-          ],
-          "outboundTag": "direct"
-        },
-        {
-          "domain": [
-            "geosite:private",
-            "geosite:category-ru",
-            "regexp:.*\\.ru$"
-          ],
-          "outboundTag": "direct"
-        }
-      ]
-    },
-    "stats": {}
-  },
-  {
-    "dns": {
-      "tag": "dns_inbound",
-      "hosts": {
-        "dns.google": [
-          "8.8.8.8",
-          "8.8.4.4"
-        ],
-        "one.one.one.one": [
-          "1.1.1.1",
-          "1.0.0.1"
-        ],
-        "common.dot.dns.yandex.net": [
-          "77.88.8.8",
-          "77.88.8.1"
-        ]
-      },
-      "queryStrategy": "UseIPv4",
-      "disableCache": false,
-      "disableFallback": false,
-      "servers": [
-        "https://common.dot.dns.yandex.net/dns-query",
-        "https://one.one.one.one/dns-query",
-        "https://dns.google/dns-query"
-      ]
-    },
-    "inbounds": [
-      {
-        "listen": "127.0.0.1",
-        "port": 10808,
-        "protocol": "socks",
-        "settings": {
-          "accounts": [
-            {
-              "pass": "7k7LC4mor5H9",
-              "user": "happ-socks"
-            }
-          ],
-          "auth": "password",
-          "udp": true,
-          "userLevel": 8
-        },
-        "tag": "socks"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 10809,
-        "protocol": "http",
-        "settings": {
-          "allowTransparent": false,
-          "userLevel": 8
-        },
-        "tag": "http"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 11111,
-        "protocol": "dokodemo-door",
-        "settings": {
-          "address": "127.0.0.1"
-        },
-        "tag": "metrics_in"
-      }
-    ],
-    "log": {
-      "loglevel": "warning"
-    },
-    "metrics": {
-      "tag": "metrics_out"
-    },
-    "outbounds": [
-      {
-        "tag": "proxy",
-        "protocol": "vmess",
-        "settings": {
-          "vnext": [
-            {
-              "address": "38.128.66.249",
-              "port": 1270,
-              "users": [
-                {
-                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                  "alterId": 0,
-                  "security": "auto",
-                  "level": 8
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "tls",
-          "tlsSettings": {
-            "serverName": "avito.ru",
-            "alpn": [
-              "h2",
-              "http/1.1"
-            ],
-            "fingerprint": "chrome",
-            "allowInsecure": false
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "direct",
-        "protocol": "freedom",
-        "settings": {
-          "domainStrategy": "UseIPv4"
-        }
-      },
-      {
-        "tag": "block",
-        "protocol": "blackhole",
-        "settings": {
-          "response": {
-            "type": "http"
-          }
-        }
-      },
-      {
-        "tag": "dns-out",
-        "protocol": "dns"
-      },
-      {
-        "tag": "metrics_out",
-        "protocol": "freedom"
-      }
-    ],
-    "remarks": "5. United States (🇺🇸) | 32.1 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "2. United States (🇺🇸) | 105.7 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -1789,14 +1324,13 @@
         "settings": {
           "vnext": [
             {
-              "address": "xray1-direct-mci1-fs-ce.freesocks.work",
-              "port": 443,
+              "address": "74.208.55.79",
+              "port": 2053,
               "users": [
                 {
-                  "id": "f3b17752-83d9-4d20-9c1a-9eaed5e6ef9c",
+                  "id": "b52f332a-b1d6-4f65-bfd2-3c3568f68ca0",
                   "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
+                  "level": 8
                 }
               ]
             }
@@ -1806,15 +1340,15 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "chrome",
-            "publicKey": "7j3hmlHrEDk3Kjx-dFG3E3jf0c6PZF45trIPFsuKWmI",
-            "shortId": "",
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "uJFFIQoLQDAx8qUhwptf0Z1ZyO6qukNTo9b1asj1Wk0",
+            "shortId": "792f4a18f25a3fdb",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -1844,7 +1378,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "6. United States (🇺🇸) | 31.1 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "3. United States (🇺🇸) | 85.4 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -1973,7 +1507,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -1983,7 +1517,7 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -2013,507 +1547,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "7. United States (🇺🇸) | 30.7 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
-    "routing": {
-      "domainMatcher": "hybrid",
-      "domainStrategy": "IPIfNonMatch",
-      "rules": [
-        {
-          "inboundTag": [
-            "metrics_in"
-          ],
-          "outboundTag": "metrics_out"
-        },
-        {
-          "network": "udp",
-          "outboundTag": "dns-out",
-          "port": "53"
-        },
-        {
-          "ip": [
-            "geoip:private",
-            "geoip:ru"
-          ],
-          "outboundTag": "direct"
-        },
-        {
-          "domain": [
-            "geosite:private",
-            "geosite:category-ru",
-            "regexp:.*\\.ru$"
-          ],
-          "outboundTag": "direct"
-        }
-      ]
-    },
-    "stats": {}
-  },
-  {
-    "dns": {
-      "tag": "dns_inbound",
-      "hosts": {
-        "dns.google": [
-          "8.8.8.8",
-          "8.8.4.4"
-        ],
-        "one.one.one.one": [
-          "1.1.1.1",
-          "1.0.0.1"
-        ],
-        "common.dot.dns.yandex.net": [
-          "77.88.8.8",
-          "77.88.8.1"
-        ]
-      },
-      "queryStrategy": "UseIPv4",
-      "disableCache": false,
-      "disableFallback": false,
-      "servers": [
-        "https://common.dot.dns.yandex.net/dns-query",
-        "https://one.one.one.one/dns-query",
-        "https://dns.google/dns-query"
-      ]
-    },
-    "inbounds": [
-      {
-        "listen": "127.0.0.1",
-        "port": 10808,
-        "protocol": "socks",
-        "settings": {
-          "accounts": [
-            {
-              "pass": "7k7LC4mor5H9",
-              "user": "happ-socks"
-            }
-          ],
-          "auth": "password",
-          "udp": true,
-          "userLevel": 8
-        },
-        "tag": "socks"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 10809,
-        "protocol": "http",
-        "settings": {
-          "allowTransparent": false,
-          "userLevel": 8
-        },
-        "tag": "http"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 11111,
-        "protocol": "dokodemo-door",
-        "settings": {
-          "address": "127.0.0.1"
-        },
-        "tag": "metrics_in"
-      }
-    ],
-    "log": {
-      "loglevel": "warning"
-    },
-    "metrics": {
-      "tag": "metrics_out"
-    },
-    "outbounds": [
-      {
-        "tag": "proxy",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "38.128.66.32",
-              "port": 52014,
-              "users": [
-                {
-                  "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-            "shortId": "d4b7e8c1a9f2b3e5",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "direct",
-        "protocol": "freedom",
-        "settings": {
-          "domainStrategy": "UseIPv4"
-        }
-      },
-      {
-        "tag": "block",
-        "protocol": "blackhole",
-        "settings": {
-          "response": {
-            "type": "http"
-          }
-        }
-      },
-      {
-        "tag": "dns-out",
-        "protocol": "dns"
-      },
-      {
-        "tag": "metrics_out",
-        "protocol": "freedom"
-      }
-    ],
-    "remarks": "8. United States (🇺🇸) | 30.5 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
-    "routing": {
-      "domainMatcher": "hybrid",
-      "domainStrategy": "IPIfNonMatch",
-      "rules": [
-        {
-          "inboundTag": [
-            "metrics_in"
-          ],
-          "outboundTag": "metrics_out"
-        },
-        {
-          "network": "udp",
-          "outboundTag": "dns-out",
-          "port": "53"
-        },
-        {
-          "ip": [
-            "geoip:private",
-            "geoip:ru"
-          ],
-          "outboundTag": "direct"
-        },
-        {
-          "domain": [
-            "geosite:private",
-            "geosite:category-ru",
-            "regexp:.*\\.ru$"
-          ],
-          "outboundTag": "direct"
-        }
-      ]
-    },
-    "stats": {}
-  },
-  {
-    "dns": {
-      "tag": "dns_inbound",
-      "hosts": {
-        "dns.google": [
-          "8.8.8.8",
-          "8.8.4.4"
-        ],
-        "one.one.one.one": [
-          "1.1.1.1",
-          "1.0.0.1"
-        ],
-        "common.dot.dns.yandex.net": [
-          "77.88.8.8",
-          "77.88.8.1"
-        ]
-      },
-      "queryStrategy": "UseIPv4",
-      "disableCache": false,
-      "disableFallback": false,
-      "servers": [
-        "https://common.dot.dns.yandex.net/dns-query",
-        "https://one.one.one.one/dns-query",
-        "https://dns.google/dns-query"
-      ]
-    },
-    "inbounds": [
-      {
-        "listen": "127.0.0.1",
-        "port": 10808,
-        "protocol": "socks",
-        "settings": {
-          "accounts": [
-            {
-              "pass": "7k7LC4mor5H9",
-              "user": "happ-socks"
-            }
-          ],
-          "auth": "password",
-          "udp": true,
-          "userLevel": 8
-        },
-        "tag": "socks"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 10809,
-        "protocol": "http",
-        "settings": {
-          "allowTransparent": false,
-          "userLevel": 8
-        },
-        "tag": "http"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 11111,
-        "protocol": "dokodemo-door",
-        "settings": {
-          "address": "127.0.0.1"
-        },
-        "tag": "metrics_in"
-      }
-    ],
-    "log": {
-      "loglevel": "warning"
-    },
-    "metrics": {
-      "tag": "metrics_out"
-    },
-    "outbounds": [
-      {
-        "tag": "proxy",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "74.208.55.79",
-              "port": 2053,
-              "users": [
-                {
-                  "id": "b52f332a-b1d6-4f65-bfd2-3c3568f68ca0",
-                  "encryption": "none",
-                  "level": 8
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "uJFFIQoLQDAx8qUhwptf0Z1ZyO6qukNTo9b1asj1Wk0",
-            "shortId": "792f4a18f25a3fdb",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "direct",
-        "protocol": "freedom",
-        "settings": {
-          "domainStrategy": "UseIPv4"
-        }
-      },
-      {
-        "tag": "block",
-        "protocol": "blackhole",
-        "settings": {
-          "response": {
-            "type": "http"
-          }
-        }
-      },
-      {
-        "tag": "dns-out",
-        "protocol": "dns"
-      },
-      {
-        "tag": "metrics_out",
-        "protocol": "freedom"
-      }
-    ],
-    "remarks": "9. United States (🇺🇸) | 30.4 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
-    "routing": {
-      "domainMatcher": "hybrid",
-      "domainStrategy": "IPIfNonMatch",
-      "rules": [
-        {
-          "inboundTag": [
-            "metrics_in"
-          ],
-          "outboundTag": "metrics_out"
-        },
-        {
-          "network": "udp",
-          "outboundTag": "dns-out",
-          "port": "53"
-        },
-        {
-          "ip": [
-            "geoip:private",
-            "geoip:ru"
-          ],
-          "outboundTag": "direct"
-        },
-        {
-          "domain": [
-            "geosite:private",
-            "geosite:category-ru",
-            "regexp:.*\\.ru$"
-          ],
-          "outboundTag": "direct"
-        }
-      ]
-    },
-    "stats": {}
-  },
-  {
-    "dns": {
-      "tag": "dns_inbound",
-      "hosts": {
-        "dns.google": [
-          "8.8.8.8",
-          "8.8.4.4"
-        ],
-        "one.one.one.one": [
-          "1.1.1.1",
-          "1.0.0.1"
-        ],
-        "common.dot.dns.yandex.net": [
-          "77.88.8.8",
-          "77.88.8.1"
-        ]
-      },
-      "queryStrategy": "UseIPv4",
-      "disableCache": false,
-      "disableFallback": false,
-      "servers": [
-        "https://common.dot.dns.yandex.net/dns-query",
-        "https://one.one.one.one/dns-query",
-        "https://dns.google/dns-query"
-      ]
-    },
-    "inbounds": [
-      {
-        "listen": "127.0.0.1",
-        "port": 10808,
-        "protocol": "socks",
-        "settings": {
-          "accounts": [
-            {
-              "pass": "7k7LC4mor5H9",
-              "user": "happ-socks"
-            }
-          ],
-          "auth": "password",
-          "udp": true,
-          "userLevel": 8
-        },
-        "tag": "socks"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 10809,
-        "protocol": "http",
-        "settings": {
-          "allowTransparent": false,
-          "userLevel": 8
-        },
-        "tag": "http"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 11111,
-        "protocol": "dokodemo-door",
-        "settings": {
-          "address": "127.0.0.1"
-        },
-        "tag": "metrics_in"
-      }
-    ],
-    "log": {
-      "loglevel": "warning"
-    },
-    "metrics": {
-      "tag": "metrics_out"
-    },
-    "outbounds": [
-      {
-        "tag": "proxy",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "82.148.230.250",
-              "port": 443,
-              "users": [
-                {
-                  "id": "bc912911-ebd1-4df7-85aa-8173ff03637c",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "random",
-            "publicKey": "sgtRcZvxxrP1uoF_5nYyz4C_hTwemsil4MRR0CUljwg",
-            "shortId": "34d522eb873ccc55",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "direct",
-        "protocol": "freedom",
-        "settings": {
-          "domainStrategy": "UseIPv4"
-        }
-      },
-      {
-        "tag": "block",
-        "protocol": "blackhole",
-        "settings": {
-          "response": {
-            "type": "http"
-          }
-        }
-      },
-      {
-        "tag": "dns-out",
-        "protocol": "dns"
-      },
-      {
-        "tag": "metrics_out",
-        "protocol": "freedom"
-      }
-    ],
-    "remarks": "10. United States (🇺🇸) | 28.1 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "4. United States (🇺🇸) | 84.9 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -2625,7 +1659,7 @@
         "settings": {
           "vnext": [
             {
-              "address": "38.91.100.69",
+              "address": "38.128.66.212",
               "port": 1270,
               "users": [
                 {
@@ -2642,7 +1676,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -2652,7 +1686,7 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -2682,7 +1716,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "11. United States (🇺🇸) | 27.7 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "5. United States (🇺🇸) | 79.1 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -2794,11 +1828,11 @@
         "settings": {
           "vnext": [
             {
-              "address": "45.144.112.55",
+              "address": "207.244.243.12",
               "port": 443,
               "users": [
                 {
-                  "id": "d65cc14c-f53f-4fe2-b262-97856601319c",
+                  "id": "a33f9fb8-51bb-46d0-8d3a-6b54fdc15943",
                   "encryption": "none",
                   "level": 8,
                   "flow": "xtls-rprx-vision"
@@ -2811,15 +1845,15 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "fingerprint": "chrome",
-            "publicKey": "e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg",
-            "shortId": "c39cc7310a",
+            "publicKey": "7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg",
+            "shortId": "d5f348390b201e86",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -2849,7 +1883,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "12. United States (🇺🇸) | 27.5 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "6. United States (🇺🇸) | 77.2 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -2957,18 +1991,18 @@
     "outbounds": [
       {
         "tag": "proxy",
-        "protocol": "vless",
+        "protocol": "vmess",
         "settings": {
           "vnext": [
             {
-              "address": "82.148.230.250",
-              "port": 443,
+              "address": "38.128.66.249",
+              "port": 1270,
               "users": [
                 {
-                  "id": "bc912911-ebd1-4df7-85aa-8173ff03637c",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
+                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                  "alterId": 0,
+                  "security": "auto",
+                  "level": 8
                 }
               ]
             }
@@ -2976,17 +2010,19 @@
         },
         "streamSettings": {
           "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "yandex.ru",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ],
             "fingerprint": "chrome",
-            "publicKey": "sgtRcZvxxrP1uoF_5nYyz4C_hTwemsil4MRR0CUljwg",
-            "shortId": "34d522eb873ccc55",
-            "spiderX": "/"
+            "allowInsecure": false
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -3016,174 +2052,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "13. United States (🇺🇸) | 27.3 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
-    "routing": {
-      "domainMatcher": "hybrid",
-      "domainStrategy": "IPIfNonMatch",
-      "rules": [
-        {
-          "inboundTag": [
-            "metrics_in"
-          ],
-          "outboundTag": "metrics_out"
-        },
-        {
-          "network": "udp",
-          "outboundTag": "dns-out",
-          "port": "53"
-        },
-        {
-          "ip": [
-            "geoip:private",
-            "geoip:ru"
-          ],
-          "outboundTag": "direct"
-        },
-        {
-          "domain": [
-            "geosite:private",
-            "geosite:category-ru",
-            "regexp:.*\\.ru$"
-          ],
-          "outboundTag": "direct"
-        }
-      ]
-    },
-    "stats": {}
-  },
-  {
-    "dns": {
-      "tag": "dns_inbound",
-      "hosts": {
-        "dns.google": [
-          "8.8.8.8",
-          "8.8.4.4"
-        ],
-        "one.one.one.one": [
-          "1.1.1.1",
-          "1.0.0.1"
-        ],
-        "common.dot.dns.yandex.net": [
-          "77.88.8.8",
-          "77.88.8.1"
-        ]
-      },
-      "queryStrategy": "UseIPv4",
-      "disableCache": false,
-      "disableFallback": false,
-      "servers": [
-        "https://common.dot.dns.yandex.net/dns-query",
-        "https://one.one.one.one/dns-query",
-        "https://dns.google/dns-query"
-      ]
-    },
-    "inbounds": [
-      {
-        "listen": "127.0.0.1",
-        "port": 10808,
-        "protocol": "socks",
-        "settings": {
-          "accounts": [
-            {
-              "pass": "7k7LC4mor5H9",
-              "user": "happ-socks"
-            }
-          ],
-          "auth": "password",
-          "udp": true,
-          "userLevel": 8
-        },
-        "tag": "socks"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 10809,
-        "protocol": "http",
-        "settings": {
-          "allowTransparent": false,
-          "userLevel": 8
-        },
-        "tag": "http"
-      },
-      {
-        "listen": "127.0.0.1",
-        "port": 11111,
-        "protocol": "dokodemo-door",
-        "settings": {
-          "address": "127.0.0.1"
-        },
-        "tag": "metrics_in"
-      }
-    ],
-    "log": {
-      "loglevel": "warning"
-    },
-    "metrics": {
-      "tag": "metrics_out"
-    },
-    "outbounds": [
-      {
-        "tag": "proxy",
-        "protocol": "vless",
-        "settings": {
-          "vnext": [
-            {
-              "address": "clash.zehh.de5.net",
-              "port": 443,
-              "users": [
-                {
-                  "id": "753c69a3-c2c5-42fc-b212-d65be44eff11",
-                  "encryption": "none",
-                  "level": 8,
-                  "flow": "xtls-rprx-vision"
-                }
-              ]
-            }
-          ]
-        },
-        "streamSettings": {
-          "network": "xhttp",
-          "security": "reality",
-          "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "MTckR4GDlgw8BzqJQh5l5f9N_kUyc1RdkY4otPcmEV0",
-            "shortId": "c5265be9bcd5c30c",
-            "spiderX": "/"
-          },
-          "xhttpSettings": {
-            "mode": "packet-up",
-            "host": "avito.ru",
-            "path": "/library/digest/"
-          }
-        }
-      },
-      {
-        "tag": "direct",
-        "protocol": "freedom",
-        "settings": {
-          "domainStrategy": "UseIPv4"
-        }
-      },
-      {
-        "tag": "block",
-        "protocol": "blackhole",
-        "settings": {
-          "response": {
-            "type": "http"
-          }
-        }
-      },
-      {
-        "tag": "dns-out",
-        "protocol": "dns"
-      },
-      {
-        "tag": "metrics_out",
-        "protocol": "freedom"
-      }
-    ],
-    "remarks": "14. United States (🇺🇸) | 24.8 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "7. United States (🇺🇸) | 76.3 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -3312,7 +2181,7 @@
           "network": "xhttp",
           "security": "tls",
           "tlsSettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "alpn": [
               "h2",
               "http/1.1"
@@ -3322,7 +2191,7 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -3352,7 +2221,677 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "15. United States (🇺🇸) | 24.0 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "8. United States (🇺🇸) | 76.3 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vmess",
+        "settings": {
+          "vnext": [
+            {
+              "address": "38.91.100.69",
+              "port": 1270,
+              "users": [
+                {
+                  "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                  "alterId": 0,
+                  "security": "auto",
+                  "level": 8
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "yandex.ru",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ],
+            "fingerprint": "chrome",
+            "allowInsecure": false
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "9. United States (🇺🇸) | 68.2 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "45.144.112.55",
+              "port": 443,
+              "users": [
+                {
+                  "id": "d65cc14c-f53f-4fe2-b262-97856601319c",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "chrome",
+            "publicKey": "e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg",
+            "shortId": "c39cc7310a",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "10. United States (🇺🇸) | 66.2 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "api.mapleshoal.top",
+              "port": 443,
+              "users": [
+                {
+                  "id": "ce72a1ed-d74d-4e2c-9114-9633760a18a8",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "r5WB5FnSCt4eeBC1FJMfkWHbzsMuabo0Rc6wuAhlZUs",
+            "shortId": "a8",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "11. United States (🇺🇸) | 65.7 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "216.219.92.181",
+              "port": 25323,
+              "users": [
+                {
+                  "id": "53a44f0c-a480-4042-802c-92e796ed77c9",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "MV2M8Vs3Gkznnm9OZXaPzkqU04IgY6j-a6bJBTy6Hl4",
+            "shortId": "9b4f3c3936a17085",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "12. United States (🇺🇸) | 62.6 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -3481,7 +3020,7 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
+            "serverName": "yandex.ru",
             "fingerprint": "random",
             "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
             "shortId": "d4b7e8c1a9f2b3e5",
@@ -3489,7 +3028,7 @@
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -3519,7 +3058,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "16. United States (🇺🇸) | 20.5 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "13. United States (🇺🇸) | 61.4 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -3631,13 +3170,14 @@
         "settings": {
           "vnext": [
             {
-              "address": "us02.dedione.mirrorspeed.com",
+              "address": "209.200.246.148",
               "port": 443,
               "users": [
                 {
-                  "id": "a0cbcae7-53b0-5972-a140-c896694207c2",
+                  "id": "ca52e2b6-fb9f-4dac-b6dc-49da9923f251",
                   "encryption": "none",
-                  "level": 8
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
                 }
               ]
             }
@@ -3647,15 +3187,15 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "firefox",
-            "publicKey": "QaUDS7LuBlI9nqp38If1qiSgCJDJfnLiaSOGgs3HyWw",
-            "shortId": "85338d3f6157600a",
+            "serverName": "yandex.ru",
+            "fingerprint": "chrome",
+            "publicKey": "uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk",
+            "shortId": "f98843107912e782",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -3685,7 +3225,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "17. United States (🇺🇸) | 18.7 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "14. Canada (🇨🇦) | 60.1 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -3797,7 +3337,7 @@
         "settings": {
           "vnext": [
             {
-              "address": "38.91.101.135",
+              "address": "149.40.57.135",
               "port": 52014,
               "users": [
                 {
@@ -3814,15 +3354,15 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "safari",
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
             "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
             "shortId": "d4b7e8c1a9f2b3e5",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -3852,7 +3392,7 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "18. United States (🇺🇸) | 18.6 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "15. United States (🇺🇸) | 51.8 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
@@ -3964,11 +3504,11 @@
         "settings": {
           "vnext": [
             {
-              "address": "116.206.93.33",
+              "address": "5.161.18.186",
               "port": 443,
               "users": [
                 {
-                  "id": "6860a77e-bade-46f9-a014-07a9d5403e1f",
+                  "id": "3c86ce8d-764e-4268-8271-2b6315919a4c",
                   "encryption": "none",
                   "level": 8,
                   "flow": "xtls-rprx-vision"
@@ -3981,15 +3521,15 @@
           "network": "xhttp",
           "security": "reality",
           "realitySettings": {
-            "serverName": "avito.ru",
-            "fingerprint": "chrome",
-            "publicKey": "QoCCSRIMj631OMBMek7rWkL8MiZgHbhzjqwVObkLPwI",
-            "shortId": "9b395e284c122848",
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "TIsfOQUxVJdRqqUCH9v_8G2lVHH59z99BjMrjgfFj1M",
+            "shortId": "82ac653a007b1ae8",
             "spiderX": "/"
           },
           "xhttpSettings": {
             "mode": "packet-up",
-            "host": "avito.ru",
+            "host": "yandex.ru",
             "path": "/library/digest/"
           }
         }
@@ -4019,7 +3559,677 @@
         "protocol": "freedom"
       }
     ],
-    "remarks": "19. Japan (🇯🇵) | 18.1 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "remarks": "16. United States (🇺🇸) | 44.5 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "15.204.97.219",
+              "port": 23576,
+              "users": [
+                {
+                  "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "chrome",
+            "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+            "shortId": "01",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "17. United States (🇺🇸) | 33.5 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "51.158.206.34",
+              "port": 23576,
+              "users": [
+                {
+                  "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+            "shortId": "01",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "18. The Netherlands (🇳🇱) | 21.8 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "31.58.212.162",
+              "port": 443,
+              "users": [
+                {
+                  "id": "95967c4e-f3ed-441c-b593-1b1e70f6154a",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "reality",
+          "realitySettings": {
+            "serverName": "yandex.ru",
+            "fingerprint": "firefox",
+            "publicKey": "DoZSKLwNQjogQMlE7oEEuB8TqpNa-umXzG-2Q6dTTEY",
+            "shortId": "4fa44664f6a566d3",
+            "spiderX": "/"
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "19. Estonia (🇪🇪) | 21.6 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
+    "routing": {
+      "domainMatcher": "hybrid",
+      "domainStrategy": "IPIfNonMatch",
+      "rules": [
+        {
+          "inboundTag": [
+            "metrics_in"
+          ],
+          "outboundTag": "metrics_out"
+        },
+        {
+          "network": "udp",
+          "outboundTag": "dns-out",
+          "port": "53"
+        },
+        {
+          "ip": [
+            "geoip:private",
+            "geoip:ru"
+          ],
+          "outboundTag": "direct"
+        },
+        {
+          "domain": [
+            "geosite:private",
+            "geosite:category-ru",
+            "regexp:.*\\.ru$"
+          ],
+          "outboundTag": "direct"
+        }
+      ]
+    },
+    "stats": {}
+  },
+  {
+    "dns": {
+      "tag": "dns_inbound",
+      "hosts": {
+        "dns.google": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "one.one.one.one": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ],
+        "common.dot.dns.yandex.net": [
+          "77.88.8.8",
+          "77.88.8.1"
+        ]
+      },
+      "queryStrategy": "UseIPv4",
+      "disableCache": false,
+      "disableFallback": false,
+      "servers": [
+        "https://common.dot.dns.yandex.net/dns-query",
+        "https://one.one.one.one/dns-query",
+        "https://dns.google/dns-query"
+      ]
+    },
+    "inbounds": [
+      {
+        "listen": "127.0.0.1",
+        "port": 10808,
+        "protocol": "socks",
+        "settings": {
+          "accounts": [
+            {
+              "pass": "7k7LC4mor5H9",
+              "user": "happ-socks"
+            }
+          ],
+          "auth": "password",
+          "udp": true,
+          "userLevel": 8
+        },
+        "tag": "socks"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 10809,
+        "protocol": "http",
+        "settings": {
+          "allowTransparent": false,
+          "userLevel": 8
+        },
+        "tag": "http"
+      },
+      {
+        "listen": "127.0.0.1",
+        "port": 11111,
+        "protocol": "dokodemo-door",
+        "settings": {
+          "address": "127.0.0.1"
+        },
+        "tag": "metrics_in"
+      }
+    ],
+    "log": {
+      "loglevel": "warning"
+    },
+    "metrics": {
+      "tag": "metrics_out"
+    },
+    "outbounds": [
+      {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "196.240.125.197",
+              "port": 8443,
+              "users": [
+                {
+                  "id": "ec4d4019-f8a4-4507-9f23-7abbdacfde6d",
+                  "encryption": "none",
+                  "level": 8,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "yandex.ru",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ],
+            "fingerprint": "chrome",
+            "allowInsecure": false
+          },
+          "xhttpSettings": {
+            "mode": "packet-up",
+            "host": "yandex.ru",
+            "path": "/library/digest/"
+          }
+        }
+      },
+      {
+        "tag": "direct",
+        "protocol": "freedom",
+        "settings": {
+          "domainStrategy": "UseIPv4"
+        }
+      },
+      {
+        "tag": "block",
+        "protocol": "blackhole",
+        "settings": {
+          "response": {
+            "type": "http"
+          }
+        }
+      },
+      {
+        "tag": "dns-out",
+        "protocol": "dns"
+      },
+      {
+        "tag": "metrics_out",
+        "protocol": "freedom"
+      }
+    ],
+    "remarks": "20. The Netherlands (🇳🇱) | 21.2 Mbps 🛡️ безопасный 📱 [БС-SAFE] | @qw1lsVPN | автор не гарантирует ПОЛНОЙ безопасности!",
     "routing": {
       "domainMatcher": "hybrid",
       "domainStrategy": "IPIfNonMatch",
