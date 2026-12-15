@@ -1,4 +1,4 @@
-name: Auto Update VPN Configs
+name: Auto Update VPN Configs - Xqwil
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: auto-update-vpn-configs
+  group: auto-update-vpn-configs-xqwil
   cancel-in-progress: true
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -38,11 +38,26 @@ jobs:
 
       - name: Install Xray-core
         run: |
-          XRAY_VER=$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/' || true)
+          set -euo pipefail
+          FALLBACK_VER="v26.11.9"
+          XRAY_VER=$(
+            curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              "https://api.github.com/repos/XTLS/Xray-core/releases?per_page=10" \
+              | grep -oE '"tag_name"\s*:\s*"v[0-9.]+"' \
+              | head -n 1 \
+              | sed -E 's/.*"([^"]+)".*/\1/' || true
+          )
           if [ -z "$XRAY_VER" ]; then
-            XRAY_VER="v25.10.15"
+            XRAY_VER="$FALLBACK_VER"
           fi
-          curl -fsSL "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VER}/Xray-linux-64.zip" -o /tmp/xray.zip
+          echo "Installing Xray-core version: $XRAY_VER"
+          if ! curl -fsSL "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VER}/Xray-linux-64.zip" -o /tmp/xray.zip; then
+            echo "Fallback to ${FALLBACK_VER}"
+            XRAY_VER="$FALLBACK_VER"
+            curl -fsSL "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VER}/Xray-linux-64.zip" -o /tmp/xray.zip
+          fi
           unzip -o /tmp/xray.zip -d /tmp/xray_bin
           sudo install -m 0755 /tmp/xray_bin/xray /usr/local/bin/xray
           xray version
@@ -52,11 +67,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           BRANCH: "main"
+          SERVER_BRAND: "Xqwil"
+          SUB_TITLE: "Xqwil JSON"
+          SUB_DESC: "Xqwil | автообновление конфигов | SNI - рабочие РФ сайты"
           MAX_RUN_SECONDS: "1600"
-          MAX_WORKERS: "28"
-          PING_WORKERS: "100"
+          MAX_WORKERS: "24"
+          PING_WORKERS: "60"
           MAX_PER_COUNTRY: "20"
-          MAX_SAFE_LATENCY_MS: "2600"
+          MAX_SAFE_LATENCY_MS: "2400"
           REALITY_SNI_EXPAND: "1"
           REALITY_SNI_TOP_N: "3"
           OUTPUT_FILE: "working_configs.txt"
@@ -67,12 +85,13 @@ jobs:
 
       - name: Commit and push results
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout main || git checkout -b main
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "chore: auto-update configs & happ json ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(Xqwil): auto-update configs & happ json ($(date -u '+%Y-%m-%d %H:%M UTC'))"
             git pull --rebase --autostash origin main || true
             git push origin main
           else
