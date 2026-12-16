@@ -31,6 +31,8 @@ https://hub.mos.ru/rkp/sub-roskompozor/raw/main/bl
 https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub
 https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl
 https://hub.mos.ru/akelladejavu/bunker/-/raw/main/BLWL_MIX.txt
+https://raw.githubusercontent.com/Buffetbarko/Universal-Proxy-Config-Parser-/main/blacklist_vpn.txt
+https://gitflic.ru/project/free_tg/freetg-subs/blob/raw?file=subs%2Fbl.txt
 
 # white list
 https://sub.vlessfo.ru/vlessforu/working_configs.txt
@@ -47,3 +49,4 @@ https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_B
 https://raw.githubusercontent.com/ewecrow78-gif/whitelist1/main/list.txt
 https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_WHITE.txt?ts=1796453707
 https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_WHITE.txt?ts=1796453707
+https://raw.githubusercontent.com/Buffetbarko/Universal-Proxy-Config-Parser-/main/whitelist_vpn.txt
