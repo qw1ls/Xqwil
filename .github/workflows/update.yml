@@ -81,6 +81,10 @@ jobs:
           REALITY_SNI_EXPAND: "1"
           REALITY_SNI_TOP_N: "3"
           OUTPUT_FILE: "working_configs.txt"
+          MAX_CANDIDATES: "0"
+          MAX_RU_3REG_CANDIDATES: "0"
+          MAX_XRAY_STAGE_CANDIDATES: "0"
+          MAX_SPEED_CANDIDATES: "0"
           SAFE_OUTPUT_FILE: "safe_configs.txt"
           HAPP_JSON_FILE: "happ_servers.json"
         run: |
