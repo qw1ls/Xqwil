@@ -1,4 +1,4 @@
-name: Auto Update VPN Configs - Xqwil
+name: Xqwil - @qw1lsVPN Auto Update
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: auto-update-vpn-configs-xqwil
+  group: xqwil-vpn-checker
   cancel-in-progress: true
 
 permissions:
@@ -68,11 +68,14 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           BRANCH: "main"
           SERVER_BRAND: "Xqwil"
-          SUB_TITLE: "Xqwil JSON"
-          SUB_DESC: "Xqwil | автообновление конфигов | SNI - рабочие РФ сайты"
-          MAX_RUN_SECONDS: "1600"
-          MAX_WORKERS: "24"
-          PING_WORKERS: "60"
+          TG_LINK_SHORT: "t.me/qw1lsVPN"
+          TG_URL: "https://t.me/qw1lsVPN"
+          SITE_URL: "https://github.com/qw1ls/Xqwil"
+          SUB_TITLE: "Xqwil - @qw1lsVPN"
+          SUB_DESC_TEMPLATE: "последнее обновление - {time} | серверов - {count} | подписывайтесь в тг! - {tg_short}"
+          MAX_RUN_SECONDS: "1500"
+          MAX_WORKERS: "20"
+          RU_3REG_WORKERS: "6"
           MAX_PER_COUNTRY: "20"
           MAX_SAFE_LATENCY_MS: "2400"
           REALITY_SNI_EXPAND: "1"
@@ -91,7 +94,7 @@ jobs:
           git checkout main || git checkout -b main
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "chore(Xqwil): auto-update configs & happ json ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(Xqwil): auto-update configs ($(date -u '+%Y-%m-%d %H:%M UTC'))"
             git pull --rebase --autostash origin main || true
             git push origin main
           else
