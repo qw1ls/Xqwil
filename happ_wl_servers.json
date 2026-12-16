@@ -1,11 +1,11 @@
 {
-  "profile-title": "Xqwil JSON",
-  "profile-description": "последнее обновление - 06:40 | серверов - 21 | подписывайтесь в тг! - t.me/qw1lsVPN",
+  "profile-title": "Xqwil - @qw1lsVPN",
+  "profile-description": "последнее обновление - 07:10 | серверов - 21 | подписывайтесь в тг! - t.me/qw1lsVPN",
   "support-url": "https://t.me/qw1lsVPN",
   "profile-web-page-url": "https://github.com/qw1ls/Xqwil",
   "telegram": "t.me/qw1lsVPN",
   "website": "https://github.com/qw1ls/Xqwil",
-  "updated_at": "2026-12-16 06:40",
+  "updated_at": "2026-12-16 07:10",
   "servers_count": 21,
   "servers": [
     {
@@ -86,18 +86,18 @@
         },
         {
           "tag": "srv-01",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "67.220.73.204",
-                "port": 18662,
+                "address": "149.248.20.98",
+                "port": 443,
                 "users": [
                   {
-                    "id": "814bd064-544d-4255-a070-5705c03f6da9",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "id": "a18814d7-0789-4716-812a-8fba3e829ce1",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
                   }
                 ]
               }
@@ -105,17 +105,19 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "ios",
-              "publicKey": "k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0",
-              "shortId": "48050fab",
-              "spiderX": "/"
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -126,13 +128,14 @@
           "settings": {
             "vnext": [
               {
-                "address": "74.208.55.79",
-                "port": 2053,
+                "address": "38.145.220.193",
+                "port": 443,
                 "users": [
                   {
-                    "id": "b52f332a-b1d6-4f65-bfd2-3c3568f68ca0",
+                    "id": "07a4351f-f5c8-4739-b70a-f76c08c9c9a0",
                     "encryption": "none",
-                    "level": 8
+                    "level": 8,
+                    "flow": "xtls-rprx-vision"
                   }
                 ]
               }
@@ -142,15 +145,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "chrome",
-              "publicKey": "uJFFIQoLQDAx8qUhwptf0Z1ZyO6qukNTo9b1asj1Wk0",
-              "shortId": "792f4a18f25a3fdb",
+              "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
+              "shortId": "446efed1ff571486",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -161,11 +164,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "38.128.66.32",
-                "port": 52014,
+                "address": "38.145.220.193",
+                "port": 443,
                 "users": [
                   {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                    "id": "07a4351f-f5c8-4739-b70a-f76c08c9c9a0",
                     "encryption": "none",
                     "level": 8,
                     "flow": "xtls-rprx-vision"
@@ -178,31 +181,32 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
+              "serverName": "dns-shop.ru",
+              "fingerprint": "firefox",
+              "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
+              "shortId": "446efed1ff571486",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
           "tag": "srv-04",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "153.56.229.45",
-                "port": 443,
+                "address": "216.122.186.51",
+                "port": 11371,
                 "users": [
                   {
-                    "id": "e3a5bf36-5607-4fc7-bd56-a11d335e204b",
-                    "encryption": "none",
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
                     "level": 8
                   }
                 ]
@@ -211,35 +215,37 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "a2q7VwSkDG3F08gwMePswHnrmklQmTRx37KPIg4H2FY",
-              "shortId": "8e80a263986b5eac",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
           "tag": "srv-05",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "38.145.220.193",
-                "port": 443,
+                "address": "67.220.95.49",
+                "port": 1270,
                 "users": [
                   {
-                    "id": "07a4351f-f5c8-4739-b70a-f76c08c9c9a0",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
                   }
                 ]
               }
@@ -247,35 +253,37 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "firefox",
-              "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
-              "shortId": "446efed1ff571486",
-              "spiderX": "/"
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
           "tag": "srv-06",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "38.145.220.193",
-                "port": 443,
+                "address": "68.67.199.116",
+                "port": 1270,
                 "users": [
                   {
-                    "id": "07a4351f-f5c8-4739-b70a-f76c08c9c9a0",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
                   }
                 ]
               }
@@ -283,35 +291,37 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
-              "shortId": "446efed1ff571486",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
           "tag": "srv-07",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "45.144.112.55",
-                "port": 443,
+                "address": "68.67.199.105",
+                "port": 11371,
                 "users": [
                   {
-                    "id": "d65cc14c-f53f-4fe2-b262-97856601319c",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
                   }
                 ]
               }
@@ -319,59 +329,25 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg",
-              "shortId": "c39cc7310a",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
           "tag": "srv-08",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "38.83.114.83",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "srv-09",
           "protocol": "vless",
           "settings": {
             "vnext": [
@@ -393,129 +369,21 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "srv-10",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "38.121.43.102",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "random",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "srv-11",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "46.254.19.39",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "be7fc0ea-6548-4bb2-8f83-85973c0ea8d4",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "firefox",
-              "publicKey": "maEcFG2CQupwOGLZQfCreUqukBqbcvog67-zVx9exB0",
-              "shortId": "",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
-          "tag": "srv-12",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "38.125.120.177",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "58c71bfc-ec29-4b4a-b255-b32d9bc4b125",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "LgR1YOZUolFwgJp_c3lUldgcriz9W0-7bwiC0o_owl8",
-              "shortId": "472c65f5eb2cec18",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "srv-13",
+          "tag": "srv-09",
           "protocol": "vless",
           "settings": {
             "vnext": [
@@ -537,7 +405,7 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "safari",
               "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
               "shortId": "d4b7e8c1a9f2b3e5",
@@ -545,18 +413,56 @@
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
-          "tag": "srv-14",
+          "tag": "srv-10",
+          "protocol": "vmess",
+          "settings": {
+            "vnext": [
+              {
+                "address": "68.67.199.123",
+                "port": 11371,
+                "users": [
+                  {
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "srv-11",
           "protocol": "vless",
           "settings": {
             "vnext": [
               {
-                "address": "38.91.106.247",
+                "address": "38.83.114.83",
                 "port": 52014,
                 "users": [
                   {
@@ -573,30 +479,30 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "random",
+              "serverName": "dns-shop.ru",
+              "fingerprint": "chrome",
               "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
               "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
         },
         {
-          "tag": "srv-15",
+          "tag": "srv-12",
           "protocol": "vless",
           "settings": {
             "vnext": [
               {
-                "address": "209.200.246.148",
-                "port": 443,
+                "address": "38.128.66.32",
+                "port": 52014,
                 "users": [
                   {
-                    "id": "ca52e2b6-fb9f-4dac-b6dc-49da9923f251",
+                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
                     "encryption": "none",
                     "level": 8,
                     "flow": "xtls-rprx-vision"
@@ -609,15 +515,125 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "chrome",
-              "publicKey": "uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk",
-              "shortId": "f98843107912e782",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "srv-13",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "188.225.27.89",
+                "port": 443,
+                "users": [
+                  {
+                    "id": "f13e6c02-b466-4ff5-a374-b10fd906236d",
+                    "encryption": "none",
+                    "level": 8,
+                    "flow": "xtls-rprx-vision"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "reality",
+            "realitySettings": {
+              "serverName": "dns-shop.ru",
+              "fingerprint": "firefox",
+              "publicKey": "tSpTkVBbCXfcjIFFiL6Vty7DeCagNJVDoc0oybw1rGw",
+              "shortId": "02c3c84909d66ef9",
+              "spiderX": "/"
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "srv-14",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "38.121.43.102",
+                "port": 52014,
+                "users": [
+                  {
+                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                    "encryption": "none",
+                    "level": 8,
+                    "flow": "xtls-rprx-vision"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "reality",
+            "realitySettings": {
+              "serverName": "dns-shop.ru",
+              "fingerprint": "random",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
+              "spiderX": "/"
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "srv-15",
+          "protocol": "vmess",
+          "settings": {
+            "vnext": [
+              {
+                "address": "162.251.60.97",
+                "port": 1270,
+                "users": [
+                  {
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -645,7 +661,7 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "random",
               "publicKey": "sgtRcZvxxrP1uoF_5nYyz4C_hTwemsil4MRR0CUljwg",
               "shortId": "34d522eb873ccc55",
@@ -653,7 +669,7 @@
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -680,7 +696,7 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "firefox",
               "publicKey": "tpkG9f00gC7PB6wsxkFobYtbEN3bUpR5PQSxEUiTsgE",
               "shortId": "304a7877c2a41265",
@@ -688,7 +704,7 @@
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -699,11 +715,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "15.204.97.219",
-                "port": 23576,
+                "address": "46.254.19.228",
+                "port": 3443,
                 "users": [
                   {
-                    "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                    "id": "be7fc0ea-6548-4bb2-8f83-85973c0ea8d4",
                     "encryption": "none",
                     "level": 8,
                     "flow": "xtls-rprx-vision"
@@ -716,15 +732,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "firefox",
-              "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-              "shortId": "01",
+              "publicKey": "4oiWlOWUv0QCnwydqyOA7sBvR6JWFe7-f8YOFN2kXCQ",
+              "shortId": "",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -735,14 +751,13 @@
           "settings": {
             "vnext": [
               {
-                "address": "15.204.97.219",
-                "port": 23576,
+                "address": "31.76.30.253",
+                "port": 8010,
                 "users": [
                   {
-                    "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                    "id": "43875cea-4940-4e9c-8362-b3858171968f",
                     "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "level": 8
                   }
                 ]
               }
@@ -750,18 +765,20 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-              "shortId": "",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
+              "host": "dns-shop.ru",
+              "path": "/xh"
             }
           }
         },
@@ -771,11 +788,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "15.204.97.216",
-                "port": 23576,
+                "address": "38.91.106.247",
+                "port": 52014,
                 "users": [
                   {
-                    "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
                     "encryption": "none",
                     "level": 8,
                     "flow": "xtls-rprx-vision"
@@ -788,15 +805,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-              "shortId": "01",
+              "serverName": "dns-shop.ru",
+              "fingerprint": "random",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -826,7 +843,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "⚡ Автовыбор | Xqwil | 417 ms",
+      "remarks": "⚡ Автовыбор | Xqwil | 398 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -977,516 +994,17 @@
       "outbounds": [
         {
           "tag": "proxy",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "67.220.73.204",
-                "port": 18662,
-                "users": [
-                  {
-                    "id": "814bd064-544d-4255-a070-5705c03f6da9",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "ios",
-              "publicKey": "k2hPp0tTW0Da-HK94wYpSCLbuK44LfGqC2MSJIM1Ti0",
-              "shortId": "48050fab",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole",
-          "settings": {
-            "response": {
-              "type": "http"
-            }
-          }
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        },
-        {
-          "tag": "metrics_out",
-          "protocol": "freedom"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 257 ms",
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "inboundTag": [
-              "metrics_in"
-            ],
-            "outboundTag": "metrics_out"
-          },
-          {
-            "network": "udp",
-            "outboundTag": "dns-out",
-            "port": "53"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "stats": {}
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "queryStrategy": "UseIPv4",
-        "disableCache": false,
-        "disableFallback": false,
-        "servers": [
-          "https://common.dot.dns.yandex.net/dns-query",
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query"
-        ]
-      },
-      "inbounds": [
-        {
-          "listen": "127.0.0.1",
-          "port": 10808,
-          "protocol": "socks",
-          "settings": {
-            "accounts": [
-              {
-                "pass": "7k7LC4mor5H9",
-                "user": "happ-socks"
-              }
-            ],
-            "auth": "password",
-            "udp": true,
-            "userLevel": 8
-          },
-          "tag": "socks"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 10809,
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false,
-            "userLevel": 8
-          },
-          "tag": "http"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 11111,
-          "protocol": "dokodemo-door",
-          "settings": {
-            "address": "127.0.0.1"
-          },
-          "tag": "metrics_in"
-        }
-      ],
-      "log": {
-        "loglevel": "warning"
-      },
-      "metrics": {
-        "tag": "metrics_out"
-      },
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "74.208.55.79",
-                "port": 2053,
-                "users": [
-                  {
-                    "id": "b52f332a-b1d6-4f65-bfd2-3c3568f68ca0",
-                    "encryption": "none",
-                    "level": 8
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "uJFFIQoLQDAx8qUhwptf0Z1ZyO6qukNTo9b1asj1Wk0",
-              "shortId": "792f4a18f25a3fdb",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole",
-          "settings": {
-            "response": {
-              "type": "http"
-            }
-          }
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        },
-        {
-          "tag": "metrics_out",
-          "protocol": "freedom"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 305 ms",
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "inboundTag": [
-              "metrics_in"
-            ],
-            "outboundTag": "metrics_out"
-          },
-          {
-            "network": "udp",
-            "outboundTag": "dns-out",
-            "port": "53"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "stats": {}
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "queryStrategy": "UseIPv4",
-        "disableCache": false,
-        "disableFallback": false,
-        "servers": [
-          "https://common.dot.dns.yandex.net/dns-query",
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query"
-        ]
-      },
-      "inbounds": [
-        {
-          "listen": "127.0.0.1",
-          "port": 10808,
-          "protocol": "socks",
-          "settings": {
-            "accounts": [
-              {
-                "pass": "7k7LC4mor5H9",
-                "user": "happ-socks"
-              }
-            ],
-            "auth": "password",
-            "udp": true,
-            "userLevel": 8
-          },
-          "tag": "socks"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 10809,
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false,
-            "userLevel": 8
-          },
-          "tag": "http"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 11111,
-          "protocol": "dokodemo-door",
-          "settings": {
-            "address": "127.0.0.1"
-          },
-          "tag": "metrics_in"
-        }
-      ],
-      "log": {
-        "loglevel": "warning"
-      },
-      "metrics": {
-        "tag": "metrics_out"
-      },
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "38.128.66.32",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole",
-          "settings": {
-            "response": {
-              "type": "http"
-            }
-          }
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        },
-        {
-          "tag": "metrics_out",
-          "protocol": "freedom"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 215 ms",
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "inboundTag": [
-              "metrics_in"
-            ],
-            "outboundTag": "metrics_out"
-          },
-          {
-            "network": "udp",
-            "outboundTag": "dns-out",
-            "port": "53"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "stats": {}
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "queryStrategy": "UseIPv4",
-        "disableCache": false,
-        "disableFallback": false,
-        "servers": [
-          "https://common.dot.dns.yandex.net/dns-query",
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query"
-        ]
-      },
-      "inbounds": [
-        {
-          "listen": "127.0.0.1",
-          "port": 10808,
-          "protocol": "socks",
-          "settings": {
-            "accounts": [
-              {
-                "pass": "7k7LC4mor5H9",
-                "user": "happ-socks"
-              }
-            ],
-            "auth": "password",
-            "udp": true,
-            "userLevel": 8
-          },
-          "tag": "socks"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 10809,
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false,
-            "userLevel": 8
-          },
-          "tag": "http"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 11111,
-          "protocol": "dokodemo-door",
-          "settings": {
-            "address": "127.0.0.1"
-          },
-          "tag": "metrics_in"
-        }
-      ],
-      "log": {
-        "loglevel": "warning"
-      },
-      "metrics": {
-        "tag": "metrics_out"
-      },
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "153.56.229.45",
+                "address": "149.248.20.98",
                 "port": 443,
                 "users": [
                   {
-                    "id": "e3a5bf36-5607-4fc7-bd56-a11d335e204b",
-                    "encryption": "none",
+                    "id": "a18814d7-0789-4716-812a-8fba3e829ce1",
+                    "alterId": 0,
+                    "security": "auto",
                     "level": 8
                   }
                 ]
@@ -1495,17 +1013,19 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "a2q7VwSkDG3F08gwMePswHnrmklQmTRx37KPIg4H2FY",
-              "shortId": "8e80a263986b5eac",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -1535,7 +1055,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇨🇭 Швейцария | Xqwil | 1045 ms",
+      "remarks": "🇺🇸 США | Xqwil | 296 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -1664,7 +1184,174 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
+              "fingerprint": "chrome",
+              "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
+              "shortId": "446efed1ff571486",
+              "spiderX": "/"
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole",
+          "settings": {
+            "response": {
+              "type": "http"
+            }
+          }
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        },
+        {
+          "tag": "metrics_out",
+          "protocol": "freedom"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 294 ms",
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "inboundTag": [
+              "metrics_in"
+            ],
+            "outboundTag": "metrics_out"
+          },
+          {
+            "network": "udp",
+            "outboundTag": "dns-out",
+            "port": "53"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "stats": {}
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": false,
+        "disableFallback": false,
+        "servers": [
+          "https://common.dot.dns.yandex.net/dns-query",
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query"
+        ]
+      },
+      "inbounds": [
+        {
+          "listen": "127.0.0.1",
+          "port": 10808,
+          "protocol": "socks",
+          "settings": {
+            "accounts": [
+              {
+                "pass": "7k7LC4mor5H9",
+                "user": "happ-socks"
+              }
+            ],
+            "auth": "password",
+            "udp": true,
+            "userLevel": 8
+          },
+          "tag": "socks"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 10809,
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false,
+            "userLevel": 8
+          },
+          "tag": "http"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 11111,
+          "protocol": "dokodemo-door",
+          "settings": {
+            "address": "127.0.0.1"
+          },
+          "tag": "metrics_in"
+        }
+      ],
+      "log": {
+        "loglevel": "warning"
+      },
+      "metrics": {
+        "tag": "metrics_out"
+      },
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "38.145.220.193",
+                "port": 443,
+                "users": [
+                  {
+                    "id": "07a4351f-f5c8-4739-b70a-f76c08c9c9a0",
+                    "encryption": "none",
+                    "level": 8,
+                    "flow": "xtls-rprx-vision"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "reality",
+            "realitySettings": {
+              "serverName": "dns-shop.ru",
               "fingerprint": "firefox",
               "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
               "shortId": "446efed1ff571486",
@@ -1672,7 +1359,7 @@
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -1702,7 +1389,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 323 ms",
+      "remarks": "🇺🇸 США | Xqwil | 269 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -1810,18 +1497,18 @@
       "outbounds": [
         {
           "tag": "proxy",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "38.145.220.193",
-                "port": 443,
+                "address": "216.122.186.51",
+                "port": 11371,
                 "users": [
                   {
-                    "id": "07a4351f-f5c8-4739-b70a-f76c08c9c9a0",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
                   }
                 ]
               }
@@ -1829,17 +1516,19 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "vVI2d7f6Kor_qq5G9dj9Mgl3uzN0aN9EVndPbP3y5GY",
-              "shortId": "446efed1ff571486",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -1869,7 +1558,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 307 ms",
+      "remarks": "🇺🇸 США | Xqwil | 284 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -1977,18 +1666,18 @@
       "outbounds": [
         {
           "tag": "proxy",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "45.144.112.55",
-                "port": 443,
+                "address": "67.220.95.49",
+                "port": 1270,
                 "users": [
                   {
-                    "id": "d65cc14c-f53f-4fe2-b262-97856601319c",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
                   }
                 ]
               }
@@ -1996,17 +1685,19 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg",
-              "shortId": "c39cc7310a",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -2036,7 +1727,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 330 ms",
+      "remarks": "🇺🇸 США | Xqwil | 293 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -2144,18 +1835,18 @@
       "outbounds": [
         {
           "tag": "proxy",
-          "protocol": "vless",
+          "protocol": "vmess",
           "settings": {
             "vnext": [
               {
-                "address": "38.83.114.83",
-                "port": 52014,
+                "address": "68.67.199.116",
+                "port": 1270,
                 "users": [
                   {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
                   }
                 ]
               }
@@ -2163,17 +1854,19 @@
           },
           "streamSettings": {
             "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
               "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
+              "allowInsecure": false
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -2203,7 +1896,176 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 356 ms",
+      "remarks": "🇺🇸 США | Xqwil | 254 ms",
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "inboundTag": [
+              "metrics_in"
+            ],
+            "outboundTag": "metrics_out"
+          },
+          {
+            "network": "udp",
+            "outboundTag": "dns-out",
+            "port": "53"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "stats": {}
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": false,
+        "disableFallback": false,
+        "servers": [
+          "https://common.dot.dns.yandex.net/dns-query",
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query"
+        ]
+      },
+      "inbounds": [
+        {
+          "listen": "127.0.0.1",
+          "port": 10808,
+          "protocol": "socks",
+          "settings": {
+            "accounts": [
+              {
+                "pass": "7k7LC4mor5H9",
+                "user": "happ-socks"
+              }
+            ],
+            "auth": "password",
+            "udp": true,
+            "userLevel": 8
+          },
+          "tag": "socks"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 10809,
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false,
+            "userLevel": 8
+          },
+          "tag": "http"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 11111,
+          "protocol": "dokodemo-door",
+          "settings": {
+            "address": "127.0.0.1"
+          },
+          "tag": "metrics_in"
+        }
+      ],
+      "log": {
+        "loglevel": "warning"
+      },
+      "metrics": {
+        "tag": "metrics_out"
+      },
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vmess",
+          "settings": {
+            "vnext": [
+              {
+                "address": "68.67.199.105",
+                "port": 11371,
+                "users": [
+                  {
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole",
+          "settings": {
+            "response": {
+              "type": "http"
+            }
+          }
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        },
+        {
+          "tag": "metrics_out",
+          "protocol": "freedom"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 258 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -2332,349 +2194,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole",
-          "settings": {
-            "response": {
-              "type": "http"
-            }
-          }
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        },
-        {
-          "tag": "metrics_out",
-          "protocol": "freedom"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 325 ms",
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "inboundTag": [
-              "metrics_in"
-            ],
-            "outboundTag": "metrics_out"
-          },
-          {
-            "network": "udp",
-            "outboundTag": "dns-out",
-            "port": "53"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "stats": {}
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "queryStrategy": "UseIPv4",
-        "disableCache": false,
-        "disableFallback": false,
-        "servers": [
-          "https://common.dot.dns.yandex.net/dns-query",
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query"
-        ]
-      },
-      "inbounds": [
-        {
-          "listen": "127.0.0.1",
-          "port": 10808,
-          "protocol": "socks",
-          "settings": {
-            "accounts": [
-              {
-                "pass": "7k7LC4mor5H9",
-                "user": "happ-socks"
-              }
-            ],
-            "auth": "password",
-            "udp": true,
-            "userLevel": 8
-          },
-          "tag": "socks"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 10809,
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false,
-            "userLevel": 8
-          },
-          "tag": "http"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 11111,
-          "protocol": "dokodemo-door",
-          "settings": {
-            "address": "127.0.0.1"
-          },
-          "tag": "metrics_in"
-        }
-      ],
-      "log": {
-        "loglevel": "warning"
-      },
-      "metrics": {
-        "tag": "metrics_out"
-      },
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "38.121.43.102",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "random",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole",
-          "settings": {
-            "response": {
-              "type": "http"
-            }
-          }
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        },
-        {
-          "tag": "metrics_out",
-          "protocol": "freedom"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 322 ms",
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "inboundTag": [
-              "metrics_in"
-            ],
-            "outboundTag": "metrics_out"
-          },
-          {
-            "network": "udp",
-            "outboundTag": "dns-out",
-            "port": "53"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "stats": {}
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "queryStrategy": "UseIPv4",
-        "disableCache": false,
-        "disableFallback": false,
-        "servers": [
-          "https://common.dot.dns.yandex.net/dns-query",
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query"
-        ]
-      },
-      "inbounds": [
-        {
-          "listen": "127.0.0.1",
-          "port": 10808,
-          "protocol": "socks",
-          "settings": {
-            "accounts": [
-              {
-                "pass": "7k7LC4mor5H9",
-                "user": "happ-socks"
-              }
-            ],
-            "auth": "password",
-            "udp": true,
-            "userLevel": 8
-          },
-          "tag": "socks"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 10809,
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false,
-            "userLevel": 8
-          },
-          "tag": "http"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 11111,
-          "protocol": "dokodemo-door",
-          "settings": {
-            "address": "127.0.0.1"
-          },
-          "tag": "metrics_in"
-        }
-      ],
-      "log": {
-        "loglevel": "warning"
-      },
-      "metrics": {
-        "tag": "metrics_out"
-      },
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "46.254.19.39",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "be7fc0ea-6548-4bb2-8f83-85973c0ea8d4",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "firefox",
-              "publicKey": "maEcFG2CQupwOGLZQfCreUqukBqbcvog67-zVx9exB0",
-              "shortId": "",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -2704,174 +2232,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇵🇱 Польша | Xqwil | 1074 ms",
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "inboundTag": [
-              "metrics_in"
-            ],
-            "outboundTag": "metrics_out"
-          },
-          {
-            "network": "udp",
-            "outboundTag": "dns-out",
-            "port": "53"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "stats": {}
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "queryStrategy": "UseIPv4",
-        "disableCache": false,
-        "disableFallback": false,
-        "servers": [
-          "https://common.dot.dns.yandex.net/dns-query",
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query"
-        ]
-      },
-      "inbounds": [
-        {
-          "listen": "127.0.0.1",
-          "port": 10808,
-          "protocol": "socks",
-          "settings": {
-            "accounts": [
-              {
-                "pass": "7k7LC4mor5H9",
-                "user": "happ-socks"
-              }
-            ],
-            "auth": "password",
-            "udp": true,
-            "userLevel": 8
-          },
-          "tag": "socks"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 10809,
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false,
-            "userLevel": 8
-          },
-          "tag": "http"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 11111,
-          "protocol": "dokodemo-door",
-          "settings": {
-            "address": "127.0.0.1"
-          },
-          "tag": "metrics_in"
-        }
-      ],
-      "log": {
-        "loglevel": "warning"
-      },
-      "metrics": {
-        "tag": "metrics_out"
-      },
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "38.125.120.177",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "58c71bfc-ec29-4b4a-b255-b32d9bc4b125",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "LgR1YOZUolFwgJp_c3lUldgcriz9W0-7bwiC0o_owl8",
-              "shortId": "472c65f5eb2cec18",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole",
-          "settings": {
-            "response": {
-              "type": "http"
-            }
-          }
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        },
-        {
-          "tag": "metrics_out",
-          "protocol": "freedom"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 300 ms",
+      "remarks": "🇺🇸 США | Xqwil | 324 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -3000,7 +2361,7 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "safari",
               "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
               "shortId": "d4b7e8c1a9f2b3e5",
@@ -3008,7 +2369,7 @@
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -3038,7 +2399,176 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 323 ms",
+      "remarks": "🇺🇸 США | Xqwil | 417 ms",
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "inboundTag": [
+              "metrics_in"
+            ],
+            "outboundTag": "metrics_out"
+          },
+          {
+            "network": "udp",
+            "outboundTag": "dns-out",
+            "port": "53"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "stats": {}
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": false,
+        "disableFallback": false,
+        "servers": [
+          "https://common.dot.dns.yandex.net/dns-query",
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query"
+        ]
+      },
+      "inbounds": [
+        {
+          "listen": "127.0.0.1",
+          "port": 10808,
+          "protocol": "socks",
+          "settings": {
+            "accounts": [
+              {
+                "pass": "7k7LC4mor5H9",
+                "user": "happ-socks"
+              }
+            ],
+            "auth": "password",
+            "udp": true,
+            "userLevel": 8
+          },
+          "tag": "socks"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 10809,
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false,
+            "userLevel": 8
+          },
+          "tag": "http"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 11111,
+          "protocol": "dokodemo-door",
+          "settings": {
+            "address": "127.0.0.1"
+          },
+          "tag": "metrics_in"
+        }
+      ],
+      "log": {
+        "loglevel": "warning"
+      },
+      "metrics": {
+        "tag": "metrics_out"
+      },
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vmess",
+          "settings": {
+            "vnext": [
+              {
+                "address": "68.67.199.123",
+                "port": 11371,
+                "users": [
+                  {
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole",
+          "settings": {
+            "response": {
+              "type": "http"
+            }
+          }
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        },
+        {
+          "tag": "metrics_out",
+          "protocol": "freedom"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 275 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -3150,7 +2680,7 @@
           "settings": {
             "vnext": [
               {
-                "address": "38.91.106.247",
+                "address": "38.83.114.83",
                 "port": 52014,
                 "users": [
                   {
@@ -3167,15 +2697,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "random",
+              "serverName": "dns-shop.ru",
+              "fingerprint": "chrome",
               "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
               "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -3205,7 +2735,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 317 ms",
+      "remarks": "🇺🇸 США | Xqwil | 326 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -3317,11 +2847,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "209.200.246.148",
-                "port": 443,
+                "address": "38.128.66.32",
+                "port": 52014,
                 "users": [
                   {
-                    "id": "ca52e2b6-fb9f-4dac-b6dc-49da9923f251",
+                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
                     "encryption": "none",
                     "level": 8,
                     "flow": "xtls-rprx-vision"
@@ -3334,15 +2864,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "chrome",
-              "publicKey": "uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk",
-              "shortId": "f98843107912e782",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -3372,7 +2902,510 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇨🇦 Канада | Xqwil | 605 ms",
+      "remarks": "🇺🇸 США | Xqwil | 312 ms",
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "inboundTag": [
+              "metrics_in"
+            ],
+            "outboundTag": "metrics_out"
+          },
+          {
+            "network": "udp",
+            "outboundTag": "dns-out",
+            "port": "53"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "stats": {}
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": false,
+        "disableFallback": false,
+        "servers": [
+          "https://common.dot.dns.yandex.net/dns-query",
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query"
+        ]
+      },
+      "inbounds": [
+        {
+          "listen": "127.0.0.1",
+          "port": 10808,
+          "protocol": "socks",
+          "settings": {
+            "accounts": [
+              {
+                "pass": "7k7LC4mor5H9",
+                "user": "happ-socks"
+              }
+            ],
+            "auth": "password",
+            "udp": true,
+            "userLevel": 8
+          },
+          "tag": "socks"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 10809,
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false,
+            "userLevel": 8
+          },
+          "tag": "http"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 11111,
+          "protocol": "dokodemo-door",
+          "settings": {
+            "address": "127.0.0.1"
+          },
+          "tag": "metrics_in"
+        }
+      ],
+      "log": {
+        "loglevel": "warning"
+      },
+      "metrics": {
+        "tag": "metrics_out"
+      },
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "188.225.27.89",
+                "port": 443,
+                "users": [
+                  {
+                    "id": "f13e6c02-b466-4ff5-a374-b10fd906236d",
+                    "encryption": "none",
+                    "level": 8,
+                    "flow": "xtls-rprx-vision"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "reality",
+            "realitySettings": {
+              "serverName": "dns-shop.ru",
+              "fingerprint": "firefox",
+              "publicKey": "tSpTkVBbCXfcjIFFiL6Vty7DeCagNJVDoc0oybw1rGw",
+              "shortId": "02c3c84909d66ef9",
+              "spiderX": "/"
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole",
+          "settings": {
+            "response": {
+              "type": "http"
+            }
+          }
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        },
+        {
+          "tag": "metrics_out",
+          "protocol": "freedom"
+        }
+      ],
+      "remarks": "🇫🇷 Франция | Xqwil | 971 ms",
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "inboundTag": [
+              "metrics_in"
+            ],
+            "outboundTag": "metrics_out"
+          },
+          {
+            "network": "udp",
+            "outboundTag": "dns-out",
+            "port": "53"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "stats": {}
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": false,
+        "disableFallback": false,
+        "servers": [
+          "https://common.dot.dns.yandex.net/dns-query",
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query"
+        ]
+      },
+      "inbounds": [
+        {
+          "listen": "127.0.0.1",
+          "port": 10808,
+          "protocol": "socks",
+          "settings": {
+            "accounts": [
+              {
+                "pass": "7k7LC4mor5H9",
+                "user": "happ-socks"
+              }
+            ],
+            "auth": "password",
+            "udp": true,
+            "userLevel": 8
+          },
+          "tag": "socks"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 10809,
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false,
+            "userLevel": 8
+          },
+          "tag": "http"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 11111,
+          "protocol": "dokodemo-door",
+          "settings": {
+            "address": "127.0.0.1"
+          },
+          "tag": "metrics_in"
+        }
+      ],
+      "log": {
+        "loglevel": "warning"
+      },
+      "metrics": {
+        "tag": "metrics_out"
+      },
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "38.121.43.102",
+                "port": 52014,
+                "users": [
+                  {
+                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                    "encryption": "none",
+                    "level": 8,
+                    "flow": "xtls-rprx-vision"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "reality",
+            "realitySettings": {
+              "serverName": "dns-shop.ru",
+              "fingerprint": "random",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
+              "spiderX": "/"
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole",
+          "settings": {
+            "response": {
+              "type": "http"
+            }
+          }
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        },
+        {
+          "tag": "metrics_out",
+          "protocol": "freedom"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 318 ms",
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "inboundTag": [
+              "metrics_in"
+            ],
+            "outboundTag": "metrics_out"
+          },
+          {
+            "network": "udp",
+            "outboundTag": "dns-out",
+            "port": "53"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "stats": {}
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": false,
+        "disableFallback": false,
+        "servers": [
+          "https://common.dot.dns.yandex.net/dns-query",
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query"
+        ]
+      },
+      "inbounds": [
+        {
+          "listen": "127.0.0.1",
+          "port": 10808,
+          "protocol": "socks",
+          "settings": {
+            "accounts": [
+              {
+                "pass": "7k7LC4mor5H9",
+                "user": "happ-socks"
+              }
+            ],
+            "auth": "password",
+            "udp": true,
+            "userLevel": 8
+          },
+          "tag": "socks"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 10809,
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false,
+            "userLevel": 8
+          },
+          "tag": "http"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 11111,
+          "protocol": "dokodemo-door",
+          "settings": {
+            "address": "127.0.0.1"
+          },
+          "tag": "metrics_in"
+        }
+      ],
+      "log": {
+        "loglevel": "warning"
+      },
+      "metrics": {
+        "tag": "metrics_out"
+      },
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vmess",
+          "settings": {
+            "vnext": [
+              {
+                "address": "162.251.60.97",
+                "port": 1270,
+                "users": [
+                  {
+                    "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                    "alterId": 0,
+                    "security": "auto",
+                    "level": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/library/digest/"
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole",
+          "settings": {
+            "response": {
+              "type": "http"
+            }
+          }
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        },
+        {
+          "tag": "metrics_out",
+          "protocol": "freedom"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 516 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -3501,7 +3534,7 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "random",
               "publicKey": "sgtRcZvxxrP1uoF_5nYyz4C_hTwemsil4MRR0CUljwg",
               "shortId": "34d522eb873ccc55",
@@ -3509,7 +3542,7 @@
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -3539,7 +3572,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 343 ms",
+      "remarks": "🇺🇸 США | Xqwil | 319 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -3667,7 +3700,7 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "firefox",
               "publicKey": "tpkG9f00gC7PB6wsxkFobYtbEN3bUpR5PQSxEUiTsgE",
               "shortId": "304a7877c2a41265",
@@ -3675,7 +3708,7 @@
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -3705,7 +3738,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 359 ms",
+      "remarks": "🇺🇸 США | Xqwil | 358 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -3817,11 +3850,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "15.204.97.219",
-                "port": 23576,
+                "address": "46.254.19.228",
+                "port": 3443,
                 "users": [
                   {
-                    "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                    "id": "be7fc0ea-6548-4bb2-8f83-85973c0ea8d4",
                     "encryption": "none",
                     "level": 8,
                     "flow": "xtls-rprx-vision"
@@ -3834,182 +3867,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
+              "serverName": "dns-shop.ru",
               "fingerprint": "firefox",
-              "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-              "shortId": "01",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "mode": "packet-up",
-              "host": "avito.ru",
-              "path": "/library/digest/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole",
-          "settings": {
-            "response": {
-              "type": "http"
-            }
-          }
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        },
-        {
-          "tag": "metrics_out",
-          "protocol": "freedom"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 388 ms",
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "inboundTag": [
-              "metrics_in"
-            ],
-            "outboundTag": "metrics_out"
-          },
-          {
-            "network": "udp",
-            "outboundTag": "dns-out",
-            "port": "53"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "stats": {}
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "queryStrategy": "UseIPv4",
-        "disableCache": false,
-        "disableFallback": false,
-        "servers": [
-          "https://common.dot.dns.yandex.net/dns-query",
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query"
-        ]
-      },
-      "inbounds": [
-        {
-          "listen": "127.0.0.1",
-          "port": 10808,
-          "protocol": "socks",
-          "settings": {
-            "accounts": [
-              {
-                "pass": "7k7LC4mor5H9",
-                "user": "happ-socks"
-              }
-            ],
-            "auth": "password",
-            "udp": true,
-            "userLevel": 8
-          },
-          "tag": "socks"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 10809,
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false,
-            "userLevel": 8
-          },
-          "tag": "http"
-        },
-        {
-          "listen": "127.0.0.1",
-          "port": 11111,
-          "protocol": "dokodemo-door",
-          "settings": {
-            "address": "127.0.0.1"
-          },
-          "tag": "metrics_in"
-        }
-      ],
-      "log": {
-        "loglevel": "warning"
-      },
-      "metrics": {
-        "tag": "metrics_out"
-      },
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "15.204.97.219",
-                "port": 23576,
-                "users": [
-                  {
-                    "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
-                    "encryption": "none",
-                    "level": 8,
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+              "publicKey": "4oiWlOWUv0QCnwydqyOA7sBvR6JWFe7-f8YOFN2kXCQ",
               "shortId": "",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -4039,7 +3905,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 428 ms",
+      "remarks": "🇵🇱 Польша | Xqwil | 934 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
@@ -4151,11 +4017,179 @@
           "settings": {
             "vnext": [
               {
-                "address": "15.204.97.216",
-                "port": 23576,
+                "address": "31.76.30.253",
+                "port": 8010,
                 "users": [
                   {
-                    "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+                    "id": "43875cea-4940-4e9c-8362-b3858171968f",
+                    "encryption": "none",
+                    "level": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "dns-shop.ru",
+              "alpn": [
+                "h2",
+                "http/1.1"
+              ],
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "xhttpSettings": {
+              "mode": "packet-up",
+              "host": "dns-shop.ru",
+              "path": "/xh"
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole",
+          "settings": {
+            "response": {
+              "type": "http"
+            }
+          }
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        },
+        {
+          "tag": "metrics_out",
+          "protocol": "freedom"
+        }
+      ],
+      "remarks": "🇫🇮 Финляндия | Xqwil | 677 ms",
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "inboundTag": [
+              "metrics_in"
+            ],
+            "outboundTag": "metrics_out"
+          },
+          {
+            "network": "udp",
+            "outboundTag": "dns-out",
+            "port": "53"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "stats": {}
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": false,
+        "disableFallback": false,
+        "servers": [
+          "https://common.dot.dns.yandex.net/dns-query",
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query"
+        ]
+      },
+      "inbounds": [
+        {
+          "listen": "127.0.0.1",
+          "port": 10808,
+          "protocol": "socks",
+          "settings": {
+            "accounts": [
+              {
+                "pass": "7k7LC4mor5H9",
+                "user": "happ-socks"
+              }
+            ],
+            "auth": "password",
+            "udp": true,
+            "userLevel": 8
+          },
+          "tag": "socks"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 10809,
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false,
+            "userLevel": 8
+          },
+          "tag": "http"
+        },
+        {
+          "listen": "127.0.0.1",
+          "port": 11111,
+          "protocol": "dokodemo-door",
+          "settings": {
+            "address": "127.0.0.1"
+          },
+          "tag": "metrics_in"
+        }
+      ],
+      "log": {
+        "loglevel": "warning"
+      },
+      "metrics": {
+        "tag": "metrics_out"
+      },
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "38.91.106.247",
+                "port": 52014,
+                "users": [
+                  {
+                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
                     "encryption": "none",
                     "level": 8,
                     "flow": "xtls-rprx-vision"
@@ -4168,15 +4202,15 @@
             "network": "xhttp",
             "security": "reality",
             "realitySettings": {
-              "serverName": "avito.ru",
-              "fingerprint": "chrome",
-              "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-              "shortId": "01",
+              "serverName": "dns-shop.ru",
+              "fingerprint": "random",
+              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+              "shortId": "d4b7e8c1a9f2b3e5",
               "spiderX": "/"
             },
             "xhttpSettings": {
               "mode": "packet-up",
-              "host": "avito.ru",
+              "host": "dns-shop.ru",
               "path": "/library/digest/"
             }
           }
@@ -4206,7 +4240,7 @@
           "protocol": "freedom"
         }
       ],
-      "remarks": "🇺🇸 США | Xqwil | 412 ms",
+      "remarks": "🇺🇸 США | Xqwil | 273 ms",
       "routing": {
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
