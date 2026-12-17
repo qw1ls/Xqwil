@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+import asyncio
 import base64
 import copy
 import datetime
+import ipaddress
 import json
 import os
 import re
@@ -41,21 +43,16 @@ SUB_DESC_TEMPLATE = os.getenv(
 ).strip()
 SERVER_BRAND = os.getenv("SERVER_BRAND", "Xqwil").strip() or "Xqwil"
 
+# Только 4 нужных выходных файла (без safe_* дублей)
 WORKING_OUTPUT = os.getenv("OUTPUT_FILE", "working_configs.txt").strip()
-SAFE_OUTPUT = os.getenv("SAFE_OUTPUT_FILE", "safe_configs.txt").strip()
 HAPP_JSON_FILE = os.getenv("HAPP_JSON_FILE", "happ_servers.json").strip()
-SAFE_JSON_FILE = os.getenv("SAFE_JSON_FILE", "safe_servers.json").strip()
-
 WL_WORKING_OUTPUT = os.getenv("WL_OUTPUT_FILE", "working_wl_configs.txt").strip()
-WL_SAFE_OUTPUT = os.getenv("WL_SAFE_OUTPUT_FILE", "safe_wl_configs.txt").strip()
 HAPP_WL_JSON_FILE = os.getenv("HAPP_WL_JSON_FILE", "happ_wl_servers.json").strip()
-SAFE_WL_JSON_FILE = os.getenv("SAFE_WL_JSON_FILE", "safe_wl_servers.json").strip()
 
 MAX_PER_COUNTRY = int(os.getenv("MAX_PER_COUNTRY", "20"))
-SECURITY_WORKERS = int(os.getenv("SECURITY_WORKERS", "12"))
-SECURITY_TIMEOUT = float(os.getenv("SECURITY_TIMEOUT", "2.5"))
-MAX_SAFE_LATENCY_MS = float(os.getenv("MAX_SAFE_LATENCY_MS", "2400.0"))
 BLACKLIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blacklist_local.txt")
+BLACKLIST_AGE_LIMIT = int(os.getenv("BLACKLIST_AGE_LIMIT", str(30 * 60)))
+EU_FLAG = "🇪🇺"
 
 RU_SNI_CANDIDATES = [
     d.strip()
@@ -70,22 +67,21 @@ REALITY_SNI_TOP_N = int(os.getenv("REALITY_SNI_TOP_N", "3"))
 RU_SNI_PROBE_TIMEOUT = float(os.getenv("RU_SNI_PROBE_TIMEOUT", "2.2"))
 REALITY_SNI_CHECK_TIMEOUT = float(os.getenv("REALITY_SNI_CHECK_TIMEOUT", "2.2"))
 
-EU_FLAG = "🇪🇺"
-BLACKLIST_AGE_LIMIT = int(os.getenv("BLACKLIST_AGE_LIMIT", str(30 * 60)))
-
-# Шаг 1: локальная TCP-проверка
-TCP_CHECK_TIMEOUT = float(os.getenv("TCP_CHECK_TIMEOUT", "1.4"))
+# Шаг 1: Асинхронный TCP prefilter (идея из v2rayChecker.py)
+TCP_CHECK_TIMEOUT = float(os.getenv("TCP_CHECK_TIMEOUT", "2.2"))
+TCP_CONCURRENCY = int(os.getenv("TCP_CONCURRENCY", "250"))
+TCP_RETRIES = int(os.getenv("TCP_RETRIES", "1"))
+TCP_RESOLVE_TIMEOUT = float(os.getenv("TCP_RESOLVE_TIMEOUT", "3.0"))
 MAX_TCP_PING_MS = float(os.getenv("MAX_TCP_PING_MS", "1400.0"))
-TCP_WORKERS = int(os.getenv("TCP_WORKERS", "48"))
-MAX_TCP_CANDIDATES = int(os.getenv("MAX_TCP_CANDIDATES", "1500"))
+MAX_TCP_CANDIDATES = int(os.getenv("MAX_TCP_CANDIDATES", "2000"))
 
-# Шаг 2: проверка в 3 регионах РФ
+# Шаг 2: Проверка в 3 регионах РФ через check-host.net
 RU_3REG_POLL_TIMEOUT = float(os.getenv("RU_3REG_POLL_TIMEOUT", "5.5"))
 RU_3REG_MIN_OK = int(os.getenv("RU_3REG_MIN_OK", "1"))
 MAX_RU_PING_MS = float(os.getenv("MAX_RU_PING_MS", "1500.0"))
 WHITE_MAX_RU_PING_MS = float(os.getenv("WHITE_MAX_RU_PING_MS", "2000.0"))
 RU_3REG_WORKERS = int(os.getenv("RU_3REG_WORKERS", "8"))
-MAX_RU_3REG_CANDIDATES = int(os.getenv("MAX_RU_3REG_CANDIDATES", "450"))
+MAX_RU_3REG_CANDIDATES = int(os.getenv("MAX_RU_3REG_CANDIDATES", "400"))
 
 # Шаг 3: Xray-проверка и замер скорости
 TIMEOUT_PER_URL = float(os.getenv("TIMEOUT_PER_URL", "2.2"))
@@ -94,7 +90,7 @@ TSPU_CHECK_TIMEOUT = float(os.getenv("TSPU_CHECK_TIMEOUT", "2.4"))
 MAX_TSPU_LATENCY_MS = float(os.getenv("MAX_TSPU_LATENCY_MS", "2800.0"))
 MAX_PROBE_LATENCY_MS = float(os.getenv("MAX_PROBE_LATENCY_MS", "2600.0"))
 
-SPEEDTEST_TIMEOUT = float(os.getenv("SPEEDTEST_TIMEOUT", "2.8"))
+SPEEDTEST_TIMEOUT = float(os.getenv("SPEEDTEST_TIMEOUT", "3.0"))
 MIN_SPEED_MBPS = float(os.getenv("MIN_SPEED_MBPS", "1.0"))
 WHITE_MIN_SPEED_MBPS = float(os.getenv("WHITE_MIN_SPEED_MBPS", "0.6"))
 MAX_SANE_SPEED_MBPS = float(os.getenv("MAX_SANE_SPEED_MBPS", "1000.0"))
@@ -153,45 +149,16 @@ SPEEDTEST_URLS = [
 BLOCKED_COUNTRIES = {"JP", "VN", "AF", "IR", "TM", "CN", "KR"}
 
 COUNTRY_RU_NAMES: dict[str, str] = {
-    "DE": "Германия",
-    "NL": "Нидерланды",
-    "US": "США",
-    "GB": "Великобритания",
-    "UK": "Великобритания",
-    "FR": "Франция",
-    "FI": "Финляндия",
-    "SE": "Швеция",
-    "PL": "Польша",
-    "LT": "Литва",
-    "LV": "Латвия",
-    "EE": "Эстония",
-    "CH": "Швейцария",
-    "AT": "Австрия",
-    "CZ": "Чехия",
-    "IT": "Италия",
-    "ES": "Испания",
-    "CA": "Канада",
-    "SG": "Сингапур",
-    "TR": "Турция",
-    "KZ": "Казахстан",
-    "AE": "ОАЭ",
-    "RU": "Россия",
-    "UA": "Украина",
-    "NO": "Норвегия",
-    "DK": "Дания",
-    "IE": "Ирландия",
-    "BE": "Бельгия",
-    "BG": "Болгария",
-    "RO": "Румыния",
-    "MD": "Молдова",
-    "GE": "Грузия",
-    "AM": "Армения",
-    "AZ": "Азербайджан",
-    "BY": "Беларусь",
-    "HK": "Гонконг",
-    "IN": "Индия",
-    "BR": "Бразилия",
-    "AU": "Австралия",
+    "DE": "Германия", "NL": "Нидерланды", "US": "США", "GB": "Великобритания",
+    "UK": "Великобритания", "FR": "Франция", "FI": "Финляндия", "SE": "Швеция",
+    "PL": "Польша", "LT": "Литва", "LV": "Латвия", "EE": "Эстония",
+    "CH": "Швейцария", "AT": "Австрия", "CZ": "Чехия", "IT": "Италия",
+    "ES": "Испания", "CA": "Канада", "SG": "Сингапур", "TR": "Турция",
+    "KZ": "Казахстан", "AE": "ОАЭ", "RU": "Россия", "UA": "Украина",
+    "NO": "Норвегия", "DK": "Дания", "IE": "Ирландия", "BE": "Бельгия",
+    "BG": "Болгария", "RO": "Румыния", "MD": "Молдова", "GE": "Грузия",
+    "AM": "Армения", "AZ": "Азербайджан", "BY": "Беларусь", "HK": "Гонконг",
+    "IN": "Индия", "BR": "Бразилия", "AU": "Австралия",
 }
 
 XRAY_BASE_TEMPLATE: dict = {
@@ -363,33 +330,11 @@ def apply_label_to_uri(line: str, label: str) -> str:
         except Exception:
             pass
     base_part = cleaned.split("#", 1)[0]
-    encoded_tag = urllib.parse.quote(label, safe="")
-    return f"{base_part}#{encoded_tag}"
+    return f"{base_part}#{urllib.parse.quote(label, safe='')}"
 
 
 def _valid_port(port: int) -> bool:
     return isinstance(port, int) and 1 <= port <= 65535
-
-
-def _is_valid_uuid(val: str) -> bool:
-    if not val or not isinstance(val, str):
-        return False
-    try:
-        u = uuid.UUID(val.strip())
-        return str(u) == val.strip().lower()
-    except (ValueError, AttributeError):
-        return False
-
-
-def _is_valid_domain(val: str) -> bool:
-    if not val or not isinstance(val, str):
-        return False
-    d = val.strip().lower().lstrip(".")
-    if len(d) < 4 or len(d) > 253 or "." not in d:
-        return False
-    if re.search(r"[\s/\\:?#@!$&*()+=\[\]{}|<>\"']", d):
-        return False
-    return True
 
 
 def is_ipv4_literal(value: str) -> bool:
@@ -402,23 +347,9 @@ def is_ipv4_literal(value: str) -> bool:
 
 def is_private_or_loopback_ip(ip_str: str) -> bool:
     try:
-        ip_clean = ip_str.strip().strip("[]")
-        socket.inet_aton(ip_clean)
-        parts = [int(x) for x in ip_clean.split(".")]
-        if parts[0] in (0, 10, 127):
-            return True
-        if parts[0] == 169 and parts[1] == 254:
-            return True
-        if parts[0] == 172 and 16 <= parts[1] <= 31:
-            return True
-        if parts[0] == 192 and parts[1] == 168:
-            return True
-        if parts[0] == 100 and 64 <= parts[1] <= 127:
-            return True
-        if parts[0] >= 224:
-            return True
-        return False
-    except Exception:
+        ip_obj = ipaddress.ip_address(ip_str.strip().strip("[]"))
+        return ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_multicast or ip_obj.is_reserved or ip_obj.is_link_local
+    except ValueError:
         return False
 
 
@@ -483,14 +414,47 @@ def extract_address_port_id(line: str) -> Optional[tuple[str, int, str]]:
     return None
 
 
+def canonical_proxy_key(line: str) -> str:
+    """Канонический ключ (игнорирует тег #... и порядок query-параметров)."""
+    cleaned = clean_config_line(line)
+    low = cleaned.lower()
+    if low.startswith("vmess://"):
+        b64 = cleaned[8:]
+        b64 += "=" * (-len(b64) % 4)
+        try:
+            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
+            if isinstance(data, dict):
+                data.pop("ps", None)
+                return "vmess:" + json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        except Exception:
+            pass
+    try:
+        p = urllib.parse.urlsplit(cleaned)
+        q_pairs = sorted((k.lower(), v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=False))
+        return json.dumps(
+            {
+                "s": p.scheme.lower(),
+                "u": urllib.parse.unquote(p.username or ""),
+                "h": (p.hostname or "").lower(),
+                "p": p.port or 0,
+                "path": p.path,
+                "q": q_pairs,
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    except Exception:
+        return cleaned.split("#", 1)[0]
+
+
 def is_vless_reality(line: str) -> bool:
     cleaned = clean_config_line(line)
     if not cleaned.lower().startswith("vless://"):
         return False
     try:
         q = urllib.parse.parse_qs(urllib.parse.urlparse(cleaned).query)
-        sec = (q.get("security", [""])[0] or "").strip().lower()
-        return sec == "reality"
+        return (q.get("security", [""])[0] or "").strip().lower() == "reality"
     except Exception:
         return False
 
@@ -503,8 +467,7 @@ def replace_reality_sni(line: str, new_sni: str) -> Optional[str]:
         parsed = urllib.parse.urlparse(cleaned)
         q = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
         q["sni"] = [new_sni]
-        new_query = urllib.parse.urlencode(q, doseq=True)
-        return urllib.parse.urlunparse(parsed._replace(query=new_query))
+        return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(q, doseq=True)))
     except Exception:
         return None
 
@@ -517,17 +480,14 @@ def probe_single_ru_sni(domain: str, timeout: float = RU_SNI_PROBE_TIMEOUT) -> O
         ctx = ssl.create_default_context()
         ctx.minimum_version = ssl.TLSVersion.TLSv1_3
         ctx.set_alpn_protocols(["h2", "http/1.1"])
-
         t0 = time.perf_counter()
         with socket.create_connection((clean_domain, 443), timeout=timeout) as raw_sock:
             with ctx.wrap_socket(raw_sock, server_hostname=clean_domain) as tls_sock:
                 if tls_sock.version() != "TLSv1.3":
                     return None
-                alpn = tls_sock.selected_alpn_protocol()
-                if alpn not in ("h2", "http/1.1"):
+                if tls_sock.selected_alpn_protocol() not in ("h2", "http/1.1"):
                     return None
         tls_ms = (time.perf_counter() - t0) * 1000.0
-
         resp = requests.head(
             f"https://{clean_domain}/",
             timeout=timeout,
@@ -539,7 +499,6 @@ def probe_single_ru_sni(domain: str, timeout: float = RU_SNI_PROBE_TIMEOUT) -> O
             return None
         if resp.status_code >= 500:
             return None
-
         return clean_domain, round(tls_ms, 1)
     except Exception:
         return None
@@ -548,28 +507,19 @@ def probe_single_ru_sni(domain: str, timeout: float = RU_SNI_PROBE_TIMEOUT) -> O
 def select_working_ru_sni_pool() -> list[str]:
     if not REALITY_SNI_EXPAND or not RU_SNI_CANDIDATES:
         return []
-
-    log(f"Предварительная проверка {len(RU_SNI_CANDIDATES)} RU-сайтов для SNI (TLS 1.3 + H2)...")
+    log(f"Проверка {len(RU_SNI_CANDIDATES)} RU-сайтов для SNI (TLS 1.3 + H2)...")
     working: list[tuple[str, float]] = []
     with ThreadPoolExecutor(max_workers=min(12, len(RU_SNI_CANDIDATES))) as ex:
-        fut_map = {ex.submit(probe_single_ru_sni, d): d for d in RU_SNI_CANDIDATES}
-        for fut in as_completed(fut_map):
+        for fut in as_completed([ex.submit(probe_single_ru_sni, d) for d in RU_SNI_CANDIDATES]):
             try:
                 res = fut.result()
+                if res:
+                    working.append(res)
             except Exception:
-                res = None
-            if res:
-                working.append(res)
-
+                continue
     working.sort(key=lambda x: x[1])
-    for dom, ms in working:
-        log(f"  [SNI OK] {dom} -> TLS 1.3 за {ms:.1f} мс")
-
-    selected = [dom for dom, _ in working[:REALITY_SNI_TOP_N]]
-    if not selected:
-        selected = RU_SNI_CANDIDATES[:REALITY_SNI_TOP_N]
-    else:
-        log(f"Отобраны лучшие RU-сайты для SNI ({len(selected)} шт.): {', '.join(selected)}")
+    selected = [dom for dom, _ in working[:REALITY_SNI_TOP_N]] or RU_SNI_CANDIDATES[:REALITY_SNI_TOP_N]
+    log(f"Выбранные SNI ({len(selected)}): {', '.join(selected)}")
     return selected
 
 
@@ -577,7 +527,6 @@ def find_xray_binary() -> Optional[str]:
     global xray_bin_cache
     if xray_bin_cache is not None:
         return xray_bin_cache or None
-
     candidates = [
         os.environ.get("XRAY_BIN", "").strip(),
         shutil.which("xray") or "",
@@ -590,7 +539,6 @@ def find_xray_binary() -> Optional[str]:
         if c and os.path.isfile(c) and os.access(c, os.X_OK):
             xray_bin_cache = c
             return c
-
     xray_bin_cache = ""
     return None
 
@@ -624,14 +572,12 @@ def get_country_by_ip_or_host(ip_or_host: str) -> tuple[str, str, str]:
     with country_lock:
         if key in country_cache:
             return country_cache[key]
-
     ip = resolve_host(key)
     if not ip:
         res = ("Европа", EU_FLAG, "EU")
         with country_lock:
             country_cache[key] = res
         return res
-
     code = "EU"
     raw_country = "Европа"
     try:
@@ -643,11 +589,8 @@ def get_country_by_ip_or_host(ip_or_host: str) -> tuple[str, str, str]:
                 raw_country = str(data.get("country") or code)
     except Exception:
         pass
-
     ru_name = COUNTRY_RU_NAMES.get(code, raw_country if code not in ("XX", "EU") else "Европа")
-    flag = EU_FLAG if code in ("XX", "EU") else "".join(
-        chr(127397 + ord(ch)) for ch in code if "A" <= ch <= "Z"
-    ) or EU_FLAG
+    flag = EU_FLAG if code in ("XX", "EU") else "".join(chr(127397 + ord(ch)) for ch in code if "A" <= ch <= "Z") or EU_FLAG
     res = (ru_name, flag, code)
     with country_lock:
         country_cache[key] = res
@@ -718,11 +661,7 @@ def _build_stream_settings(query: dict[str, list[str]], fallback_sni: str) -> di
 
     stream: dict[str, Any] = {"network": net, "security": sec}
     if sec == "tls":
-        tls_cfg: dict[str, Any] = {
-            "serverName": sni or host_hdr or fallback_sni,
-            "fingerprint": fp or "chrome",
-            "allowInsecure": False,
-        }
+        tls_cfg: dict[str, Any] = {"serverName": sni or host_hdr or fallback_sni, "fingerprint": fp or "chrome", "allowInsecure": False}
         if alpn:
             tls_cfg["alpn"] = alpn
         stream["tlsSettings"] = tls_cfg
@@ -754,103 +693,57 @@ def _build_stream_settings(query: dict[str, list[str]], fallback_sni: str) -> di
     return stream
 
 
-def parse_vless_to_outbound(line: str, tag: str) -> Optional[dict]:
-    p = urllib.parse.urlparse(line)
-    host = (p.hostname or "").strip().strip("[]")
-    port = int(p.port or 443)
-    uid = urllib.parse.unquote(p.username or "").strip()
-    if not host or not _valid_port(port) or not uid:
-        return None
-    query = urllib.parse.parse_qs(p.query)
-    enc = (query.get("encryption", ["none"])[0] or "none").strip()
-    flow = (query.get("flow", [""])[0] or "").strip()
-    user_obj: dict[str, Any] = {"id": uid, "encryption": enc}
-    if flow:
-        user_obj["flow"] = flow
-    stream = _build_stream_settings(query, host)
-    return {
-        "tag": tag,
-        "protocol": "vless",
-        "settings": {"vnext": [{"address": host, "port": port, "users": [user_obj]}]},
-        "streamSettings": stream,
-    }
-
-
-def parse_vmess_to_outbound(line: str, tag: str) -> Optional[dict]:
-    b64 = line[8:].strip()
-    b64 += "=" * (-len(b64) % 4)
-    data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
-    if not isinstance(data, dict):
-        return None
-    host = str(data.get("add", "")).strip().strip("[]")
-    port = int(data.get("port", 0))
-    uid = str(data.get("id", "")).strip()
-    aid = int(data.get("aid", 0) or 0)
-    if not host or not _valid_port(port) or not uid:
-        return None
-    net = str(data.get("net", "tcp") or "tcp").strip().lower()
-    tls_flag = str(data.get("tls", "")).strip().lower() in ("tls", "1", "true", "yes")
-    sni = str(data.get("sni") or "").strip()
-    h_host = str(data.get("host") or "").strip()
-    path = str(data.get("path") or "/").strip() or "/"
-
-    stream: dict[str, Any] = {"network": net, "security": "tls" if tls_flag else "none"}
-    if tls_flag:
-        stream["tlsSettings"] = {"serverName": sni or h_host or host, "fingerprint": "chrome", "allowInsecure": False}
-    if net == "ws":
-        stream["wsSettings"] = {"path": path, "headers": {"Host": h_host or sni or host}}
-    elif net == "grpc":
-        stream["grpcSettings"] = {"serviceName": path, "multiMode": False}
-    elif net == "http":
-        http_cfg: dict = {"path": path}
-        if h_host:
-            http_cfg["host"] = [h_host]
-        stream["httpSettings"] = http_cfg
-    elif net == "xhttp":
-        xh_cfg: dict = {"path": path}
-        if h_host:
-            xh_cfg["host"] = h_host
-        stream["xhttpSettings"] = xh_cfg
-
-    return {
-        "tag": tag,
-        "protocol": "vmess",
-        "settings": {"vnext": [{"address": host, "port": port, "users": [{"id": uid, "alterId": aid, "security": "auto"}]}]},
-        "streamSettings": stream,
-    }
-
-
-def parse_trojan_to_outbound(line: str, tag: str) -> Optional[dict]:
-    p = urllib.parse.urlparse(line)
-    host = (p.hostname or "").strip().strip("[]")
-    port = int(p.port or 443)
-    password = urllib.parse.unquote(p.username or "").strip()
-    if not host or not _valid_port(port) or not password:
-        return None
-    query = urllib.parse.parse_qs(p.query)
-    if "security" not in query:
-        query["security"] = ["tls"]
-    stream = _build_stream_settings(query, host)
-    if stream.get("security") == "none":
-        stream["security"] = "tls"
-        stream["tlsSettings"] = {"serverName": host, "fingerprint": "chrome", "allowInsecure": False}
-    return {
-        "tag": tag,
-        "protocol": "trojan",
-        "settings": {"servers": [{"address": host, "port": port, "password": password}]},
-        "streamSettings": stream,
-    }
-
-
 def _line_to_outbound(line: str, tag: str = "proxy") -> Optional[dict]:
     cleaned = clean_config_line(line)
     try:
         if cleaned.startswith("vless://"):
-            return parse_vless_to_outbound(cleaned, tag)
+            p = urllib.parse.urlparse(cleaned)
+            host, port, uid = (p.hostname or "").strip().strip("[]"), int(p.port or 443), urllib.parse.unquote(p.username or "").strip()
+            if not host or not _valid_port(port) or not uid:
+                return None
+            q = urllib.parse.parse_qs(p.query)
+            user_obj: dict[str, Any] = {"id": uid, "encryption": (q.get("encryption", ["none"])[0] or "none").strip()}
+            flow = (q.get("flow", [""])[0] or "").strip()
+            if flow:
+                user_obj["flow"] = flow
+            return {"tag": tag, "protocol": "vless", "settings": {"vnext": [{"address": host, "port": port, "users": [user_obj]}]}, "streamSettings": _build_stream_settings(q, host)}
         if cleaned.startswith("vmess://"):
-            return parse_vmess_to_outbound(cleaned, tag)
+            b64 = cleaned[8:].strip()
+            b64 += "=" * (-len(b64) % 4)
+            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
+            if not isinstance(data, dict):
+                return None
+            host, port, uid, aid = str(data.get("add", "")).strip().strip("[]"), int(data.get("port", 0)), str(data.get("id", "")).strip(), int(data.get("aid", 0) or 0)
+            if not host or not _valid_port(port) or not uid:
+                return None
+            net = str(data.get("net", "tcp") or "tcp").strip().lower()
+            tls_flag = str(data.get("tls", "")).strip().lower() in ("tls", "1", "true", "yes")
+            sni, h_host, path = str(data.get("sni") or "").strip(), str(data.get("host") or "").strip(), str(data.get("path") or "/").strip() or "/"
+            stream: dict[str, Any] = {"network": net, "security": "tls" if tls_flag else "none"}
+            if tls_flag:
+                stream["tlsSettings"] = {"serverName": sni or h_host or host, "fingerprint": "chrome", "allowInsecure": False}
+            if net == "ws":
+                stream["wsSettings"] = {"path": path, "headers": {"Host": h_host or sni or host}}
+            elif net == "grpc":
+                stream["grpcSettings"] = {"serviceName": path, "multiMode": False}
+            elif net == "http":
+                stream["httpSettings"] = {"path": path, **({"host": [h_host]} if h_host else {})}
+            elif net == "xhttp":
+                stream["xhttpSettings"] = {"path": path, **({"host": h_host} if h_host else {})}
+            return {"tag": tag, "protocol": "vmess", "settings": {"vnext": [{"address": host, "port": port, "users": [{"id": uid, "alterId": aid, "security": "auto"}]}]}, "streamSettings": stream}
         if cleaned.startswith("trojan://"):
-            return parse_trojan_to_outbound(cleaned, tag)
+            p = urllib.parse.urlparse(cleaned)
+            host, port, password = (p.hostname or "").strip().strip("[]"), int(p.port or 443), urllib.parse.unquote(p.username or "").strip()
+            if not host or not _valid_port(port) or not password:
+                return None
+            q = urllib.parse.parse_qs(p.query)
+            if "security" not in q:
+                q["security"] = ["tls"]
+            stream = _build_stream_settings(q, host)
+            if stream.get("security") == "none":
+                stream["security"] = "tls"
+                stream["tlsSettings"] = {"serverName": host, "fingerprint": "chrome", "allowInsecure": False}
+            return {"tag": tag, "protocol": "trojan", "settings": {"servers": [{"address": host, "port": port, "password": password}]}, "streamSettings": stream}
     except Exception:
         pass
     return None
@@ -878,7 +771,6 @@ def extract_uris_from_text(text: str) -> list[str]:
     decoded = _try_decode_b64_text(text)
     if decoded:
         blobs.append(decoded)
-
     found: list[str] = []
     for blob in blobs:
         for line in blob.splitlines():
@@ -900,21 +792,15 @@ def _load_sources_from_file_or_url() -> tuple[list[str], list[str]]:
         except Exception:
             raw_text = ""
     if not raw_text.strip() and SOURCES_LIST_URL:
-        log("Локальный файл источников пуст/не найден, пробуем fallback SOURCES_LIST_URL...")
         try:
             r = _session.get(SOURCES_LIST_URL, timeout=12.0)
             if r.status_code == 200 and r.text:
                 raw_text = r.text
         except Exception:
             raw_text = ""
-
     if not raw_text.strip():
         return [], []
-
-    cb_urls: list[str] = []
-    bs_urls: list[str] = []
-    in_wl = False
-
+    cb_urls, bs_urls, in_wl = [], [], False
     for line in raw_text.splitlines():
         s = line.strip()
         if not s:
@@ -925,24 +811,11 @@ def _load_sources_from_file_or_url() -> tuple[list[str], list[str]]:
             continue
         if s.startswith("#"):
             continue
-        url_match = re.search(r"https?://[^\s#\"'<>]+", s)
-        if url_match:
-            u = url_match.group(0).rstrip(",")
-            if in_wl:
-                bs_urls.append(u)
-            else:
-                cb_urls.append(u)
-
-    def _uniq(seq: list[str]) -> list[str]:
-        seen: set[str] = set()
-        out: list[str] = []
-        for x in seq:
-            if x not in seen:
-                seen.add(x)
-                out.append(x)
-        return out
-
-    return _uniq(cb_urls), _uniq(bs_urls)
+        m = re.search(r"https?://[^\s#\"'<>]+", s)
+        if m:
+            u = m.group(0).rstrip(",")
+            (bs_urls if in_wl else cb_urls).append(u)
+    return list(dict.fromkeys(cb_urls)), list(dict.fromkeys(bs_urls))
 
 
 def _fetch_uris_from_url(url: str) -> tuple[str, list[str]]:
@@ -960,108 +833,155 @@ def _dedup_raw_lines(lines: list[str]) -> list[str]:
     out: list[str] = []
     for raw in lines:
         c = clean_config_line(raw)
-        if not c:
+        if not c or not extract_address_port_id(c):
             continue
-        api_id_port = extract_address_port_id(c)
-        if not api_id_port:
-            continue
-        host, port, ident = api_id_port
-        try:
-            q = urllib.parse.parse_qs(urllib.parse.urlparse(c).query)
-            sni = (q.get("sni", [""])[0] or "").strip().lower()
-            net = (q.get("type", ["tcp"])[0] or "tcp").strip().lower()
-            path = (q.get("path", [q.get("serviceName", [""])[0]])[0] or "").strip()
-        except Exception:
-            sni, net, path = "", "tcp", ""
-        key = f"{host.lower()}:{port}:{ident}:{net}:{sni}:{path}"
-        if key not in seen_keys:
-            seen_keys.add(key)
+        k = canonical_proxy_key(c)
+        if k not in seen_keys:
+            seen_keys.add(k)
             out.append(c)
     return out
 
 
 # =========================================================================
-# ШАГ 1: TCP-проверка
+# ШАГ 1: Асинхронный TCP prefilter (подход из v2rayChecker.py)
 # =========================================================================
-def tcp_check_line(line: str, max_ping_ms: float = MAX_TCP_PING_MS) -> Optional[float]:
-    hp = extract_host_port(line)
-    if not hp:
-        return None
-    host, port = hp
-    if is_blacklisted(host, port):
-        return None
-    ip = resolve_host(host)
-    if not ip or is_private_or_loopback_ip(ip):
-        return None
+async def _async_resolve(host: str, cache: dict[str, asyncio.Task]) -> list[str]:
     try:
-        t0 = time.perf_counter()
-        with socket.create_connection((ip, port), timeout=TCP_CHECK_TIMEOUT):
-            ms = (time.perf_counter() - t0) * 1000.0
-        if ms <= max_ping_ms:
-            return ms
-        return None
+        ipaddress.ip_address(host)
+        return [host]
+    except ValueError:
+        pass
+    if host not in cache:
+        loop = asyncio.get_running_loop()
+
+        async def _do():
+            try:
+                infos = await asyncio.wait_for(
+                    loop.getaddrinfo(host, None, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM),
+                    timeout=TCP_RESOLVE_TIMEOUT,
+                )
+                return list(dict.fromkeys(i[4][0] for i in infos))[:2]
+            except Exception:
+                return []
+
+        cache[host] = asyncio.ensure_future(_do())
+    return await cache[host]
+
+
+async def _async_tcp_connect(ip: str, port: int, timeout: float) -> tuple[Optional[float], str]:
+    t0 = time.perf_counter()
+    writer = None
+    try:
+        _r, writer = await asyncio.wait_for(asyncio.open_connection(ip, port), timeout=timeout)
+        return (time.perf_counter() - t0) * 1000.0, "ok"
+    except asyncio.TimeoutError:
+        return None, "timeout"
+    except ConnectionRefusedError:
+        return None, "refused"
     except OSError:
-        return None
+        return None, "unreachable"
+    finally:
+        if writer is not None:
+            try:
+                writer.close()
+            except Exception:
+                pass
+
+
+async def _async_tcp_filter(lines: list[str], max_ping_ms: float) -> list[tuple[float, str]]:
+    probe_items: list[tuple[str, str, int]] = []
+    for line in lines:
+        hp = extract_host_port(line)
+        if not hp:
+            continue
+        host, port = hp
+        if is_blacklisted(host, port) or is_private_or_loopback_ip(host):
+            continue
+        probe_items.append((line, host, port))
+
+    if not probe_items:
+        return []
+
+    dns_tasks: dict[str, asyncio.Task] = {}
+    results: list[tuple[float, str]] = []
+    it = iter(probe_items)
+
+    async def worker():
+        for line, host, port in it:
+            ips = await _async_resolve(host, dns_tasks)
+            if not ips:
+                continue
+            for attempt in range(TCP_RETRIES + 1):
+                retryable = False
+                for ip in ips:
+                    if is_private_or_loopback_ip(ip):
+                        continue
+                    ms, reason = await _async_tcp_connect(ip, port, TCP_CHECK_TIMEOUT)
+                    if ms is not None:
+                        if ms <= max_ping_ms:
+                            results.append((ms, line))
+                        retryable = False
+                        break
+                    if reason == "timeout":
+                        retryable = True
+                if not retryable:
+                    break
+
+    loop = asyncio.get_running_loop()
+    loop.set_exception_handler(lambda _l, _c: None)
+    workers = [asyncio.ensure_future(worker()) for _ in range(min(TCP_CONCURRENCY, len(probe_items)))]
+    await asyncio.gather(*workers)
+    for t in dns_tasks.values():
+        if not t.done():
+            t.cancel()
+    results.sort(key=lambda x: x[0])
+    return results
+
+
+def tcp_prefilter_lines(lines: list[str], max_ping_ms: float) -> list[tuple[float, str]]:
+    try:
+        return asyncio.run(_async_tcp_filter(lines, max_ping_ms))
+    except Exception:
+        return []
 
 
 # =========================================================================
 # ШАГ 2: Проверка в 3 регионах РФ
 # =========================================================================
 def resolve_three_ru_regions() -> list[tuple[str, str]]:
-    """
-    Возвращает узлы РФ из check-host.net (приоритет: Москва/МО, СПб, другой регион РФ).
-    """
     try:
         resp = _session.get("https://check-host.net/nodes/hosts", timeout=6.0)
         if resp.status_code != 200:
             return []
         nodes_map = resp.json().get("nodes", {})
-        ru_list: list[tuple[str, str]] = []
-        for nid, meta in nodes_map.items():
-            loc = meta.get("location") or []
-            if len(loc) >= 3 and str(loc[0]).strip().lower() == "ru":
-                city = str(loc[2]).strip()
-                ru_list.append((city, str(nid).strip()))
-
-        picked: list[tuple[str, str]] = []
-        used_ids: set[str] = set()
-        used_cities_low: set[str] = set()
-
+        ru_list = [
+            (str(meta["location"][2]).strip(), str(nid).strip())
+            for nid, meta in nodes_map.items()
+            if len(meta.get("location") or []) >= 3 and str(meta["location"][0]).strip().lower() == "ru"
+        ]
+        picked, used_ids, used_cities = [], set(), set()
         for city, nid in ru_list:
             low = city.lower()
-            if any(k in low for k in ("moscow", "moskva", "moscow oblast", "podmoskov")):
-                picked.append((f"МО/Москва ({city})", nid))
+            if any(k in low for k in ("moscow", "moskva", "podmoskov")):
+                picked.append((f"Москва ({city})", nid))
                 used_ids.add(nid)
-                used_cities_low.add(low)
+                used_cities.add(low)
                 break
-
         for city, nid in ru_list:
             low = city.lower()
             if nid not in used_ids and any(k in low for k in ("petersburg", "spb", "saint")):
                 picked.append((f"СПб ({city})", nid))
                 used_ids.add(nid)
-                used_cities_low.add(low)
+                used_cities.add(low)
                 break
-
         for city, nid in ru_list:
             low = city.lower()
-            if nid not in used_ids and low not in used_cities_low and not any(
-                k in low for k in ("moscow", "moskva", "petersburg", "spb", "saint")
-            ):
-                picked.append((f"Регион РФ ({city})", nid))
-                used_ids.add(nid)
-                used_cities_low.add(low)
-                break
-
-        for city, nid in ru_list:
             if len(picked) >= 3:
                 break
-            low = city.lower()
-            if nid not in used_ids and low not in used_cities_low:
+            if nid not in used_ids and low not in used_cities:
                 picked.append((f"РФ ({city})", nid))
                 used_ids.add(nid)
-                used_cities_low.add(low)
-
+                used_cities.add(low)
         return picked[:3]
     except Exception:
         return []
@@ -1078,7 +998,6 @@ def check_host_3_ru_regions(
         return None
     if not ru_regions:
         return tcp_ms
-
     hp = extract_host_port(line)
     if not hp:
         return None
@@ -1086,34 +1005,23 @@ def check_host_3_ru_regions(
     port = hp[1]
     node_ids = [nid for _, nid in ru_regions]
     needed_ok = min(RU_3REG_MIN_OK, len(node_ids))
-
     try:
-        params: list[tuple[str, str]] = [("host", f"{target_host}:{port}")] + [("node", nid) for nid in node_ids]
-        req = _session.get(
-            "https://check-host.net/check-tcp",
-            params=params,
-            headers={"Accept": "application/json"},
-            timeout=4.5,
-        )
+        params = [("host", f"{target_host}:{port}")] + [("node", nid) for nid in node_ids]
+        req = _session.get("https://check-host.net/check-tcp", params=params, headers={"Accept": "application/json"}, timeout=4.5)
         if req.status_code != 200:
             return tcp_ms
         req_id = req.json().get("request_id")
         if not req_id:
             return tcp_ms
-
         deadline = min(time.time() + RU_3REG_POLL_TIMEOUT, deadline_monotonic)
         while time.time() < deadline:
             time.sleep(0.9)
-            poll = _session.get(
-                f"https://check-host.net/check-result/{req_id}",
-                headers={"Accept": "application/json"},
-                timeout=4.5,
-            )
+            poll = _session.get(f"https://check-host.net/check-result/{req_id}", headers={"Accept": "application/json"}, timeout=4.5)
             if poll.status_code != 200:
                 continue
             data = poll.json()
             if all(data.get(nid) is not None for nid in node_ids):
-                ok_times_ms: list[float] = []
+                ok_times = []
                 for _, nid in ru_regions:
                     arr = data.get(nid)
                     if isinstance(arr, list) and arr and isinstance(arr[0], dict):
@@ -1121,19 +1029,17 @@ def check_host_3_ru_regions(
                         if "error" not in first and "time" in first:
                             t_ms = float(first["time"]) * 1000.0
                             if t_ms <= max_ru_ping_ms:
-                                ok_times_ms.append(t_ms)
-                if len(ok_times_ms) >= needed_ok:
-                    return sum(ok_times_ms) / len(ok_times_ms)
-                return None
+                                ok_times.append(t_ms)
+                return (sum(ok_times) / len(ok_times)) if len(ok_times) >= needed_ok else None
         return None
     except Exception:
         return tcp_ms
 
 
 # =========================================================================
-# ШАГ 3: Xray-проверка и замер скорости
+# ШАГ 3: Xray-проверка, скорость и сборка Happ JSON
 # =========================================================================
-def _extract_server_sni_and_host(line: str, outbound: dict, sni_pool: list[str]) -> str:
+def _extract_server_sni(line: str, outbound: dict, sni_pool: list[str]) -> str:
     if sni_pool:
         return sni_pool[0]
     stream = outbound.get("streamSettings") or {}
@@ -1152,19 +1058,12 @@ def _extract_server_sni_and_host(line: str, outbound: dict, sni_pool: list[str])
     return "gosuslugi.ru"
 
 
-def build_mobile_whitelist_xray_config(
-    line: str,
-    outbound: dict,
-    remarks: str,
-    sni_pool: list[str],
-    strict_tls: bool = False,
-) -> dict:
+def build_mobile_whitelist_xray_config(line: str, outbound: dict, remarks: str, sni_pool: list[str]) -> dict:
     cfg = copy.deepcopy(XRAY_MOBILE_WHITELIST_TEMPLATE)
     cfg["remarks"] = remarks
     hp = extract_host_port(line)
-    address = hp[0] if hp else "127.0.0.1"
-    port = hp[1] if hp else 443
-    active_sni = _extract_server_sni_and_host(line, outbound, sni_pool)
+    address, port = (hp[0], hp[1]) if hp else ("127.0.0.1", 443)
+    active_sni = _extract_server_sni(line, outbound, sni_pool)
 
     proto = outbound.get("protocol", "vless")
     vnext = (outbound.get("settings") or {}).get("vnext") or []
@@ -1172,47 +1071,20 @@ def build_mobile_whitelist_xray_config(
 
     if proto == "vless" and vnext:
         u0 = (vnext[0].get("users") or [{}])[0]
-        user_entry: dict[str, Any] = {
-            "id": u0.get("id", ""),
-            "encryption": u0.get("encryption", "none"),
-            "level": 8,
-        }
+        user_entry: dict[str, Any] = {"id": u0.get("id", ""), "encryption": u0.get("encryption", "none"), "level": 8}
         if u0.get("flow"):
-            user_entry["flow"] = u0.get("flow")
-        mobile_outbound: dict = {
-            "tag": "proxy",
-            "protocol": "vless",
-            "settings": {"vnext": [{"address": address, "port": port, "users": [user_entry]}]},
-        }
+            user_entry["flow"] = u0["flow"]
+        mobile_outbound: dict[str, Any] = {"tag": "proxy", "protocol": "vless", "settings": {"vnext": [{"address": address, "port": port, "users": [user_entry]}]}}
     elif proto == "vmess" and vnext:
         u0 = (vnext[0].get("users") or [{}])[0]
         mobile_outbound = {
             "tag": "proxy",
             "protocol": "vmess",
-            "settings": {
-                "vnext": [
-                    {
-                        "address": address,
-                        "port": port,
-                        "users": [
-                            {
-                                "id": u0.get("id", ""),
-                                "alterId": int(u0.get("alterId", 0) or 0),
-                                "security": u0.get("security", "auto"),
-                                "level": 8,
-                            }
-                        ],
-                    }
-                ]
-            },
+            "settings": {"vnext": [{"address": address, "port": port, "users": [{"id": u0.get("id", ""), "alterId": int(u0.get("alterId", 0) or 0), "security": u0.get("security", "auto"), "level": 8}]}]},
         }
     elif proto == "trojan" and servers_list:
         s0 = servers_list[0]
-        mobile_outbound = {
-            "tag": "proxy",
-            "protocol": "trojan",
-            "settings": {"servers": [{"address": address, "port": port, "password": s0.get("password", ""), "level": 8}]},
-        }
+        mobile_outbound = {"tag": "proxy", "protocol": "trojan", "settings": {"servers": [{"address": address, "port": port, "password": s0.get("password", ""), "level": 8}]}}
     else:
         mobile_outbound = copy.deepcopy(outbound)
         mobile_outbound["tag"] = "proxy"
@@ -1227,7 +1099,7 @@ def build_mobile_whitelist_xray_config(
 
     if orig_stream.get("security") == "reality":
         r_cfg = orig_stream.get("realitySettings") or {}
-        r_sni = active_sni if active_sni else (r_cfg.get("serverName") or "")
+        r_sni = active_sni or (r_cfg.get("serverName") or "")
         mobile_outbound["streamSettings"] = {
             "network": "xhttp",
             "security": "reality",
@@ -1244,12 +1116,7 @@ def build_mobile_whitelist_xray_config(
         mobile_outbound["streamSettings"] = {
             "network": "xhttp",
             "security": "tls",
-            "tlsSettings": {
-                "serverName": active_sni,
-                "alpn": ["h2", "http/1.1"],
-                "fingerprint": "chrome",
-                "allowInsecure": False,
-            },
+            "tlsSettings": {"serverName": active_sni, "alpn": ["h2", "http/1.1"], "fingerprint": "chrome", "allowInsecure": False},
             "xhttpSettings": {"mode": "packet-up", "host": active_sni, "path": orig_path},
         }
 
@@ -1257,16 +1124,9 @@ def build_mobile_whitelist_xray_config(
     return cfg
 
 
-def build_full_xray_config(
-    line: str,
-    outbound: dict,
-    remarks: str,
-    is_white: bool,
-    sni_pool: list[str],
-    strict_tls: bool = False,
-) -> dict:
+def build_full_xray_config(line: str, outbound: dict, remarks: str, is_white: bool, sni_pool: list[str]) -> dict:
     if is_white:
-        return build_mobile_whitelist_xray_config(line, outbound, remarks, sni_pool, strict_tls=strict_tls)
+        return build_mobile_whitelist_xray_config(line, outbound, remarks, sni_pool)
     cfg = copy.deepcopy(XRAY_BASE_TEMPLATE)
     cfg["remarks"] = remarks
     proxy_out = copy.deepcopy(outbound)
@@ -1300,8 +1160,7 @@ def _spawn_xray(outbound: dict, http_port: int):
     xray_bin = find_xray_binary()
     if not xray_bin:
         log_diag("xray binary not found in PATH or standard folders")
-        return None, None, None
-
+        return None, None
     config = {
         "inbounds": [{"listen": "127.0.0.1", "port": http_port, "protocol": "http"}],
         "outbounds": [{**outbound, "tag": "proxy"}, {"protocol": "freedom", "tag": "direct"}],
@@ -1317,13 +1176,13 @@ def _spawn_xray(outbound: dict, http_port: int):
             stderr=subprocess.DEVNULL,
             preexec_fn=os.setsid,
         )
-        return proc, path, None
+        return proc, path
     except OSError as exc:
         log_diag(f"failed to spawn xray ({xray_bin}): {exc}")
-        return None, None, None
+        return None, None
 
 
-def _stop_xray(proc, path, err_path: Optional[str] = None) -> None:
+def _stop_xray(proc, path) -> None:
     if proc:
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
@@ -1333,25 +1192,16 @@ def _stop_xray(proc, path, err_path: Optional[str] = None) -> None:
             proc.wait(timeout=0.4)
         except subprocess.TimeoutExpired:
             pass
-    for p in (path, err_path):
-        if p and os.path.exists(p):
-            try:
-                os.unlink(p)
-            except OSError:
-                pass
+    if path and os.path.exists(path):
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
-def _probe_url(
-    url: str,
-    timeout: float,
-    expected_status: Optional[int] = None,
-    body_marker: Optional[str] = None,
-    proxies: Optional[dict[str, str]] = None,
-    latency_out: Optional[list[float]] = None,
-    verify_ssl: bool = True,
-) -> bool:
+def _probe_url(url: str, timeout: float, expected_status: Optional[int], body_marker: Optional[str], proxies: dict[str, str], latency_out: list[float]) -> bool:
     t0 = time.perf_counter()
-    r = requests.get(url, proxies=proxies, timeout=timeout, allow_redirects=True, verify=verify_ssl)
+    r = requests.get(url, proxies=proxies, timeout=timeout, allow_redirects=True, verify=True)
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     if expected_status is not None and r.status_code != expected_status:
         return False
@@ -1368,8 +1218,7 @@ def _probe_url(
             return False
         if body_marker and body_marker.lower() not in sample:
             return False
-    if latency_out is not None:
-        latency_out.append(elapsed_ms)
+    latency_out.append(elapsed_ms)
     return True
 
 
@@ -1388,7 +1237,7 @@ def _probe_urls_with_proxies(
         if not time_left(deadline_monotonic):
             break
         try:
-            if _probe_url(url, timeout, expected_status=exp_st, body_marker=marker, proxies=proxies, latency_out=lats):
+            if _probe_url(url, timeout, exp_st, marker, proxies, lats):
                 hits += 1
                 if fast_any_hit and hits >= min_hits:
                     if max_latency_ms is None or (lats and max(lats) <= max_latency_ms):
@@ -1398,13 +1247,12 @@ def _probe_urls_with_proxies(
     if hits < min_hits:
         return False, 0.0
     avg_lat = (sum(lats) / len(lats)) if lats else 0.0
-    max_lat = max(lats) if lats else 0.0
-    if max_latency_ms is not None and max_lat > max_latency_ms:
+    if max_latency_ms is not None and lats and max(lats) > max_latency_ms:
         return False, avg_lat
     return True, avg_lat
 
 
-def _detect_exit_ip_with_proxies(proxies: dict[str, str]) -> Optional[str]:
+def _detect_exit_ip(proxies: dict[str, str]) -> Optional[str]:
     for ip_url in ("https://api.ipify.org", "https://ifconfig.me/ip"):
         try:
             r = requests.get(ip_url, proxies=proxies, timeout=1.8)
@@ -1416,87 +1264,45 @@ def _detect_exit_ip_with_proxies(proxies: dict[str, str]) -> Optional[str]:
     return None
 
 
-def evaluate_config_session(
-    line: str,
-    deadline_monotonic: float,
-    check_pop: bool = True,
-    check_tspu: bool = True,
-    detect_loc: bool = True,
-) -> Optional[dict[str, Any]]:
+def evaluate_config_session(line: str, deadline_monotonic: float, check_pop: bool = True, check_tspu: bool = True, detect_loc: bool = True) -> Optional[dict[str, Any]]:
     if not time_left(deadline_monotonic):
         return None
     outbound = _line_to_outbound(line)
     if not outbound:
         return None
-
     http_port = get_free_port()
-    proc, cfg_path, err_path = _spawn_xray(outbound, http_port)
+    proc, cfg_path = _spawn_xray(outbound, http_port)
     if not proc:
         return None
-
     try:
         if not wait_for_port(http_port, proc=proc):
             return None
         proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
-
-        ok_base, base_lat = _probe_urls_with_proxies(
-            proxies=proxies,
-            checks=[(u, u, 204, None) for u in BASE_TEST_URLS],
-            timeout=TIMEOUT_PER_URL,
-            min_hits=1,
-            deadline_monotonic=deadline_monotonic,
-            max_latency_ms=MAX_PROBE_LATENCY_MS,
-            fast_any_hit=True,
-        )
+        ok_base, base_lat = _probe_urls_with_proxies(proxies, [(u, u, 204, None) for u in BASE_TEST_URLS], TIMEOUT_PER_URL, 1, deadline_monotonic, MAX_PROBE_LATENCY_MS, fast_any_hit=True)
         if not ok_base:
             return None
-
         if check_pop:
-            ok_pop, pop_lat = _probe_urls_with_proxies(
-                proxies=proxies,
-                checks=POP_APP_CHECKS,
-                timeout=POP_APP_TIMEOUT,
-                min_hits=MIN_POP_APP_HITS,
-                deadline_monotonic=deadline_monotonic,
-                max_latency_ms=MAX_PROBE_LATENCY_MS,
-            )
+            ok_pop, pop_lat = _probe_urls_with_proxies(proxies, POP_APP_CHECKS, POP_APP_TIMEOUT, MIN_POP_APP_HITS, deadline_monotonic, MAX_PROBE_LATENCY_MS)
             if not ok_pop:
                 return None
             if pop_lat > 0:
                 base_lat = (base_lat + pop_lat) / 2.0
-
         if check_tspu:
-            ok_tspu, tspu_lat = _probe_urls_with_proxies(
-                proxies=proxies,
-                checks=TSPU_CHECKS,
-                timeout=TSPU_CHECK_TIMEOUT,
-                min_hits=MIN_TSPU_HITS,
-                deadline_monotonic=deadline_monotonic,
-                max_latency_ms=MAX_TSPU_LATENCY_MS,
-            )
+            ok_tspu, tspu_lat = _probe_urls_with_proxies(proxies, TSPU_CHECKS, TSPU_CHECK_TIMEOUT, MIN_TSPU_HITS, deadline_monotonic, MAX_TSPU_LATENCY_MS)
             if not ok_tspu:
                 return None
             if tspu_lat > 0:
                 base_lat = (base_lat + tspu_lat) / 2.0
-
         country_name, country_flag, country_code = ("Европа", EU_FLAG, "EU")
         if detect_loc:
             hp = extract_host_port(line)
-            fallback_host = hp[0] if hp else ""
-            exit_ip = _detect_exit_ip_with_proxies(proxies)
-            country_name, country_flag, country_code = get_country_by_ip_or_host(exit_ip or fallback_host)
-
-        return {
-            "ok": True,
-            "latency_ms": base_lat,
-            "country_name": country_name,
-            "country_flag": country_flag,
-            "country_code": country_code,
-        }
+            exit_ip = _detect_exit_ip(proxies)
+            country_name, country_flag, country_code = get_country_by_ip_or_host(exit_ip or (hp[0] if hp else ""))
+        return {"ok": True, "latency_ms": base_lat, "country_name": country_name, "country_flag": country_flag, "country_code": country_code}
     except Exception:
         return None
     finally:
-        _stop_xray(proc, cfg_path, err_path)
+        _stop_xray(proc, cfg_path)
 
 
 def measure_speed_via_proxy(line: str, min_speed_mbps: float, deadline_monotonic: float) -> float:
@@ -1506,7 +1312,7 @@ def measure_speed_via_proxy(line: str, min_speed_mbps: float, deadline_monotonic
     if not outbound:
         return 0.0
     http_port = get_free_port()
-    proc, cfg_path, err_path = _spawn_xray(outbound, http_port)
+    proc, cfg_path = _spawn_xray(outbound, http_port)
     if not proc:
         return 0.0
     try:
@@ -1541,199 +1347,58 @@ def measure_speed_via_proxy(line: str, min_speed_mbps: float, deadline_monotonic
     except Exception:
         return 0.0
     finally:
-        _stop_xray(proc, cfg_path, err_path)
+        _stop_xray(proc, cfg_path)
 
 
-def _verify_reality_sni_variant(variant_line: str) -> bool:
-    res = evaluate_config_session(
-        variant_line,
-        deadline_monotonic=time.monotonic() + REALITY_SNI_CHECK_TIMEOUT + 1.5,
-        check_pop=False,
-        check_tspu=False,
-        detect_loc=False,
-    )
-    return bool(res and res.get("ok"))
-
-
-def expand_reality_with_sni_pool(
-    located_items: list[dict[str, Any]],
-    sni_pool: list[str],
-    deadline_monotonic: float,
-) -> list[dict[str, Any]]:
+def expand_reality_with_sni_pool(located_items: list[dict[str, Any]], sni_pool: list[str], deadline_monotonic: float) -> list[dict[str, Any]]:
     base_list = [dict(x, sni_tag=None) for x in located_items]
     if not REALITY_SNI_EXPAND or not sni_pool or not time_left(deadline_monotonic):
         return base_list
-
-    candidate_variants: list[tuple[dict[str, Any], str, str]] = []
-    for item in located_items[:30]:
-        line = item["line"]
-        if not is_vless_reality(line):
+    variants = []
+    for item in located_items[:25]:
+        if not is_vless_reality(item["line"]):
             continue
         for sni in sni_pool:
-            var_line = replace_reality_sni(line, sni)
-            if var_line and var_line != clean_config_line(line):
-                candidate_variants.append((item, var_line, sni))
-
-    if not candidate_variants:
+            var_line = replace_reality_sni(item["line"], sni)
+            if var_line and var_line != clean_config_line(item["line"]):
+                variants.append((item, var_line, sni))
+    if not variants:
         return base_list
-
-    verified_lines: set[str] = set()
-    with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 16)) as ex:
-        fut_map = {ex.submit(_verify_reality_sni_variant, var_line): var_line for _, var_line, _ in candidate_variants}
+    verified = set()
+    with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 14)) as ex:
+        fut_map = {
+            ex.submit(evaluate_config_session, vline, time.monotonic() + REALITY_SNI_CHECK_TIMEOUT + 1.5, False, False, False): vline
+            for _, vline, _ in variants
+        }
         for fut in as_completed(fut_map):
             if not time_left(deadline_monotonic):
                 break
-            var_line = fut_map[fut]
             try:
-                if fut.result():
-                    verified_lines.add(var_line)
+                res = fut.result()
+                if res and res.get("ok"):
+                    verified.add(fut_map[fut])
             except Exception:
                 continue
-
-    if not verified_lines:
-        return base_list
-
-    result = list(base_list)
-    for item, var_line, sni in candidate_variants:
-        if var_line in verified_lines:
+    out = list(base_list)
+    for item, vline, sni in variants:
+        if vline in verified:
             clone = dict(item)
-            clone["line"] = var_line
+            clone["line"] = vline
             clone["sni_tag"] = sni
-            result.append(clone)
-    return result
+            out.append(clone)
+    return out
 
 
-def _passes_strict_security_config(line: str) -> bool:
-    cleaned = clean_config_line(line)
-    low = cleaned.lower()
-    api_id_port = extract_address_port_id(cleaned)
-    if not api_id_port:
-        return False
-    host, port, ident = api_id_port
-    if not host or host in ("0.0.0.0", "127.0.0.1", "localhost") or not _valid_port(port) or not ident:
-        return False
-    try:
-        if low.startswith("vless://"):
-            if not _is_valid_uuid(ident):
-                return False
-            q = urllib.parse.parse_qs(urllib.parse.urlparse(cleaned).query)
-            sec = (q.get("security", [""])[0] or "").strip().lower()
-            sni = (q.get("sni", [""])[0] or "").strip()
-            pbk = (q.get("pbk", [""])[0] or "").strip()
-            allow_ins = (q.get("allowInsecure", ["0"])[0] or "0").strip().lower()
-            if allow_ins in ("1", "true"):
-                return False
-            if sec == "reality":
-                return len(pbk) >= 20 and _is_valid_domain(sni) and not is_ipv4_literal(sni)
-            if sec == "tls":
-                return _is_valid_domain(sni) and not is_ipv4_literal(sni)
-            return False
-        if low.startswith("trojan://"):
-            if len(ident) < 6:
-                return False
-            q = urllib.parse.parse_qs(urllib.parse.urlparse(cleaned).query)
-            sec = (q.get("security", ["tls"])[0] or "tls").strip().lower()
-            allow_ins = (q.get("allowInsecure", ["0"])[0] or "0").strip().lower()
-            sni = (q.get("sni", [urllib.parse.urlparse(cleaned).hostname or ""])[0] or "").strip()
-            return sec == "tls" and allow_ins not in ("1", "true") and _is_valid_domain(sni) and not is_ipv4_literal(sni)
-        if low.startswith("vmess://"):
-            if not _is_valid_uuid(ident):
-                return False
-            b64 = cleaned[8:]
-            b64 += "=" * (-len(b64) % 4)
-            data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
-            if not isinstance(data, dict):
-                return False
-            tls_flag = str(data.get("tls", "")).strip().lower()
-            aid = int(data.get("aid", 0) or 0)
-            sni = str(data.get("sni") or data.get("host") or "").strip()
-            return tls_flag in ("tls", "1", "true") and aid <= 4 and _is_valid_domain(sni) and not is_ipv4_literal(sni)
-    except Exception:
-        return False
-    return False
-
-
-def security_check_item(
-    item: dict[str, Any],
-    deadline_monotonic: float,
-) -> Optional[dict[str, Any]]:
-    line = item["line"]
-    c_code = item["country_code"]
-    if not time_left(deadline_monotonic) or c_code in BLOCKED_COUNTRIES:
-        return None
-    if not _passes_strict_security_config(line):
-        return None
-    api_id_port = extract_address_port_id(line)
-    if not api_id_port:
-        return None
-    host, port, _ = api_id_port
-    if is_blacklisted(host, port):
-        return None
-    resolved_ip = resolve_host(host)
-    if resolved_ip and is_private_or_loopback_ip(resolved_ip):
-        return None
-    outbound = _line_to_outbound(line)
-    if not outbound:
-        return None
-
-    label = format_server_label(item["country_flag"], item["country_name"], item["latency_ms"])
-    full_cfg = build_full_xray_config(
-        line=line,
-        outbound=outbound,
-        remarks=label,
-        is_white=item["is_white"],
-        sni_pool=active_sni_pool,
-        strict_tls=True,
-    )
-    http_port = get_free_port()
-    proc, cfg_path, err_path = _spawn_xray(outbound, http_port)
-    if not proc:
-        return None
-    try:
-        if not wait_for_port(http_port, proc=proc):
-            return None
-        proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
-        ok_sec, sec_lat = _probe_urls_with_proxies(
-            proxies=proxies,
-            checks=[
-                ("Google 204", "https://www.google.com/generate_204", 204, None),
-                ("Cloudflare 204", "https://cp.cloudflare.com/generate_204", 204, None),
-                ("CF Trace", "https://cloudflare.com/cdn-cgi/trace", 200, "uag="),
-            ],
-            timeout=SECURITY_TIMEOUT,
-            min_hits=2,
-            deadline_monotonic=deadline_monotonic,
-            max_latency_ms=MAX_SAFE_LATENCY_MS,
-        )
-        if not ok_sec:
-            return None
-        out = dict(item)
-        if sec_lat > 0:
-            out["latency_ms"] = (out["latency_ms"] + sec_lat) / 2.0
-        out["full_cfg"] = full_cfg
-        return out
-    except Exception:
-        return None
-    finally:
-        _stop_xray(proc, cfg_path, err_path)
-
-
-def _build_autoselect_entry(
-    items: list[dict[str, Any]],
-    is_white: bool,
-) -> Optional[dict]:
+def _build_autoselect_entry(items: list[dict[str, Any]], is_white: bool) -> Optional[dict]:
     base_cfg = copy.deepcopy(XRAY_MOBILE_WHITELIST_TEMPLATE if is_white else XRAY_BASE_TEMPLATE)
-    server_outbounds: list[dict] = []
-    tags: list[str] = []
-
+    server_outbounds, tags = [], []
     for idx, item in enumerate(items[:AUTO_SELECT_TOP_N], start=1):
-        line = item["line"]
         tag = f"srv-{idx:02d}"
-        ob = _line_to_outbound(line, tag=tag)
+        ob = _line_to_outbound(item["line"], tag=tag)
         if not ob:
             continue
         if is_white:
-            full_m = build_mobile_whitelist_xray_config(line, ob, tag, active_sni_pool, strict_tls=False)
+            full_m = build_mobile_whitelist_xray_config(item["line"], ob, tag, active_sni_pool)
             m_proxy = next((o for o in (full_m.get("outbounds") or []) if o.get("tag") == "proxy"), None)
             if m_proxy:
                 m_proxy["tag"] = tag
@@ -1742,51 +1407,30 @@ def _build_autoselect_entry(
                 continue
         server_outbounds.append(ob)
         tags.append(tag)
-
     if not server_outbounds:
         return None
-
     avg_ms = sum(x["latency_ms"] for x in items[:AUTO_SELECT_TOP_N]) / len(items[:AUTO_SELECT_TOP_N])
     base_cfg["remarks"] = format_server_label("⚡", "Автовыбор", avg_ms)
-    base_cfg["outbounds"] = [
-        {"tag": "auto-select", "protocol": "freedom", "settings": {}},
-        *server_outbounds,
-        *(base_cfg.get("outbounds") or []),
-    ]
-    base_cfg["observatory"] = {
-        "subjectSelector": tags,
-        "probeURL": "https://www.gstatic.com/generate_204",
-        "probeInterval": "30s",
-        "enableConcurrency": True,
-    }
+    base_cfg["outbounds"] = [{"tag": "auto-select", "protocol": "freedom", "settings": {}}, *server_outbounds, *(base_cfg.get("outbounds") or [])]
+    base_cfg["observatory"] = {"subjectSelector": tags, "probeURL": "https://www.gstatic.com/generate_204", "probeInterval": "30s", "enableConcurrency": True}
     routing = base_cfg.get("routing") or {}
-    balancers = list(routing.get("balancers") or [])
-    balancers.append({"tag": "auto-balancer", "selector": ["srv-"], "strategy": {"type": "leastPing"}})
-    routing["balancers"] = balancers
-    rules = list(routing.get("rules") or [])
-    rules.insert(0, {"type": "field", "network": "tcp,udp", "balancerTag": "auto-balancer"})
-    routing["rules"] = rules
+    routing["balancers"] = list(routing.get("balancers") or []) + [{"tag": "auto-balancer", "selector": ["srv-"], "strategy": {"type": "leastPing"}}]
+    routing["rules"] = [{"type": "field", "network": "tcp,udp", "balancerTag": "auto-balancer"}] + list(routing.get("rules") or [])
     base_cfg["routing"] = routing
     return base_cfg
 
 
-def _build_happ_json_payload(
-    items: list[dict[str, Any]],
-    is_white: bool,
-    strict_tls: bool = False,
-) -> dict[str, Any]:
-    servers: list[dict] = []
+def _build_happ_json_payload(items: list[dict[str, Any]], is_white: bool) -> dict[str, Any]:
+    servers = []
     auto_entry = _build_autoselect_entry(items, is_white=is_white)
     if auto_entry is not None:
         servers.append(auto_entry)
-
     for item in items:
         ob = _line_to_outbound(item["line"], tag="proxy")
         if not ob:
             continue
         remarks = format_server_label(item["country_flag"], item["country_name"], item["latency_ms"])
-        servers.append(build_full_xray_config(item["line"], ob, remarks, is_white, active_sni_pool, strict_tls=strict_tls))
-
+        servers.append(build_full_xray_config(item["line"], ob, remarks, is_white, active_sni_pool))
     return {
         "profile-title": SUB_TITLE,
         "profile-description": build_subscription_description(len(servers)),
@@ -1808,83 +1452,63 @@ def _run_pipeline_for_mode(
     min_speed_mbps: float,
     is_white: bool,
     deadline_monotonic: float,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+) -> list[dict[str, Any]]:
     log(f"=== Режим [{mode_tag}] | источников: {len(urls)} ===")
     if not urls or not time_left(deadline_monotonic):
-        return [], []
+        return []
 
-    raw_uris: list[str] = []
-    non_empty_sources = 0
+    raw_uris, ok_sources = [], 0
     with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
-        futs = {ex.submit(_fetch_uris_from_url, u): u for u in urls}
-        for fut in as_completed(futs):
+        for fut in as_completed([ex.submit(_fetch_uris_from_url, u) for u in urls]):
             if not time_left(deadline_monotonic):
                 break
             try:
                 src_url, got = fut.result()
                 if got:
-                    non_empty_sources += 1
+                    ok_sources += 1
                     raw_uris.extend(got)
-                    log(f"  [{mode_tag}] +{len(got)} конфигов из {src_url}")
+                    log(f"  [{mode_tag}] +{len(got)} из {src_url}")
             except Exception:
                 continue
 
     dedup_uris = _dedup_raw_lines(raw_uris)
     if MAX_CANDIDATES > 0:
         dedup_uris = dedup_uris[:MAX_CANDIDATES]
-    log(f"[{mode_tag}] Ответили ссылками источников: {non_empty_sources}/{len(urls)}, уникальных конфигов: {len(dedup_uris)}")
+    log(f"[{mode_tag}] Источников ответило: {ok_sources}/{len(urls)}, уникальных конфигов: {len(dedup_uris)}")
 
-    # Шаг 1: TCP-проверка
+    # Шаг 1: Асинхронный TCP prefilter
     tcp_pool = dedup_uris[:MAX_TCP_CANDIDATES] if MAX_TCP_CANDIDATES > 0 else dedup_uris
-    tcp_alive: list[tuple[float, str]] = []
-    with ThreadPoolExecutor(max_workers=TCP_WORKERS) as ex:
-        fmap = {ex.submit(tcp_check_line, line, MAX_TCP_PING_MS): line for line in tcp_pool}
-        for fut in as_completed(fmap):
-            if not time_left(deadline_monotonic):
-                break
-            line = fmap[fut]
-            try:
-                t_ms = fut.result()
-                if t_ms is not None:
-                    tcp_alive.append((t_ms, line))
-            except Exception:
-                continue
-    tcp_alive.sort(key=lambda x: x[0])
-    log(f"[{mode_tag}] Шаг 1 (TCP проверка): прошли {len(tcp_alive)}/{len(tcp_pool)}")
+    tcp_alive = tcp_prefilter_lines(tcp_pool, MAX_TCP_PING_MS)
+    log(f"[{mode_tag}] Шаг 1 (TCP prefilter): прошли {len(tcp_alive)}/{len(tcp_pool)}")
 
-    # Шаг 2: Проверка в 3 регионах РФ
+    # Шаг 2: 3 региона РФ
     ru_pool = tcp_alive[:MAX_RU_3REG_CANDIDATES] if MAX_RU_3REG_CANDIDATES > 0 else tcp_alive
-    ru_alive: list[tuple[float, str]] = []
+    ru_alive = []
     if ru_pool:
         with ThreadPoolExecutor(max_workers=RU_3REG_WORKERS) as ex:
             fmap = {
-                ex.submit(check_host_3_ru_regions, line, tcp_ms, ru_regions, max_ru_ping_ms, deadline_monotonic): (tcp_ms, line)
+                ex.submit(check_host_3_ru_regions, line, tcp_ms, ru_regions, max_ru_ping_ms, deadline_monotonic): line
                 for tcp_ms, line in ru_pool
             }
             for fut in as_completed(fmap):
                 if not time_left(deadline_monotonic):
                     break
-                _, line = fmap[fut]
                 try:
                     ru_ms = fut.result()
                     if ru_ms is not None:
-                        ru_alive.append((ru_ms, line))
+                        ru_alive.append((ru_ms, fmap[fut]))
                 except Exception:
                     continue
     ru_alive.sort(key=lambda x: x[0])
     xray_pool = ru_alive[:MAX_XRAY_STAGE_CANDIDATES] if MAX_XRAY_STAGE_CANDIDATES > 0 else ru_alive
     log(f"[{mode_tag}] Шаг 2 (3 региона РФ): прошли {len(ru_alive)}, в Xray взято {len(xray_pool)}")
 
-    # Шаг 3: Xray-проверка (оставляем минимум 160 сек под замер скорости и безопасность)
-    total_budget = max(30.0, deadline_monotonic - time.monotonic())
-    xray_deadline = time.monotonic() + (total_budget * 0.65)
-
-    located: list[dict[str, Any]] = []
+    # Шаг 3: Xray-проверка (65% оставшегося времени), затем скорость (35%)
+    budget = max(30.0, deadline_monotonic - time.monotonic())
+    xray_deadline = time.monotonic() + (budget * 0.65)
+    located = []
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        fmap = {
-            ex.submit(evaluate_config_session, line, xray_deadline, True, True, True): (ru_ms, line)
-            for ru_ms, line in xray_pool
-        }
+        fmap = {ex.submit(evaluate_config_session, line, xray_deadline, True, True, True): (ru_ms, line) for ru_ms, line in xray_pool}
         for fut in as_completed(fmap):
             if not time_left(xray_deadline):
                 break
@@ -1894,12 +1518,11 @@ def _run_pipeline_for_mode(
                 if info and info.get("ok"):
                     c_code = str(info.get("country_code") or "EU")
                     if c_code not in BLOCKED_COUNTRIES:
-                        lat_ms = ru_ms if ru_ms > 0 else float(info.get("latency_ms") or 100.0)
                         located.append(
                             {
                                 "line": line,
                                 "speed": 0.0,
-                                "latency_ms": lat_ms,
+                                "latency_ms": ru_ms if ru_ms > 0 else float(info.get("latency_ms") or 100.0),
                                 "country_name": str(info.get("country_name") or "Европа"),
                                 "country_flag": str(info.get("country_flag") or EU_FLAG),
                                 "country_code": c_code,
@@ -1920,43 +1543,23 @@ def _run_pipeline_for_mode(
         expanded = expanded[:MAX_SPEED_CANDIDATES]
     log(f"[{mode_tag}] Шаг 3 (Xray): прошли {len(expanded)}")
 
-    # Замер скорости через прокси в оставшемся бюджете времени
-    speed_checked: list[dict[str, Any]] = []
+    speed_checked = []
     with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 14)) as ex:
         fmap = {ex.submit(measure_speed_via_proxy, item["line"], min_speed_mbps, deadline_monotonic): item for item in expanded}
         for fut in as_completed(fmap):
             if not time_left(deadline_monotonic):
                 break
-            item = fmap[fut]
             try:
                 spd = fut.result()
                 if spd > 0.0:
-                    updated = dict(item)
-                    updated["speed"] = spd
-                    speed_checked.append(updated)
+                    speed_checked.append(dict(fmap[fut], speed=spd))
             except Exception:
                 continue
 
     speed_checked.sort(key=lambda x: (-x["speed"], x["latency_ms"]))
-    final_all = speed_checked[:MAX_PER_COUNTRY]
-
-    safe_candidates: list[dict[str, Any]] = []
-    with ThreadPoolExecutor(max_workers=SECURITY_WORKERS) as ex:
-        fmap = {ex.submit(security_check_item, item, deadline_monotonic): item for item in final_all}
-        for fut in as_completed(fmap):
-            if not time_left(deadline_monotonic):
-                break
-            try:
-                sec_res = fut.result()
-                if sec_res is not None:
-                    safe_candidates.append(sec_res)
-            except Exception:
-                continue
-
-    safe_candidates.sort(key=lambda x: (-x["speed"], x["latency_ms"]))
-    final_safe = safe_candidates[:MAX_PER_COUNTRY]
-    log(f"[{mode_tag}] Итого: all={len(final_all)}, safe={len(final_safe)}")
-    return final_all, final_safe
+    final_items = speed_checked[:MAX_PER_COUNTRY]
+    log(f"[{mode_tag}] Итого готовых серверов: {len(final_items)}")
+    return final_items
 
 
 def _write_text_subscription(path: str, items: list[dict[str, Any]]) -> None:
@@ -1965,10 +1568,7 @@ def _write_text_subscription(path: str, items: list[dict[str, Any]]) -> None:
         f"#profile-description: {build_subscription_description(len(items))}",
         f"#support-url: {TG_URL}",
         f"#profile-web-page-url: {SITE_URL}",
-    ]
-    for x in items:
-        label = format_server_label(x["country_flag"], x["country_name"], x["latency_ms"])
-        lines.append(apply_label_to_uri(x["line"], label))
+    ] + [apply_label_to_uri(x["line"], format_server_label(x["country_flag"], x["country_name"], x["latency_ms"])) for x in items]
     tmp = f"{path}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -1991,26 +1591,21 @@ def main() -> None:
     active_sni_pool = select_working_ru_sni_pool()
 
     ru_regions = resolve_three_ru_regions()
-    log(f"Узлы РФ для проверки ({len(ru_regions)}): {[lbl for lbl, _ in ru_regions]}")
+    log(f"Узлы РФ ({len(ru_regions)}): {[lbl for lbl, _ in ru_regions]}")
 
     cb_urls, bs_urls = _load_sources_from_file_or_url()
-
     cb_deadline = started_at + (MAX_RUN_SECONDS * 0.55)
-    cb_all, cb_safe = _run_pipeline_for_mode("ЧБ", cb_urls, ru_regions, MAX_RU_PING_MS, MIN_SPEED_MBPS, False, cb_deadline)
-    bs_all, bs_safe = _run_pipeline_for_mode("БС", bs_urls, ru_regions, WHITE_MAX_RU_PING_MS, WHITE_MIN_SPEED_MBPS, True, overall_deadline)
 
-    _write_json(HAPP_JSON_FILE, _build_happ_json_payload(cb_all, is_white=False, strict_tls=False))
-    _write_json(SAFE_JSON_FILE, _build_happ_json_payload(cb_safe, is_white=False, strict_tls=True))
-    _write_text_subscription(WORKING_OUTPUT, cb_all)
-    _write_text_subscription(SAFE_OUTPUT, cb_safe)
+    cb_items = _run_pipeline_for_mode("ЧБ", cb_urls, ru_regions, MAX_RU_PING_MS, MIN_SPEED_MBPS, False, cb_deadline)
+    bs_items = _run_pipeline_for_mode("БС", bs_urls, ru_regions, WHITE_MAX_RU_PING_MS, WHITE_MIN_SPEED_MBPS, True, overall_deadline)
 
-    _write_json(HAPP_WL_JSON_FILE, _build_happ_json_payload(bs_all, is_white=True, strict_tls=False))
-    _write_json(SAFE_WL_JSON_FILE, _build_happ_json_payload(bs_safe, is_white=True, strict_tls=True))
-    _write_text_subscription(WL_WORKING_OUTPUT, bs_all)
-    _write_text_subscription(WL_SAFE_OUTPUT, bs_safe)
+    _write_json(HAPP_JSON_FILE, _build_happ_json_payload(cb_items, is_white=False))
+    _write_text_subscription(WORKING_OUTPUT, cb_items)
+    _write_json(HAPP_WL_JSON_FILE, _build_happ_json_payload(bs_items, is_white=True))
+    _write_text_subscription(WL_WORKING_OUTPUT, bs_items)
 
     save_blacklist()
-    log("Работа чекера полностью завершена.")
+    log("Готово.")
 
 
 if __name__ == "__main__":
