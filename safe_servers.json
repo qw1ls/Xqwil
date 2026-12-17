@@ -1,12 +1,12 @@
 {
   "profile-title": "Xqwil - @qw1lsVPN",
-  "profile-description": "последнее обновление - 23:13 | серверов - 20 | подписывайтесь в тг! - t.me/qw1lsVPN",
+  "profile-description": "последнее обновление - 05:54 | серверов - 11 | подписывайтесь в тг! - t.me/qw1lsVPN",
   "support-url": "https://t.me/qw1lsVPN",
   "profile-web-page-url": "https://github.com/qw1ls/Xqwil",
   "telegram": "t.me/qw1lsVPN",
   "website": "https://github.com/qw1ls/Xqwil",
-  "updated_at": "2026-12-16 23:13",
-  "servers_count": 20,
+  "updated_at": "2026-12-17 05:54",
+  "servers_count": 11,
   "servers": [
     {
       "dns": {
@@ -123,11 +123,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "144.31.171.20",
-                "port": 443,
+                "address": "saas.sin.fan",
+                "port": 2096,
                 "users": [
                   {
-                    "id": "743064d5-f1d6-4c04-bc2d-280eb047a750",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -135,16 +135,18 @@
             ]
           },
           "streamSettings": {
-            "network": "grpc",
+            "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "pl2.omgcloud.ru",
-              "fingerprint": "firefox",
+              "serverName": "vp9.1145678.xyz",
+              "fingerprint": "qq",
               "allowInsecure": false
             },
-            "grpcSettings": {
-              "serviceName": "",
-              "multiMode": false
+            "wsSettings": {
+              "path": "/thread/list",
+              "headers": {
+                "Host": "vp9.1145678.xyz"
+              }
             }
           }
         },
@@ -154,11 +156,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "144.31.171.12",
-                "port": 443,
+                "address": "saas.sin.fan",
+                "port": 2087,
                 "users": [
                   {
-                    "id": "9c26c094-b48e-4be7-9c91-f960daace09a",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -166,16 +168,18 @@
             ]
           },
           "streamSettings": {
-            "network": "grpc",
+            "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "pl2.omgcloud.ru",
-              "fingerprint": "firefox",
+              "serverName": "vp2.1145678.xyz",
+              "fingerprint": "android",
               "allowInsecure": false
             },
-            "grpcSettings": {
-              "serviceName": "",
-              "multiMode": false
+            "wsSettings": {
+              "path": "/",
+              "headers": {
+                "Host": "vp2.1145678.xyz"
+              }
             }
           }
         },
@@ -185,27 +189,30 @@
           "settings": {
             "vnext": [
               {
-                "address": "38.128.66.32",
-                "port": 52014,
+                "address": "saas.sin.fan",
+                "port": 2096,
                 "users": [
                   {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
                   }
                 ]
               }
             ]
           },
           "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "cloudflare.com",
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp13.1145678.xyz",
               "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/",
+              "headers": {
+                "Host": "vp13.1145678.xyz"
+              }
             }
           }
         },
@@ -215,27 +222,30 @@
           "settings": {
             "vnext": [
               {
-                "address": "147.45.61.144",
-                "port": 443,
+                "address": "saas.sin.fan",
+                "port": 2096,
                 "users": [
                   {
-                    "id": "04812b68-47ad-48ee-b96d-ab9127679634",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
                   }
                 ]
               }
             ]
           },
           "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "s2.frenchymyrsep.click",
-              "fingerprint": "firefox",
-              "publicKey": "tmiOsPsVgiWU7usQWetCpVdEp3ZTWl9tPY-r399JdCs",
-              "shortId": "b725584749527b07",
-              "spiderX": "/"
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp13.1145678.xyz",
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/index/contentfp=chrome",
+              "headers": {
+                "Host": "vp13.1145678.xyz"
+              }
             }
           }
         },
@@ -245,27 +255,30 @@
           "settings": {
             "vnext": [
               {
-                "address": "186.244.245.117",
-                "port": 443,
+                "address": "saas.sin.fan",
+                "port": 2096,
                 "users": [
                   {
-                    "id": "753c69a3-c2c5-42fc-b212-d65be44eff11",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
                   }
                 ]
               }
             ]
           },
           "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "gateway.icloud.com",
-              "fingerprint": "chrome",
-              "publicKey": "MTckR4GDlgw8BzqJQh5l5f9N_kUyc1RdkY4otPcmEV0",
-              "shortId": "c5265be9bcd5c30c",
-              "spiderX": "/"
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp13.1145678.xyz",
+              "fingerprint": "ios",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/index/content",
+              "headers": {
+                "Host": "vp13.1145678.xyz"
+              }
             }
           }
         },
@@ -275,27 +288,30 @@
           "settings": {
             "vnext": [
               {
-                "address": "216.167.119.178",
-                "port": 40410,
+                "address": "saas.sin.fan",
+                "port": 2053,
                 "users": [
                   {
-                    "id": "0ef50eb6-5115-4809-8092-ae42e254aa83",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
                   }
                 ]
               }
             ]
           },
           "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "explore.amd.com",
-              "fingerprint": "firefox",
-              "publicKey": "wjtEpjV0phpqGgcRiq6B4ReVdJfCxaVW-SHCQVBi4mw",
-              "shortId": "d24288ca",
-              "spiderX": "/"
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp21.1145678.xyz",
+              "fingerprint": "android",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/items/downloads",
+              "headers": {
+                "Host": "vp21.1145678.xyz"
+              }
             }
           }
         },
@@ -305,27 +321,30 @@
           "settings": {
             "vnext": [
               {
-                "address": "207.244.243.12",
-                "port": 443,
+                "address": "saas.sin.fan",
+                "port": 2083,
                 "users": [
                   {
-                    "id": "a33f9fb8-51bb-46d0-8d3a-6b54fdc15943",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
                   }
                 ]
               }
             ]
           },
           "streamSettings": {
-            "network": "raw",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "www.cloudflare.com",
-              "fingerprint": "chrome",
-              "publicKey": "7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg",
-              "shortId": "d5f348390b201e86",
-              "spiderX": "/"
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp25.1145678.xyz",
+              "fingerprint": "firefox",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/comics/ads/threadfp=chrome",
+              "headers": {
+                "Host": "vp25.1145678.xyz"
+              }
             }
           }
         },
@@ -335,27 +354,30 @@
           "settings": {
             "vnext": [
               {
-                "address": "185.215.133.16",
-                "port": 52014,
+                "address": "saas.sin.fan",
+                "port": 2053,
                 "users": [
                   {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
                   }
                 ]
               }
             ]
           },
           "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "cloudflare.com",
-              "fingerprint": "random",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp11.1145678.xyz",
+              "fingerprint": "ios",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/",
+              "headers": {
+                "Host": "vp11.1145678.xyz"
+              }
             }
           }
         },
@@ -365,11 +387,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "85.208.69.43",
-                "port": 33055,
+                "address": "saas.sin.fan",
+                "port": 2053,
                 "users": [
                   {
-                    "id": "ce8faf30-b1d6-4a53-95a0-8520dc609db3",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -377,18 +399,18 @@
             ]
           },
           "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "yandex.ru",
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp21.1145678.xyz",
               "fingerprint": "chrome",
-              "publicKey": "1rvxGeCvBMccFM2LKGJ4SqezdkMxS4ZZagHR1MGdCgo",
-              "shortId": "77",
-              "spiderX": "/"
+              "allowInsecure": false
             },
-            "xhttpSettings": {
+            "wsSettings": {
               "path": "/",
-              "host": "85.208.69.43"
+              "headers": {
+                "Host": "vp21.1145678.xyz"
+              }
             }
           }
         },
@@ -398,11 +420,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "104.17.3.81",
+                "address": "saas.sin.fan",
                 "port": 2083,
                 "users": [
                   {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -413,308 +435,14 @@
             "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
+              "serverName": "vp14.1145678.xyz",
+              "fingerprint": "ios",
               "allowInsecure": false
             },
             "wsSettings": {
-              "path": "/",
+              "path": "/community/redirect.html",
               "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-11",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.17.145.43",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "firefox",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-12",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.17.3.81",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "firefox",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-13",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "188.114.97.6",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-14",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.16.117.43",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-15",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.16.7.70",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-16",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "159.112.235.52",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-17",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "185.215.133.16",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "cloudflare.com",
-              "fingerprint": "random",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "srv-18",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "172.64.150.205",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "srv-19",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.17.157.48",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
+                "Host": "vp14.1145678.xyz"
               }
             }
           }
@@ -735,7 +463,7 @@
           "protocol": "dns"
         }
       ],
-      "remarks": "⚡ Автовыбор | Xqwil | 300 ms",
+      "remarks": "⚡ Автовыбор | Xqwil | 91 ms",
       "observatory": {
         "subjectSelector": [
           "srv-01",
@@ -747,16 +475,7 @@
           "srv-07",
           "srv-08",
           "srv-09",
-          "srv-10",
-          "srv-11",
-          "srv-12",
-          "srv-13",
-          "srv-14",
-          "srv-15",
-          "srv-16",
-          "srv-17",
-          "srv-18",
-          "srv-19"
+          "srv-10"
         ],
         "probeURL": "https://www.gstatic.com/generate_204",
         "probeInterval": "30s",
@@ -857,1240 +576,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "144.31.171.20",
-                "port": 443,
+                "address": "saas.sin.fan",
+                "port": 2096,
                 "users": [
                   {
-                    "id": "743064d5-f1d6-4c04-bc2d-280eb047a750",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "grpc",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "pl2.omgcloud.ru",
-              "fingerprint": "firefox",
-              "allowInsecure": false
-            },
-            "grpcSettings": {
-              "serviceName": "",
-              "multiMode": false
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇵🇱 Польша | Xqwil | 302 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "144.31.171.12",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "9c26c094-b48e-4be7-9c91-f960daace09a",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "grpc",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "pl2.omgcloud.ru",
-              "fingerprint": "firefox",
-              "allowInsecure": false
-            },
-            "grpcSettings": {
-              "serviceName": "",
-              "multiMode": false
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇵🇱 Польша | Xqwil | 273 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "38.128.66.32",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "cloudflare.com",
-              "fingerprint": "chrome",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 76 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "147.45.61.144",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "04812b68-47ad-48ee-b96d-ab9127679634",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "s2.frenchymyrsep.click",
-              "fingerprint": "firefox",
-              "publicKey": "tmiOsPsVgiWU7usQWetCpVdEp3ZTWl9tPY-r399JdCs",
-              "shortId": "b725584749527b07",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇳🇱 Нидерланды | Xqwil | 317 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "186.244.245.117",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "753c69a3-c2c5-42fc-b212-d65be44eff11",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "gateway.icloud.com",
-              "fingerprint": "chrome",
-              "publicKey": "MTckR4GDlgw8BzqJQh5l5f9N_kUyc1RdkY4otPcmEV0",
-              "shortId": "c5265be9bcd5c30c",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 166 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "216.167.119.178",
-                "port": 40410,
-                "users": [
-                  {
-                    "id": "0ef50eb6-5115-4809-8092-ae42e254aa83",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "explore.amd.com",
-              "fingerprint": "firefox",
-              "publicKey": "wjtEpjV0phpqGgcRiq6B4ReVdJfCxaVW-SHCQVBi4mw",
-              "shortId": "d24288ca",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 265 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "207.244.243.12",
-                "port": 443,
-                "users": [
-                  {
-                    "id": "a33f9fb8-51bb-46d0-8d3a-6b54fdc15943",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "raw",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "www.cloudflare.com",
-              "fingerprint": "chrome",
-              "publicKey": "7pnL_m6XftDfRH5Lue-2zI1a0XWg-xcQd5F8m5lqChg",
-              "shortId": "d5f348390b201e86",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 75 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "185.215.133.16",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "cloudflare.com",
-              "fingerprint": "random",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 106 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "85.208.69.43",
-                "port": 33055,
-                "users": [
-                  {
-                    "id": "ce8faf30-b1d6-4a53-95a0-8520dc609db3",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "xhttp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "yandex.ru",
-              "fingerprint": "chrome",
-              "publicKey": "1rvxGeCvBMccFM2LKGJ4SqezdkMxS4ZZagHR1MGdCgo",
-              "shortId": "77",
-              "spiderX": "/"
-            },
-            "xhttpSettings": {
-              "path": "/",
-              "host": "85.208.69.43"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇨🇭 Швейцария | Xqwil | 373 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.17.3.81",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -2101,14 +591,292 @@
             "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "site.check-looks.space",
+              "serverName": "vp9.1145678.xyz",
+              "fingerprint": "qq",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/thread/list",
+              "headers": {
+                "Host": "vp9.1145678.xyz"
+              }
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole"
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 96 ms"
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "servers": [
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query",
+          {
+            "address": "https://common.dot.dns.yandex.net/dns-query",
+            "domains": [
+              "geosite:category-ru",
+              "regexp:\\.ru$",
+              "geosite:private"
+            ]
+          }
+        ],
+        "disableCache": false,
+        "queryStrategy": "UseIPv4",
+        "disableFallback": false
+      },
+      "log": {
+        "loglevel": "none"
+      },
+      "stats": {},
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "port": "53",
+            "type": "field",
+            "network": "udp",
+            "outboundTag": "dns-out"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "inbounds": [
+        {
+          "tag": "socks",
+          "port": 10808,
+          "listen": "127.0.0.1",
+          "protocol": "socks",
+          "settings": {
+            "udp": true,
+            "auth": "noauth"
+          }
+        },
+        {
+          "tag": "http",
+          "port": 10809,
+          "listen": "127.0.0.1",
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "saas.sin.fan",
+                "port": 2087,
+                "users": [
+                  {
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp2.1145678.xyz",
+              "fingerprint": "android",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/",
+              "headers": {
+                "Host": "vp2.1145678.xyz"
+              }
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole"
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 104 ms"
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "servers": [
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query",
+          {
+            "address": "https://common.dot.dns.yandex.net/dns-query",
+            "domains": [
+              "geosite:category-ru",
+              "regexp:\\.ru$",
+              "geosite:private"
+            ]
+          }
+        ],
+        "disableCache": false,
+        "queryStrategy": "UseIPv4",
+        "disableFallback": false
+      },
+      "log": {
+        "loglevel": "none"
+      },
+      "stats": {},
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "port": "53",
+            "type": "field",
+            "network": "udp",
+            "outboundTag": "dns-out"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "inbounds": [
+        {
+          "tag": "socks",
+          "port": 10808,
+          "listen": "127.0.0.1",
+          "protocol": "socks",
+          "settings": {
+            "udp": true,
+            "auth": "noauth"
+          }
+        },
+        {
+          "tag": "http",
+          "port": 10809,
+          "listen": "127.0.0.1",
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "saas.sin.fan",
+                "port": 2096,
+                "users": [
+                  {
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp13.1145678.xyz",
               "fingerprint": "chrome",
               "allowInsecure": false
             },
             "wsSettings": {
               "path": "/",
               "headers": {
-                "Host": "site.check-looks.space"
+                "Host": "vp13.1145678.xyz"
               }
             }
           }
@@ -2129,7 +897,7 @@
           "protocol": "dns"
         }
       ],
-      "remarks": "🇩🇪 Германия | Xqwil | 410 ms"
+      "remarks": "🇺🇸 США | Xqwil | 88 ms"
     },
     {
       "dns": {
@@ -2225,11 +993,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "104.17.145.43",
-                "port": 2083,
+                "address": "saas.sin.fan",
+                "port": 2096,
                 "users": [
                   {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -2240,14 +1008,431 @@
             "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "site.check-looks.space",
+              "serverName": "vp13.1145678.xyz",
+              "fingerprint": "chrome",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/index/contentfp=chrome",
+              "headers": {
+                "Host": "vp13.1145678.xyz"
+              }
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole"
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 77 ms"
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "servers": [
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query",
+          {
+            "address": "https://common.dot.dns.yandex.net/dns-query",
+            "domains": [
+              "geosite:category-ru",
+              "regexp:\\.ru$",
+              "geosite:private"
+            ]
+          }
+        ],
+        "disableCache": false,
+        "queryStrategy": "UseIPv4",
+        "disableFallback": false
+      },
+      "log": {
+        "loglevel": "none"
+      },
+      "stats": {},
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "port": "53",
+            "type": "field",
+            "network": "udp",
+            "outboundTag": "dns-out"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "inbounds": [
+        {
+          "tag": "socks",
+          "port": 10808,
+          "listen": "127.0.0.1",
+          "protocol": "socks",
+          "settings": {
+            "udp": true,
+            "auth": "noauth"
+          }
+        },
+        {
+          "tag": "http",
+          "port": 10809,
+          "listen": "127.0.0.1",
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "saas.sin.fan",
+                "port": 2096,
+                "users": [
+                  {
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp13.1145678.xyz",
+              "fingerprint": "ios",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/index/content",
+              "headers": {
+                "Host": "vp13.1145678.xyz"
+              }
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole"
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 82 ms"
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "servers": [
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query",
+          {
+            "address": "https://common.dot.dns.yandex.net/dns-query",
+            "domains": [
+              "geosite:category-ru",
+              "regexp:\\.ru$",
+              "geosite:private"
+            ]
+          }
+        ],
+        "disableCache": false,
+        "queryStrategy": "UseIPv4",
+        "disableFallback": false
+      },
+      "log": {
+        "loglevel": "none"
+      },
+      "stats": {},
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "port": "53",
+            "type": "field",
+            "network": "udp",
+            "outboundTag": "dns-out"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "inbounds": [
+        {
+          "tag": "socks",
+          "port": 10808,
+          "listen": "127.0.0.1",
+          "protocol": "socks",
+          "settings": {
+            "udp": true,
+            "auth": "noauth"
+          }
+        },
+        {
+          "tag": "http",
+          "port": 10809,
+          "listen": "127.0.0.1",
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "saas.sin.fan",
+                "port": 2053,
+                "users": [
+                  {
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp21.1145678.xyz",
+              "fingerprint": "android",
+              "allowInsecure": false
+            },
+            "wsSettings": {
+              "path": "/items/downloads",
+              "headers": {
+                "Host": "vp21.1145678.xyz"
+              }
+            }
+          }
+        },
+        {
+          "tag": "direct",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "block",
+          "protocol": "blackhole"
+        },
+        {
+          "tag": "dns-out",
+          "protocol": "dns"
+        }
+      ],
+      "remarks": "🇺🇸 США | Xqwil | 84 ms"
+    },
+    {
+      "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+          "dns.google": [
+            "8.8.8.8",
+            "8.8.4.4"
+          ],
+          "one.one.one.one": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "common.dot.dns.yandex.net": [
+            "77.88.8.8",
+            "77.88.8.1"
+          ]
+        },
+        "servers": [
+          "https://one.one.one.one/dns-query",
+          "https://dns.google/dns-query",
+          {
+            "address": "https://common.dot.dns.yandex.net/dns-query",
+            "domains": [
+              "geosite:category-ru",
+              "regexp:\\.ru$",
+              "geosite:private"
+            ]
+          }
+        ],
+        "disableCache": false,
+        "queryStrategy": "UseIPv4",
+        "disableFallback": false
+      },
+      "log": {
+        "loglevel": "none"
+      },
+      "stats": {},
+      "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+          {
+            "port": "53",
+            "type": "field",
+            "network": "udp",
+            "outboundTag": "dns-out"
+          },
+          {
+            "ip": [
+              "geoip:private",
+              "geoip:ru"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          },
+          {
+            "domain": [
+              "geosite:private",
+              "geosite:category-ru",
+              "regexp:.*\\.ru$"
+            ],
+            "type": "field",
+            "outboundTag": "direct"
+          }
+        ]
+      },
+      "inbounds": [
+        {
+          "tag": "socks",
+          "port": 10808,
+          "listen": "127.0.0.1",
+          "protocol": "socks",
+          "settings": {
+            "udp": true,
+            "auth": "noauth"
+          }
+        },
+        {
+          "tag": "http",
+          "port": 10809,
+          "listen": "127.0.0.1",
+          "protocol": "http",
+          "settings": {
+            "allowTransparent": false
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "proxy",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "saas.sin.fan",
+                "port": 2083,
+                "users": [
+                  {
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
+                    "encryption": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "ws",
+            "security": "tls",
+            "tlsSettings": {
+              "serverName": "vp25.1145678.xyz",
               "fingerprint": "firefox",
               "allowInsecure": false
             },
             "wsSettings": {
-              "path": "/",
+              "path": "/comics/ads/threadfp=chrome",
               "headers": {
-                "Host": "site.check-looks.space"
+                "Host": "vp25.1145678.xyz"
               }
             }
           }
@@ -2268,7 +1453,7 @@
           "protocol": "dns"
         }
       ],
-      "remarks": "🇩🇪 Германия | Xqwil | 403 ms"
+      "remarks": "🇺🇸 США | Xqwil | 132 ms"
     },
     {
       "dns": {
@@ -2364,11 +1549,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "104.17.3.81",
-                "port": 2083,
+                "address": "saas.sin.fan",
+                "port": 2053,
                 "users": [
                   {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -2379,14 +1564,14 @@
             "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "firefox",
+              "serverName": "vp11.1145678.xyz",
+              "fingerprint": "ios",
               "allowInsecure": false
             },
             "wsSettings": {
               "path": "/",
               "headers": {
-                "Host": "site.check-looks.space"
+                "Host": "vp11.1145678.xyz"
               }
             }
           }
@@ -2407,7 +1592,7 @@
           "protocol": "dns"
         }
       ],
-      "remarks": "🇩🇪 Германия | Xqwil | 390 ms"
+      "remarks": "🇺🇸 США | Xqwil | 91 ms"
     },
     {
       "dns": {
@@ -2503,11 +1688,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "188.114.97.6",
-                "port": 2083,
+                "address": "saas.sin.fan",
+                "port": 2053,
                 "users": [
                   {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -2518,14 +1703,14 @@
             "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "site.check-looks.space",
+              "serverName": "vp21.1145678.xyz",
               "fingerprint": "chrome",
               "allowInsecure": false
             },
             "wsSettings": {
               "path": "/",
               "headers": {
-                "Host": "site.check-looks.space"
+                "Host": "vp21.1145678.xyz"
               }
             }
           }
@@ -2546,7 +1731,7 @@
           "protocol": "dns"
         }
       ],
-      "remarks": "🇩🇪 Германия | Xqwil | 401 ms"
+      "remarks": "🇺🇸 США | Xqwil | 59 ms"
     },
     {
       "dns": {
@@ -2642,11 +1827,11 @@
           "settings": {
             "vnext": [
               {
-                "address": "104.16.117.43",
+                "address": "saas.sin.fan",
                 "port": 2083,
                 "users": [
                   {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+                    "id": "5d7b401c-78fa-4254-872e-6d42bf7e75ec",
                     "encryption": "none"
                   }
                 ]
@@ -2657,14 +1842,14 @@
             "network": "ws",
             "security": "tls",
             "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
+              "serverName": "vp14.1145678.xyz",
+              "fingerprint": "ios",
               "allowInsecure": false
             },
             "wsSettings": {
-              "path": "/",
+              "path": "/community/redirect.html",
               "headers": {
-                "Host": "site.check-looks.space"
+                "Host": "vp14.1145678.xyz"
               }
             }
           }
@@ -2685,699 +1870,7 @@
           "protocol": "dns"
         }
       ],
-      "remarks": "🇩🇪 Германия | Xqwil | 417 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.16.7.70",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇩🇪 Германия | Xqwil | 412 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "159.112.235.52",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇩🇪 Германия | Xqwil | 397 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "185.215.133.16",
-                "port": 52014,
-                "users": [
-                  {
-                    "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                    "encryption": "none",
-                    "flow": "xtls-rprx-vision"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "tcp",
-            "security": "reality",
-            "realitySettings": {
-              "serverName": "cloudflare.com",
-              "fingerprint": "random",
-              "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-              "shortId": "d4b7e8c1a9f2b3e5",
-              "spiderX": "/"
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇺🇸 США | Xqwil | 98 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "172.64.150.205",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇩🇪 Германия | Xqwil | 411 ms"
-    },
-    {
-      "dns": {
-        "tag": "dns_inbound",
-        "hosts": {
-          "dns.google": [
-            "8.8.8.8",
-            "8.8.4.4"
-          ],
-          "one.one.one.one": [
-            "1.1.1.1",
-            "1.0.0.1"
-          ],
-          "common.dot.dns.yandex.net": [
-            "77.88.8.8",
-            "77.88.8.1"
-          ]
-        },
-        "servers": [
-          "https://one.one.one.one/dns-query",
-          "https://dns.google/dns-query",
-          {
-            "address": "https://common.dot.dns.yandex.net/dns-query",
-            "domains": [
-              "geosite:category-ru",
-              "regexp:\\.ru$",
-              "geosite:private"
-            ]
-          }
-        ],
-        "disableCache": false,
-        "queryStrategy": "UseIPv4",
-        "disableFallback": false
-      },
-      "log": {
-        "loglevel": "none"
-      },
-      "stats": {},
-      "routing": {
-        "domainMatcher": "hybrid",
-        "domainStrategy": "IPIfNonMatch",
-        "rules": [
-          {
-            "port": "53",
-            "type": "field",
-            "network": "udp",
-            "outboundTag": "dns-out"
-          },
-          {
-            "ip": [
-              "geoip:private",
-              "geoip:ru"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          },
-          {
-            "domain": [
-              "geosite:private",
-              "geosite:category-ru",
-              "regexp:.*\\.ru$"
-            ],
-            "type": "field",
-            "outboundTag": "direct"
-          }
-        ]
-      },
-      "inbounds": [
-        {
-          "tag": "socks",
-          "port": 10808,
-          "listen": "127.0.0.1",
-          "protocol": "socks",
-          "settings": {
-            "udp": true,
-            "auth": "noauth"
-          }
-        },
-        {
-          "tag": "http",
-          "port": 10809,
-          "listen": "127.0.0.1",
-          "protocol": "http",
-          "settings": {
-            "allowTransparent": false
-          }
-        }
-      ],
-      "outbounds": [
-        {
-          "tag": "proxy",
-          "protocol": "vless",
-          "settings": {
-            "vnext": [
-              {
-                "address": "104.17.157.48",
-                "port": 2083,
-                "users": [
-                  {
-                    "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                    "encryption": "none"
-                  }
-                ]
-              }
-            ]
-          },
-          "streamSettings": {
-            "network": "ws",
-            "security": "tls",
-            "tlsSettings": {
-              "serverName": "site.check-looks.space",
-              "fingerprint": "chrome",
-              "allowInsecure": false
-            },
-            "wsSettings": {
-              "path": "/",
-              "headers": {
-                "Host": "site.check-looks.space"
-              }
-            }
-          }
-        },
-        {
-          "tag": "direct",
-          "protocol": "freedom",
-          "settings": {
-            "domainStrategy": "UseIPv4"
-          }
-        },
-        {
-          "tag": "block",
-          "protocol": "blackhole"
-        },
-        {
-          "tag": "dns-out",
-          "protocol": "dns"
-        }
-      ],
-      "remarks": "🇩🇪 Германия | Xqwil | 406 ms"
+      "remarks": "🇮🇳 Индия | Xqwil | 94 ms"
     }
   ]
 }
