@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 */2 * * *"
   workflow_dispatch:
+    inputs:
+      max_candidates:
+        description: "Ограничить число кандидатов (0 = все)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -19,11 +24,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: true
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
       - name: Install Python deps
         run: python -m pip install --upgrade pip && pip install requests urllib3
@@ -32,33 +41,39 @@ jobs:
         id: xray-cache
         uses: actions/cache@v4
         with:
-          path: |
-            xray
-            .xray_version
-          key: xray-linux-64-${{ hashFiles('.github/workflows/checker.yml') }}
+          path: xray
+          key: xray-linux-64-${{ runner.os }}-${{ hashFiles('.github/workflows/update.yml') }}
 
       - name: Install Xray-core
         if: steps.xray-cache.outputs.cache-hit != 'true'
         run: |
+          set -euo pipefail
           curl -fsSL -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
-          unzip -q xray.zip xray
+          unzip -q -o xray.zip xray
           chmod +x xray
           rm -f xray.zip
+
+      - name: Verify Xray binary
+        run: ./xray version | head -n 2
 
       - name: Run checker
         env:
           XRAY_BIN: ${{ github.workspace }}/xray
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          UPLOAD_VIA_API: "0"
           RU_REGION_PROXIES: ${{ vars.RU_REGION_PROXIES }}
-        run: python3 sis.py
+        run: python3 sis.py --max-candidates "${{ inputs.max_candidates || '0' }}"
 
       - name: Commit updated outputs
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add working_configs.txt safe_configs.txt happ_servers.json safe_servers.json blacklist_local.txt 2>/dev/null || git add -A
+          git reset -- xray 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "chore: update configs $(date -u +'%Y-%m-%d %H:%M')"
+            git pull --rebase --autostash origin "${{ github.ref_name }}"
             git push
           fi
