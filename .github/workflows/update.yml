@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,10 +24,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install Python deps
-        run: pip install --upgrade pip && pip install requests urllib3
+        run: python -m pip install --upgrade pip && pip install requests urllib3
 
       - name: Cache Xray binary
         id: xray-cache
@@ -48,17 +47,11 @@ jobs:
 
       - name: Run checker
         env:
-          RUN_ONCE: "1"
           XRAY_BIN: ${{ github.workspace }}/xray
-          SOURCES_LIST_URL: ${{ vars.SOURCES_LIST_URL }}
-          PANEL_TITLE: ${{ vars.PANEL_TITLE }}
-          TG_BOT_LINK: ${{ vars.TG_BOT_LINK }}
-          WEBPAGE_LINK: ${{ vars.WEBPAGE_LINK }}
-          UPLOAD_VIA_API: "0"
-          MAX_XRAY_CANDIDATES: "400"
-          MAX_SPEED_CANDIDATES: "100"
-          MIN_SPEED_NORMAL: "1.0"
-        run: python3 checker.py
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RU_REGION_PROXIES: ${{ vars.RU_REGION_PROXIES }}
+        run: python3 sis.py
 
       - name: Commit updated outputs
         run: |
@@ -66,6 +59,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "chore: update checked configs $(date -u +'%Y-%m-%d %H:%M')"
+            git commit -m "chore: update configs $(date -u +'%Y-%m-%d %H:%M')"
             git push
           fi
