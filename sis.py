@@ -20,7 +20,7 @@ import uuid
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
-from typing import Optional
+from typing import Any, Optional
 
 import requests
 import urllib3
@@ -29,15 +29,19 @@ from urllib3.util.retry import Retry
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+# --- Источники и публикация ---
 SOURCES_LIST_URL = os.getenv(
     "SOURCES_LIST_URL",
     "https://raw.githubusercontent.com/qw1ls/vlessqwils/refs/heads/main/sources.txt",
-)
+).strip()
+SOURCES_FILE = os.getenv("SOURCES_FILE", "sources.txt").strip()
 WHITELIST_URL = os.getenv("WHITELIST_URL", "").strip()
+FETCH_PROXY = os.getenv("FETCH_PROXY", "").strip()
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
 GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY", "").strip()
 BRANCH = os.getenv("BRANCH", "main").strip()
+UPLOAD_VIA_API = os.getenv("UPLOAD_VIA_API", "0").strip() == "1"
 
 SUB_TITLE = os.getenv("SUB_TITLE", "Pockompozop JSON t.me/qw1lsVPN").strip()
 SUB_DESC = os.getenv(
@@ -49,13 +53,15 @@ WORKING_OUTPUT = os.getenv("OUTPUT_FILE", "working_configs.txt").strip()
 SAFE_OUTPUT = os.getenv("SAFE_OUTPUT_FILE", "safe_configs.txt").strip()
 HAPP_JSON_FILE = os.getenv("HAPP_JSON_FILE", "happ_servers.json").strip()
 SAFE_JSON_FILE = os.getenv("SAFE_JSON_FILE", "safe_servers.json").strip()
+
 MAX_PER_COUNTRY = int(os.getenv("MAX_PER_COUNTRY", "20"))
 SECURITY_WORKERS = int(os.getenv("SECURITY_WORKERS", "14"))
 SECURITY_TIMEOUT = float(os.getenv("SECURITY_TIMEOUT", "4.0"))
 MAX_SAFE_LATENCY_MS = float(os.getenv("MAX_SAFE_LATENCY_MS", "2600.0"))
 BLACKLIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blacklist_local.txt")
+BLACKLIST_AGE_LIMIT = int(os.getenv("BLACKLIST_AGE_LIMIT", str(45 * 60)))
 
-# Проверка из 3 регионов РФ (опционально можно задать RU_REGION_PROXIES="MSK=http://...,SPB=http://...,EKB=http://...")
+# --- 3 региона РФ ---
 RU_REGION_ENDPOINTS: list[tuple[str, str]] = [
     ("MSK", "https://www.mos.ru/"),
     ("SPB", "https://www.gov.spb.ru/"),
@@ -64,7 +70,7 @@ RU_REGION_ENDPOINTS: list[tuple[str, str]] = [
 MIN_RU_REGIONS_OK = int(os.getenv("MIN_RU_REGIONS_OK", "2"))
 RU_REGION_CHECK_TIMEOUT = float(os.getenv("RU_REGION_CHECK_TIMEOUT", "4.0"))
 
-# Кандидаты RU-сайтов для предварительной проверки под Reality / TLS SNI
+# --- SNI пул РФ ---
 RU_SNI_CANDIDATES = [
     d.strip()
     for d in os.getenv(
@@ -83,7 +89,6 @@ EU_FLAG = "🇪🇺"
 MOBILE_WL_FLAG = "📱"
 SAFE_BADGE = "🛡️ безопасный"
 DISCLAIMER_SUFFIX = "автор не гарантирует ПОЛНОЙ безопасности!"
-BLACKLIST_AGE_LIMIT = int(os.getenv("BLACKLIST_AGE_LIMIT", str(45 * 60)))
 
 WHITE_TEST_DOMAINS = [
     "www.youtube.com",
@@ -154,27 +159,10 @@ FIFTH_STEP_CHECKS = [
 DEFAULT_WHITELIST_DOMAINS: list[str] = [
     "gosuslugi.ru", "esia.gosuslugi.ru", "nalog.gov.ru", "nalog.ru", "mos.ru",
     "sberbank.ru", "online.sberbank.ru", "tbank.ru", "alfabank.ru", "vtb.ru",
-    "raiffeisen.ru", "gazprombank.ru", "psbank.ru", "sovcombank.ru", "open.ru",
-    "pochtabank.ru", "mkb.ru", "unicreditbank.ru", "otkritie.ru", "bcs.ru",
     "yandex.ru", "ya.ru", "mail.ru", "vk.com", "vk.ru", "ok.ru", "dzen.ru",
-    "rutube.ru", "kinopoisk.ru", "music.yandex.ru", "disk.yandex.ru", "cloud.mail.ru",
-    "ozon.ru", "wildberries.ru", "wb.ru", "avito.ru", "lamoda.ru", "dns-shop.ru",
-    "citilink.ru", "mvideo.ru", "eldorado.ru", "megamarket.ru", "kufar.by",
-    "hh.ru", "superjob.ru", "rabota.ru", "cian.ru", "domclick.ru",
-    "rzd.ru", "aeroflot.ru", "s7.ru", "pobeda.aero", "tutu.ru", "aviasales.ru",
-    "pochta.ru", "cdek.ru", "boxberry.ru", "dellin.ru", "pecom.ru",
-    "max.ru", "vkvideo.ru", "2gis.ru", "gismeteo.ru", "rp5.ru",
-    "rbc.ru", "ria.ru", "tass.ru", "kommersant.ru", "vedomosti.ru",
-    "lenta.ru", "gazeta.ru", "iz.ru", "fontanka.ru", "e1.ru",
-    "habr.com", "vc.ru", "dtf.ru", "pikabu.ru", "ixbt.com", "3dnews.ru",
-    "overclockers.ru", "cnews.ru", "banki.ru", "sravni.ru", "moex.com",
-    "cbr.ru", "kremlin.ru", "government.ru", "duma.gov.ru", "mvd.ru",
-    "edu.gov.ru", "minzdrav.gov.ru", "rospotrebnadzor.ru", "fssp.gov.ru", "gibdd.ru",
-    "kion.ru", "wink.ru", "ivi.ru", "premier.one", "start.ru",
-    "litres.ru", "mybook.ru", "chip-dip.ru", "vseinstrumenti.ru", "petrovich.ru",
-    "leroymerlin.ru", "lemanapro.ru", "hoff.ru", "kari.com", "sportmaster.ru",
-    "apteka.ru", "eapteka.ru", "zdravcity.ru", "rigla.ru", "invitro.ru",
-    "gemotest.ru", "helix.ru", "nspd.gov.ru", "rosreestr.gov.ru", "egrn.ru",
+    "rutube.ru", "kinopoisk.ru", "ozon.ru", "wildberries.ru", "wb.ru", "avito.ru",
+    "dns-shop.ru", "rzd.ru", "aeroflot.ru", "pochta.ru", "cdek.ru", "max.ru",
+    "habr.com", "vc.ru", "rbc.ru", "ria.ru", "tass.ru", "gismeteo.ru", "2gis.ru",
 ]
 
 BLOCK_MARKERS = (
@@ -195,14 +183,11 @@ SPEEDTEST_URLS = [
 ]
 BLOCKED_COUNTRIES = {"JP", "VN", "AF", "IR", "TM", "CN", "KR"}
 
-# Базовый шаблон Xray JSON для обычных серверов
-XRAY_BASE_TEMPLATE: dict = {
+XRAY_BASE_TEMPLATE: dict[str, Any] = {
     "dns": {
         "tag": "dns_inbound",
         "hosts": {
             "dns.google": ["8.8.8.8", "8.8.4.4"],
-            "lkfl2.nalog.ru": "213.24.64.175",
-            "lknpd.nalog.ru": "213.24.64.181",
             "one.one.one.one": ["1.1.1.1", "1.0.0.1"],
             "common.dot.dns.yandex.net": ["77.88.8.8", "77.88.8.1"],
         },
@@ -211,15 +196,7 @@ XRAY_BASE_TEMPLATE: dict = {
             "https://dns.google/dns-query",
             {
                 "address": "https://common.dot.dns.yandex.net/dns-query",
-                "domains": [
-                    "geosite:category-ru",
-                    "regexp:\\.ru$",
-                    "regexp:\\.su$",
-                    "regexp:\\.xn--p1ai$",
-                    "regexp:\\.xn--p1acf$",
-                    "regexp:\\.xn--p1ag$",
-                    "geosite:private",
-                ],
+                "domains": ["geosite:category-ru", "regexp:\\.ru$", "geosite:private"],
             },
         ],
         "disableCache": False,
@@ -229,68 +206,19 @@ XRAY_BASE_TEMPLATE: dict = {
     "log": {"loglevel": "none"},
     "stats": {},
     "policy": {
-        "levels": {
-            "8": {
-                "connIdle": 300,
-                "handshake": 4,
-                "uplinkOnly": 2,
-                "downlinkOnly": 2,
-            }
-        },
-        "system": {
-            "statsOutboundUplink": True,
-            "statsOutboundDownlink": True,
-        },
+        "levels": {"8": {"connIdle": 300, "handshake": 4, "uplinkOnly": 2, "downlinkOnly": 2}},
+        "system": {"statsOutboundUplink": True, "statsOutboundDownlink": True},
     },
     "routing": {
-        "rules": [
-            {"port": "53", "type": "field", "network": "udp", "outboundTag": "dns-out"},
-            {"type": "field", "domain": ["domain:one.one", "domain:dns.google"], "outboundTag": "proxy"},
-            {"ip": ["1.1.1.1", "1.0.0.1", "8.8.8.8", "8.8.4.4"], "type": "field", "outboundTag": "proxy"},
-            {"type": "field", "domain": ["domain:yandex.net"], "outboundTag": "direct"},
-            {"ip": ["77.88.8.8", "77.88.8.1"], "type": "field", "outboundTag": "direct"},
-            {"type": "field", "domain": ["domain:oneme.ru", "domain:max.ru"], "outboundTag": "block"},
-            {
-                "type": "field",
-                "domain": [
-                    "domain:t-bank-app.ru", "domain:tbank.ru", "domain:tinkoff.ru",
-                    "domain:sberbank.ru", "domain:vtb.ru", "domain:otpbank.ru", "domain:alfabank.ru",
-                ],
-                "outboundTag": "direct",
-            },
-            {
-                "ip": [
-                    "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
-                    "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16",
-                    "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4",
-                    "240.0.0.0/4", "::1/128", "fc00::/7", "fe80::/10", "ff00::/8",
-                    "87.240.128.0/18", "93.186.224.0/20", "95.163.32.0/19", "185.32.248.0/22",
-                ],
-                "type": "field",
-                "outboundTag": "direct",
-            },
-            {
-                "type": "field",
-                "domain": [
-                    "domain:local", "domain:localhost", "domain:vk.ru", "domain:vk.com",
-                    "domain:gosuslugi.ru", "domain:gov.ru", "domain:ozon.ru", "domain:wildberries.ru",
-                    "domain:yandex.ru", "domain:ya.ru", "domain:mail.ru", "domain:rutube.ru",
-                    "domain:kinopoisk.ru", "domain:avito.ru", "domain:rzd.ru", "domain:mos.ru",
-                ],
-                "outboundTag": "direct",
-            },
-            {"type": "field", "protocol": ["bittorrent"], "outboundTag": "direct"},
-            {"port": "22", "type": "field", "outboundTag": "direct"},
-            {
-                "type": "field",
-                "domain": ["geosite:category-ru", "regexp:.*\\.ru$", "regexp:.*\\.xn--p1ai$"],
-                "outboundTag": "direct",
-            },
-            {"ip": ["geoip:private", "geoip:ru"], "type": "field", "outboundTag": "direct"},
-            {"domain": ["geosite:private"], "type": "field", "outboundTag": "direct"},
-        ],
         "domainMatcher": "hybrid",
         "domainStrategy": "IPIfNonMatch",
+        "rules": [
+            {"port": "53", "type": "field", "network": "udp", "outboundTag": "dns-out"},
+            {"type": "field", "domain": ["domain:oneme.ru", "domain:max.ru"], "outboundTag": "block"},
+            {"type": "field", "protocol": ["bittorrent"], "outboundTag": "direct"},
+            {"ip": ["geoip:private", "geoip:ru"], "outboundTag": "direct"},
+            {"domain": ["geosite:private", "geosite:category-ru", "regexp:.*\\.ru$"], "outboundTag": "direct"},
+        ],
     },
     "inbounds": [
         {
@@ -317,28 +245,70 @@ XRAY_BASE_TEMPLATE: dict = {
     ],
 }
 
-# Шаблон Xray JSON для white list серверов (мобильный LTE/5G профиль с xhttp packet-up)
-XRAY_MOBILE_WHITELIST_TEMPLATE: dict = copy.deepcopy(XRAY_BASE_TEMPLATE)
-XRAY_MOBILE_WHITELIST_TEMPLATE["log"] = {"loglevel": "warning"}
+XRAY_MOBILE_WHITELIST_TEMPLATE: dict[str, Any] = {
+    "dns": {
+        "tag": "dns_inbound",
+        "hosts": {
+            "dns.google": ["8.8.8.8", "8.8.4.4"],
+            "one.one.one.one": ["1.1.1.1", "1.0.0.1"],
+            "common.dot.dns.yandex.net": ["77.88.8.8", "77.88.8.1"],
+        },
+        "queryStrategy": "UseIPv4",
+        "disableCache": False,
+        "disableFallback": False,
+        "servers": [
+            "https://common.dot.dns.yandex.net/dns-query",
+            "https://one.one.one.one/dns-query",
+            "https://dns.google/dns-query",
+        ],
+    },
+    "inbounds": [
+        {
+            "listen": "127.0.0.1",
+            "port": 10808,
+            "protocol": "socks",
+            "settings": {"accounts": [{"pass": "7k7LC4mor5H9", "user": "happ-socks"}], "auth": "password", "udp": True, "userLevel": 8},
+            "sniffing": {"destOverride": ["http", "tls", "quic"], "enabled": True},
+            "tag": "socks",
+        },
+        {
+            "listen": "127.0.0.1",
+            "port": 10809,
+            "protocol": "http",
+            "settings": {"allowTransparent": False, "userLevel": 8},
+            "sniffing": {"destOverride": ["http", "tls", "quic"], "enabled": True},
+            "tag": "http",
+        },
+    ],
+    "log": {"loglevel": "warning"},
+    "outbounds": [
+        {"tag": "direct", "protocol": "freedom", "settings": {"domainStrategy": "UseIPv4"}},
+        {"tag": "block", "protocol": "blackhole"},
+        {"tag": "dns-out", "protocol": "dns"},
+    ],
+    "remarks": "",
+    "routing": {
+        "domainMatcher": "hybrid",
+        "domainStrategy": "IPIfNonMatch",
+        "rules": [
+            {"network": "udp", "outboundTag": "dns-out", "port": "53"},
+            {"ip": ["geoip:private", "geoip:ru"], "outboundTag": "direct"},
+            {"domain": ["geosite:private", "geosite:category-ru", "regexp:.*\\.ru$"], "outboundTag": "direct"},
+        ],
+    },
+    "stats": {},
+}
 
 blacklist_dict: dict[tuple[str, int], int] = {}
 blacklist_lock = Lock()
 country_cache: dict[str, tuple[str, str]] = {}
 country_lock = Lock()
 dns_cache: dict[str, Optional[str]] = {}
-diag_lock = Lock()
-diag_shown = 0
 xray_bin_cache: Optional[str] = None
 active_sni_pool: list[str] = []
 
 _session = requests.Session()
-_session.headers.update(
-    {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Connection": "close",
-    }
-)
+_session.headers.update({"User-Agent": "Mozilla/5.0", "Connection": "close"})
 _retry = Retry(total=1, backoff_factor=0.2, status_forcelist=[429, 500, 502, 503])
 _adapter = HTTPAdapter(max_retries=_retry, pool_connections=40, pool_maxsize=40)
 _session.mount("http://", _adapter)
@@ -349,171 +319,44 @@ def log(msg: str) -> None:
     print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def log_diag(msg: str) -> None:
-    global diag_shown
-    with diag_lock:
-        if diag_shown < 12:
-            diag_shown += 1
-            log(f"[DIAG] {msg}")
-
-
-def _parse_ru_region_proxies() -> dict[str, str]:
-    raw = os.getenv("RU_REGION_PROXIES", "").strip()
-    result: dict[str, str] = {}
-    if not raw:
-        return result
-    for part in raw.split(","):
-        if "=" in part:
-            reg, url = part.split("=", 1)
-            reg, url = reg.strip().upper(), url.strip()
-            if reg and url:
-                result[reg] = url
-    return result
-
-
-def check_three_ru_regions(http_port: int) -> tuple[int, dict[str, Optional[float]]]:
-    """
-    Проверяет доступность и отклик из 3 регионов РФ (MSK, SPB, EKB).
-    Если задан RU_REGION_PROXIES, дополнительно прогоняет запрос через региональный прокси.
-    """
-    proxies = {
-        "http": f"http://127.0.0.1:{http_port}",
-        "https": f"http://127.0.0.1:{http_port}",
-    }
-    region_proxies = _parse_ru_region_proxies()
-    results: dict[str, Optional[float]] = {}
-    ok_count = 0
-
-    for region_code, url in RU_REGION_ENDPOINTS:
-        t0 = time.perf_counter()
-        ok = False
-        try:
-            r = requests.get(
-                url,
-                proxies=proxies,
-                timeout=RU_REGION_CHECK_TIMEOUT,
-                allow_redirects=True,
-                verify=False,
-            )
-            if 200 <= r.status_code < 400:
-                ok = True
-        except requests.RequestException:
-            ok = False
-
-        if ok and region_code in region_proxies:
-            reg_proxy = {"http": region_proxies[region_code], "https": region_proxies[region_code]}
-            try:
-                r2 = requests.get(url, proxies=reg_proxy, timeout=RU_REGION_CHECK_TIMEOUT, verify=False)
-                ok = 200 <= r2.status_code < 400
-            except requests.RequestException:
-                ok = False
-
-        if ok:
-            ok_count += 1
-            results[region_code] = round((time.perf_counter() - t0) * 1000.0, 1)
-        else:
-            results[region_code] = None
-
-    return ok_count, results
+def _atomic_write(path: str, content: str) -> None:
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(content)
+    os.replace(tmp, path)
 
 
 def _is_valid_uuid(val: str) -> bool:
-    if not val or not isinstance(val, str):
-        return False
     try:
-        u = uuid.UUID(val.strip())
-        return str(u) == val.strip().lower()
-    except (ValueError, AttributeError):
+        u = uuid.UUID((val or "").strip())
+        return str(u) == (val or "").strip().lower()
+    except Exception:
         return False
 
 
 def _is_valid_domain(val: str) -> bool:
-    if not val or not isinstance(val, str):
-        return False
-    d = val.strip().lower().lstrip(".")
-    if len(d) < 4 or len(d) > 253 or "." not in d:
-        return False
-    if re.search(r"[\s/\\:?#@!$&*()+=\[\]{}|<>\"']", d):
-        return False
-    return True
-
-
-def probe_single_ru_sni(domain: str, timeout: float = RU_SNI_PROBE_TIMEOUT) -> Optional[tuple[str, float]]:
-    clean_domain = domain.strip().lower().lstrip(".")
-    if not clean_domain:
-        return None
-    try:
-        ctx = ssl.create_default_context()
-        ctx.minimum_version = ssl.TLSVersion.TLSv1_3
-        ctx.set_alpn_protocols(["h2", "http/1.1"])
-        t0 = time.perf_counter()
-        with socket.create_connection((clean_domain, 443), timeout=timeout) as raw_sock:
-            with ctx.wrap_socket(raw_sock, server_hostname=clean_domain) as tls_sock:
-                if tls_sock.version() != "TLSv1.3":
-                    return None
-                if tls_sock.selected_alpn_protocol() not in ("h2", "http/1.1"):
-                    return None
-        tls_ms = (time.perf_counter() - t0) * 1000.0
-        resp = requests.head(f"https://{clean_domain}/", timeout=timeout, allow_redirects=True)
-        if resp.status_code >= 500:
-            return None
-        return clean_domain, round(tls_ms, 1)
-    except Exception:
-        return None
-
-
-def select_working_ru_sni_pool() -> list[str]:
-    if not REALITY_SNI_EXPAND or not RU_SNI_CANDIDATES:
-        return []
-    working: list[tuple[str, float]] = []
-    with ThreadPoolExecutor(max_workers=min(12, len(RU_SNI_CANDIDATES))) as ex:
-        fut_map = {ex.submit(probe_single_ru_sni, d): d for d in RU_SNI_CANDIDATES}
-        for fut in as_completed(fut_map):
-            res = fut.result()
-            if res:
-                working.append(res)
-    working.sort(key=lambda x: x[1])
-    selected = [dom for dom, _ in working[:REALITY_SNI_TOP_N]]
-    return selected or RU_SNI_CANDIDATES[:REALITY_SNI_TOP_N]
+    d = (val or "").strip().lower().lstrip(".")
+    return 4 <= len(d) <= 253 and "." in d and not re.search(r"[\s/\\:?#@!$&*()+=\[\]{}|<>\"']", d)
 
 
 def find_xray_binary() -> Optional[str]:
     global xray_bin_cache
     if xray_bin_cache is not None:
         return xray_bin_cache or None
-    candidates = [
+    for c in [
         os.environ.get("XRAY_BIN", "").strip(),
         shutil.which("xray") or "",
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "xray"),
         os.path.join(os.getcwd(), "xray"),
-        "/usr/local/bin/xray",
-        "/usr/bin/xray",
-    ]
-    for c in candidates:
+    ]:
         if c and os.path.isfile(c) and os.access(c, os.X_OK):
             xray_bin_cache = c
             return c
     xray_bin_cache = ""
     return None
-
-
-def time_left(started_at: float) -> bool:
-    return (time.monotonic() - started_at) < MAX_RUN_SECONDS
-
-
-def load_whitelist_domains() -> list[str]:
-    domains = list(dict.fromkeys(d.strip().lower().lstrip(".") for d in DEFAULT_WHITELIST_DOMAINS if d.strip()))
-    if WHITELIST_URL:
-        try:
-            r = _session.get(WHITELIST_URL, timeout=10)
-            if r.status_code == 200:
-                for line in r.text.splitlines():
-                    clean = line.strip().lower().lstrip(".")
-                    if clean and not clean.startswith("#") and clean not in domains:
-                        domains.append(clean.split()[0])
-        except Exception:
-            pass
-    return domains
 
 
 def resolve_host(host: str) -> Optional[str]:
@@ -570,6 +413,8 @@ def get_country_by_ip_or_host(target: str) -> tuple[str, str]:
         f"http://ip-api.com/json/{ip}?fields=status,country,countryCode",
         f"https://ipwho.is/{ip}",
         f"https://freeipapi.com/api/json/{ip}",
+        f"https://api.country.is/{ip}",
+        f"http://api.db-ip.com/v2/free/{ip}",
     ]
     random.shuffle(providers)
     for url in providers:
@@ -577,9 +422,9 @@ def get_country_by_ip_or_host(target: str) -> tuple[str, str]:
             r = requests.get(url, timeout=2.5)
             if r.status_code == 200:
                 d = r.json()
-                code = str(d.get("countryCode") or d.get("country_code") or "").upper()
-                name = str(d.get("country") or d.get("countryName") or "Unknown")
-                if len(code) == 2:
+                code = str(d.get("countryCode") or d.get("country_code") or d.get("country") or "").upper()
+                name = str(d.get("country") or d.get("countryName") or code or "Unknown")
+                if len(code) == 2 and code.isalpha():
                     res = (name, code)
                     with country_lock:
                         country_cache[ip] = res
@@ -593,8 +438,7 @@ def get_country_by_ip_or_host(target: str) -> tuple[str, str]:
 
 
 def load_blacklist() -> None:
-    global blacklist_dict
-    blacklist_dict = {}
+    blacklist_dict.clear()
     if not os.path.exists(BLACKLIST_FILE):
         return
     now = int(time.time())
@@ -608,6 +452,16 @@ def load_blacklist() -> None:
                         blacklist_dict[(h, p)] = ts
                 except ValueError:
                     pass
+
+
+def purge_and_save_blacklist() -> None:
+    now = int(time.time())
+    with blacklist_lock:
+        expired = [k for k, ts in blacklist_dict.items() if now - ts > BLACKLIST_AGE_LIMIT]
+        for k in expired:
+            del blacklist_dict[k]
+        snapshot = dict(blacklist_dict)
+    _atomic_write(BLACKLIST_FILE, "".join(f"{h}:{p}:{ts}\n" for (h, p), ts in sorted(snapshot.items())))
 
 
 def is_blacklisted(host: str, port: int) -> bool:
@@ -624,18 +478,6 @@ def is_blacklisted(host: str, port: int) -> bool:
 def add_to_blacklist_local(host: str, port: int) -> None:
     with blacklist_lock:
         blacklist_dict.setdefault((host, port), int(time.time()))
-
-
-def save_blacklist() -> None:
-    now = int(time.time())
-    with blacklist_lock:
-        snapshot = {k: ts for k, ts in blacklist_dict.items() if now - ts <= BLACKLIST_AGE_LIMIT}
-    try:
-        with open(BLACKLIST_FILE, "w", encoding="utf-8") as f:
-            for (h, p), ts in sorted(snapshot.items()):
-                f.write(f"{h}:{p}:{ts}\n")
-    except OSError:
-        pass
 
 
 def clean_config_line(line: str) -> str:
@@ -715,12 +557,12 @@ def replace_reality_sni(line: str, new_sni: str) -> Optional[str]:
     return urllib.parse.urlunparse((p.scheme, p.netloc, p.path, p.params, urllib.parse.urlencode(params), ""))
 
 
-def _build_stream_settings(query: dict, fallback_host: str) -> dict:
+def _build_stream_settings(query: dict, fallback_host: str) -> dict[str, Any]:
     network = (query.get("type", ["tcp"])[0] or "tcp").lower()
     security = (query.get("security", ["none"])[0] or "none").lower()
     sni = (query.get("sni", query.get("host", [fallback_host]))[0] or fallback_host).strip()
     fp = (query.get("fp", ["chrome"])[0] or "chrome").strip()
-    stream: dict = {"network": network}
+    stream: dict[str, Any] = {"network": network}
     if security == "reality" and (query.get("pbk", [""])[0] or "").strip():
         stream["security"] = "reality"
         stream["realitySettings"] = {
@@ -735,7 +577,7 @@ def _build_stream_settings(query: dict, fallback_host: str) -> dict:
     return stream
 
 
-def _line_to_outbound(line: str, tag: str = "proxy") -> Optional[dict]:
+def _line_to_outbound(line: str, tag: str = "proxy") -> Optional[dict[str, Any]]:
     cleaned = clean_config_line(line)
     try:
         p = urllib.parse.urlparse(cleaned)
@@ -778,6 +620,73 @@ def _line_to_outbound(line: str, tag: str = "proxy") -> Optional[dict]:
     return None
 
 
+def build_mobile_whitelist_xray_config(line: str, outbound: dict[str, Any], remarks: str, sni_pool: list[str], strict_tls: bool = False) -> dict[str, Any]:
+    cfg = copy.deepcopy(XRAY_MOBILE_WHITELIST_TEMPLATE)
+    cfg["remarks"] = remarks
+    active_sni = sni_pool[0] if sni_pool else "gosuslugi.ru"
+    proxy_out = copy.deepcopy(outbound)
+    proxy_out["tag"] = "proxy"
+    stream = proxy_out.setdefault("streamSettings", {})
+    if strict_tls and stream.get("security") == "tls":
+        stream.setdefault("tlsSettings", {})["allowInsecure"] = False
+    if stream.get("security") == "tls":
+        stream.setdefault("tlsSettings", {})["serverName"] = active_sni
+    cfg["outbounds"] = [proxy_out] + cfg["outbounds"]
+    return cfg
+
+
+def build_full_xray_config(line: str, outbound: dict[str, Any], remarks: str, is_white: bool, sni_pool: list[str], strict_tls: bool = False) -> dict[str, Any]:
+    if is_white:
+        return build_mobile_whitelist_xray_config(line, outbound, remarks, sni_pool, strict_tls=strict_tls)
+    cfg = copy.deepcopy(XRAY_BASE_TEMPLATE)
+    cfg["remarks"] = remarks
+    proxy_out = copy.deepcopy(outbound)
+    proxy_out["tag"] = "proxy"
+    if strict_tls and (proxy_out.get("streamSettings") or {}).get("security") == "tls":
+        (proxy_out["streamSettings"].setdefault("tlsSettings", {}))["allowInsecure"] = False
+    cfg["outbounds"] = [proxy_out] + cfg["outbounds"]
+    return cfg
+
+
+def _validate_built_xray_json(cfg: dict[str, Any]) -> bool:
+    proxy = next((o for o in (cfg.get("outbounds") or []) if isinstance(o, dict) and o.get("tag") == "proxy"), None)
+    if not proxy:
+        return False
+    sec = ((proxy.get("streamSettings") or {}).get("security") or "").lower()
+    return sec in ("tls", "reality")
+
+
+def probe_single_ru_sni(domain: str, timeout: float = RU_SNI_PROBE_TIMEOUT) -> Optional[tuple[str, float]]:
+    clean = domain.strip().lower().lstrip(".")
+    try:
+        ctx = ssl.create_default_context()
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+        ctx.set_alpn_protocols(["h2", "http/1.1"])
+        t0 = time.perf_counter()
+        with socket.create_connection((clean, 443), timeout=timeout) as raw_sock:
+            with ctx.wrap_socket(raw_sock, server_hostname=clean) as tls_sock:
+                if tls_sock.version() != "TLSv1.3" or tls_sock.selected_alpn_protocol() not in ("h2", "http/1.1"):
+                    return None
+        tls_ms = (time.perf_counter() - t0) * 1000.0
+        r = requests.head(f"https://{clean}/", timeout=timeout, allow_redirects=True)
+        return (clean, round(tls_ms, 1)) if r.status_code < 500 else None
+    except Exception:
+        return None
+
+
+def select_working_ru_sni_pool() -> list[str]:
+    if not REALITY_SNI_EXPAND or not RU_SNI_CANDIDATES:
+        return []
+    working: list[tuple[str, float]] = []
+    with ThreadPoolExecutor(max_workers=min(12, len(RU_SNI_CANDIDATES))) as ex:
+        for fut in as_completed([ex.submit(probe_single_ru_sni, d) for d in RU_SNI_CANDIDATES]):
+            res = fut.result()
+            if res:
+                working.append(res)
+    working.sort(key=lambda x: x[1])
+    return [d for d, _ in working[:REALITY_SNI_TOP_N]] or RU_SNI_CANDIDATES[:REALITY_SNI_TOP_N]
+
+
 def tcp_ping(host: str, port: int, timeout_s: Optional[float] = None) -> Optional[float]:
     try:
         t0 = time.perf_counter()
@@ -806,43 +715,57 @@ def wait_for_port(port: int, timeout: float = XRAY_STARTUP_TIMEOUT, proc: Option
     return False
 
 
-def _spawn_xray(outbound: dict, http_port: int):
+def _spawn_xray(outbound: dict[str, Any], http_port: int):
     xray_bin = find_xray_binary()
     if not xray_bin:
-        return None, None, None
+        return None, None
     cfg = {
         "log": {"loglevel": "error"},
         "inbounds": [{"listen": "127.0.0.1", "port": http_port, "protocol": "http"}],
         "outbounds": [{**outbound, "tag": "proxy"}, {"protocol": "freedom", "tag": "direct"}],
     }
-    try:
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False, encoding="utf-8") as f:
-            json.dump(cfg, f)
-            path = f.name
-        proc = subprocess.Popen([xray_bin, "run", "-config", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)
-        return proc, path, None
-    except OSError:
-        return None, None, None
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False, encoding="utf-8") as f:
+        json.dump(cfg, f)
+        path = f.name
+    proc = subprocess.Popen([xray_bin, "run", "-config", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)
+    return proc, path
 
 
-def _stop_xray(proc, path, err_path=None) -> None:
+def _stop_xray(proc, path) -> None:
     if proc:
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
             proc.wait(timeout=1.0)
         except Exception:
             pass
-    for p in (path, err_path):
-        if p and os.path.exists(p):
-            try:
-                os.unlink(p)
-            except OSError:
-                pass
+    if path and os.path.exists(path):
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
-def _probe_url(url: str, timeout: float, expected_status=None, body_marker=None, proxies=None, latency_out=None, verify_ssl=False) -> bool:
+def check_three_ru_regions(http_port: int) -> tuple[int, dict[str, Optional[float]]]:
+    proxies = {"http": f"http://127.0.0.1:{http_port}", "https": f"http://127.0.0.1:{http_port}"}
+    out: dict[str, Optional[float]] = {}
+    ok = 0
+    for code, url in RU_REGION_ENDPOINTS:
+        t0 = time.perf_counter()
+        try:
+            r = requests.get(url, proxies=proxies, timeout=RU_REGION_CHECK_TIMEOUT, allow_redirects=True, verify=False)
+            if 200 <= r.status_code < 400:
+                ok += 1
+                out[code] = round((time.perf_counter() - t0) * 1000.0, 1)
+                continue
+        except requests.RequestException:
+            pass
+        out[code] = None
+    return ok, out
+
+
+def _probe_url(url: str, timeout: float, expected_status=None, body_marker=None, proxies=None, latency_out=None) -> bool:
     t0 = time.perf_counter()
-    r = requests.get(url, proxies=proxies, timeout=timeout, allow_redirects=True, verify=verify_ssl)
+    r = requests.get(url, proxies=proxies, timeout=timeout, allow_redirects=True, verify=False)
     ms = (time.perf_counter() - t0) * 1000.0
     if expected_status is not None and r.status_code != expected_status:
         return False
@@ -877,7 +800,7 @@ def quick_reachability_check(item: tuple[str, bool]) -> Optional[tuple[str, bool
 
 def test_and_measure_config(item: tuple[str, bool], started_at: float):
     line, is_white = item
-    if not time_left(started_at):
+    if (time.monotonic() - started_at) >= MAX_RUN_SECONDS:
         return None
     hp = extract_host_port(line)
     if not hp or is_blacklisted(*hp):
@@ -886,7 +809,7 @@ def test_and_measure_config(item: tuple[str, bool], started_at: float):
     if not outbound:
         return None
     port = get_free_port()
-    proc, cfg, err = _spawn_xray(outbound, port)
+    proc, cfg = _spawn_xray(outbound, port)
     if not proc:
         return None
     try:
@@ -916,68 +839,54 @@ def test_and_measure_config(item: tuple[str, bool], started_at: float):
                             speeds.append(mbps)
             except requests.RequestException:
                 continue
-        if not speeds:
-            return None
-        return line.strip(), round(statistics.median(speeds), 1), is_white
+        return (line.strip(), round(statistics.median(speeds), 1), is_white) if speeds else None
     finally:
-        _stop_xray(proc, cfg, err)
+        _stop_xray(proc, cfg)
 
 
-def _run_xray_url_checks(line, checks, timeout, min_hits, started_at, max_latency_ms=None) -> bool:
-    if not time_left(started_at):
-        return False
-    hp = extract_host_port(line)
-    if not hp or is_blacklisted(*hp):
-        return False
-    outbound = _line_to_outbound(line)
-    if not outbound:
-        return False
-    port = get_free_port()
-    proc, cfg, err = _spawn_xray(outbound, port)
-    if not proc:
-        return False
-    try:
-        if not wait_for_port(port, proc=proc):
-            return False
-        proxies = {"http": f"http://127.0.0.1:{port}", "https": f"http://127.0.0.1:{port}"}
-        hits = 0
-        for _, u, exp, marker in checks:
-            lats: list[float] = []
+def _extract_links_recursive(text: str, out: list[str], depth: int = 0) -> None:
+    if not text or depth > 2:
+        return
+    out.extend(re.findall(r"(?:vless|vmess|trojan)://[^\s\"'<>]+", text, flags=re.IGNORECASE))
+    compact = "".join(text.split())
+    if len(compact) > 20:
+        for dec in (base64.b64decode, base64.urlsafe_b64decode):
             try:
-                if _probe_url(u, timeout, exp, marker, proxies=proxies, latency_out=lats):
-                    if max_latency_ms is None or (lats and lats[0] <= max_latency_ms):
-                        hits += 1
-            except requests.RequestException:
-                continue
-        return hits >= min_hits
-    finally:
-        _stop_xray(proc, cfg, err)
+                decoded = dec(compact + "=" * (-len(compact) % 4)).decode("utf-8", errors="ignore")
+                if decoded and decoded != text:
+                    _extract_links_recursive(decoded, out, depth + 1)
+            except Exception:
+                pass
 
 
 def fetch_configs_from_source(url: str) -> list[str]:
+    proxies = {"http": FETCH_PROXY, "https": FETCH_PROXY} if FETCH_PROXY else None
     try:
-        r = _session.get(url, timeout=(4, 10))
+        r = _session.get(url, timeout=(4, 10), proxies=proxies)
         if r.status_code != 200:
             return []
-        text = r.text
-        found = re.findall(r"(?:vless|vmess|trojan)://[^\s\"'<>]+", text)
-        try:
-            compact = "".join(text.split())
-            dec = base64.b64decode(compact + "=" * (-len(compact) % 4)).decode("utf-8", errors="ignore")
-            found.extend(re.findall(r"(?:vless|vmess|trojan)://[^\s\"'<>]+", dec))
-        except Exception:
-            pass
+        found: list[str] = []
+        _extract_links_recursive(r.text, found)
         return list(dict.fromkeys(x.strip() for x in found))
     except requests.RequestException:
         return []
 
 
 def get_sources() -> list[tuple[str, bool]]:
-    resp = _session.get(SOURCES_LIST_URL, timeout=12)
-    resp.raise_for_status()
     entries: list[tuple[str, bool]] = []
+    raw_text = ""
+    if SOURCES_LIST_URL:
+        try:
+            resp = _session.get(SOURCES_LIST_URL, timeout=12)
+            resp.raise_for_status()
+            raw_text = resp.text
+        except requests.RequestException:
+            pass
+    if not raw_text and SOURCES_FILE and os.path.exists(SOURCES_FILE):
+        with open(SOURCES_FILE, "r", encoding="utf-8", errors="ignore") as f:
+            raw_text = f.read()
     is_white = False
-    for line in resp.text.splitlines():
+    for line in raw_text.splitlines():
         s = line.strip()
         if not s:
             continue
@@ -991,14 +900,71 @@ def get_sources() -> list[tuple[str, bool]]:
     return entries
 
 
+def save_happ_country_json(located_items: list[tuple[float, str, str, str, bool, Optional[str], int, dict]], sni_pool: list[str], file_path: str = HAPP_JSON_FILE) -> tuple[int, int]:
+    by_country: dict[str, list[tuple[float, str, str, str, bool, Optional[str], int, dict]]] = {}
+    for item in located_items:
+        by_country.setdefault(item[1].strip() or "Unknown", []).append(item)
+    profiles: list[dict[str, Any]] = []
+    for country in sorted(by_country.keys(), key=lambda s: (-len(by_country[s]), s.lower())):
+        items = sorted(by_country[country], key=lambda x: x[0], reverse=True)[:MAX_PER_COUNTRY]
+        for idx, (spd, c_name, c_code, line, is_w, sni_tag, reg_ok, reg_map) in enumerate(items, 1):
+            outbound = _line_to_outbound(line, tag="proxy")
+            if not outbound:
+                continue
+            flag = country_code_to_flag(c_code)
+            remarks = f"{flag} {c_name.lower()} #{idx:02d} | RU:{reg_ok}/3 | {spd:.1f} Mbps | {TAG_HANDLE}"
+            cfg = build_full_xray_config(line, outbound, remarks, is_w, sni_pool, strict_tls=False)
+            cfg["meta"] = {"country": c_name, "country_code": c_code, "speed_mbps": spd, "ru_regions_ok": reg_ok, "ru_regions": reg_map}
+            profiles.append(cfg)
+    _atomic_write(file_path, json.dumps(profiles, ensure_ascii=False, indent=2))
+    return len(by_country), len(profiles)
+
+
+def save_safe_servers_json(safe_items: list[tuple[float, str, str, str, bool, Optional[str], int, dict, dict]], file_path: str = SAFE_JSON_FILE) -> int:
+    seen: set[tuple[str, int, str]] = set()
+    profiles: list[dict[str, Any]] = []
+    for idx, (spd, c_name, c_code, line, is_w, sni_tag, reg_ok, reg_map, full_cfg) in enumerate(safe_items, 1):
+        api_id = extract_address_port_id(line)
+        if not api_id or api_id in seen:
+            continue
+        seen.add(api_id)
+        cfg_copy = copy.deepcopy(full_cfg)
+        cfg_copy["remarks"] = f"{SAFE_BADGE} #{idx:02d} | RU:{reg_ok}/3 | {spd:.1f} Mbps | {TAG_HANDLE}"
+        cfg_copy["meta"] = {"country": c_name, "country_code": c_code, "speed_mbps": spd, "ru_regions_ok": reg_ok, "ru_regions": reg_map}
+        if _validate_built_xray_json(cfg_copy):
+            profiles.append(cfg_copy)
+    _atomic_write(file_path, json.dumps(profiles, ensure_ascii=False, indent=2))
+    return len(profiles)
+
+
+def upload_to_github_with_retry(content: str, file_path: str) -> bool:
+    if not (UPLOAD_VIA_API and GITHUB_TOKEN and GITHUB_REPOSITORY):
+        return False
+    url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/contents/{file_path}"
+    headers = {"Authorization": f"Bearer {GITHUB_TOKEN}"}
+    try:
+        r = _session.get(url, headers=headers, timeout=15)
+        sha = r.json().get("sha") if r.status_code == 200 else None
+        payload: dict[str, Any] = {
+            "message": f"Update {file_path} ({datetime.datetime.now().isoformat()})",
+            "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
+            "branch": BRANCH,
+        }
+        if sha:
+            payload["sha"] = sha
+        put = _session.put(url, headers=headers, json=payload, timeout=25)
+        return put.status_code in (200, 201)
+    except requests.RequestException:
+        return False
+
+
 def main() -> None:
     global active_sni_pool
     started_at = time.monotonic()
     active_sni_pool = select_working_ru_sni_pool()
     xray_bin = find_xray_binary()
-    log(f"Xray: {xray_bin or 'НЕ НАЙДЕН'} | SNI пул: {', '.join(active_sni_pool)}")
+    log(f"Xray: {xray_bin or 'НЕ НАЙДЕН'} | SNI: {', '.join(active_sni_pool)}")
     load_blacklist()
-    load_whitelist_domains()
 
     raw_entries: list[tuple[str, bool]] = []
     sources = get_sources()
@@ -1035,50 +1001,45 @@ def main() -> None:
                 measured.append(res)
     log(f"После Xray+скорости: {len(measured)}")
 
-    checked = []
-    with ThreadPoolExecutor(max_workers=THIRD_CHECK_WORKERS) as ex:
-        futs = {
-            ex.submit(_run_xray_url_checks, line, POP_APP_CHECKS, POP_APP_TIMEOUT, MIN_POP_APP_HITS, started_at): (line, spd, w)
-            for line, spd, w in measured
-        }
-        for fut in as_completed(futs):
-            if fut.result():
-                checked.append(futs[fut])
-
-    region_verified: list[dict] = []
+    located_all: list[tuple[float, str, str, str, bool, Optional[str], int, dict]] = []
+    safe_all: list[tuple[float, str, str, str, bool, Optional[str], int, dict, dict]] = []
     plain_lines: list[str] = []
-    for idx, (line, spd, w) in enumerate(sorted(checked, key=lambda x: x[1], reverse=True)):
+    safe_lines: list[str] = []
+
+    for line, spd, is_w in sorted(measured, key=lambda x: x[1], reverse=True):
         hp = extract_host_port(line) or ("Unknown", 443)
         country, code = get_country_by_ip_or_host(hp[0])
         if code in BLOCKED_COUNTRIES:
             continue
-        outbound = _line_to_outbound(line)
+        outbound = _line_to_outbound(line, tag="proxy")
         if not outbound:
             continue
         port = get_free_port()
-        proc, cfg, err = _spawn_xray(outbound, port)
+        proc, cfg = _spawn_xray(outbound, port)
         reg_ok, reg_map = 0, {}
         if proc and wait_for_port(port, proc=proc):
             reg_ok, reg_map = check_three_ru_regions(port)
-        _stop_xray(proc, cfg, err)
+        _stop_xray(proc, cfg)
         if reg_ok < MIN_RU_REGIONS_OK:
             continue
-        flag = country_code_to_flag(code)
-        reg_tag = "/".join(k for k, v in reg_map.items() if v is not None)
-        label = f"{flag} {country} | RU:{reg_tag} ({reg_ok}/3) | {spd:.1f} Mbps | {TAG_HANDLE}"
-        plain_lines.append(f"{clean_config_line(line)}#{urllib.parse.quote(label, safe='')}")
-        region_verified.append({
-            "remarks": label,
-            "country": country,
-            "country_code": code,
-            "speed_mbps": spd,
-            "is_white": w,
-            "ru_regions_ok": reg_ok,
-            "ru_regions": reg_map,
-            "outbound": outbound,
-        })
 
-    save_blacklist()
+        sni_tag = active_sni_pool[0] if (is_vless_reality(line) and active_sni_pool) else None
+        entry = (spd, country, code, line, is_w, sni_tag, reg_ok, reg_map)
+        located_all.append(entry)
+
+        flag = country_code_to_flag(code)
+        label = f"{flag} {country} | RU:{reg_ok}/3 | {spd:.1f} Mbps | {TAG_HANDLE}"
+        plain_lines.append(f"{clean_config_line(line)}#{urllib.parse.quote(label, safe='')}")
+
+        full_cfg = build_full_xray_config(line, outbound, label, is_w, active_sni_pool, strict_tls=True)
+        if _validate_built_xray_json(full_cfg):
+            safe_all.append((*entry, full_cfg))
+            safe_lines.append(f"{clean_config_line(line)}#{urllib.parse.quote(SAFE_BADGE + ' | ' + label, safe='')}")
+
+    purge_and_save_blacklist()
+    groups_cnt, nodes_cnt = save_happ_country_json(located_all, active_sni_pool, HAPP_JSON_FILE)
+    safe_cnt = save_safe_servers_json(safe_all, SAFE_JSON_FILE)
+
     now_msk = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)
     header = [
         "#profile-web-page-url: https://github.com/qw1ls/vlessqwils",
@@ -1087,14 +1048,18 @@ def main() -> None:
         f"#profile-title: {SUB_TITLE}",
         f"#announce: {SUB_DESC} | {now_msk.strftime('%d.%m.%Y %H:%M')} МСК | серверов: {len(plain_lines)} | {DISCLAIMER_SUFFIX}",
     ]
-    with open(WORKING_OUTPUT, "w", encoding="utf-8") as f:
-        f.write("\n".join(header + plain_lines) + ("\n" if plain_lines else ""))
-    with open(HAPP_JSON_FILE, "w", encoding="utf-8") as f:
-        json.dump(region_verified, f, ensure_ascii=False, indent=2)
-    log(f"Готово: {len(plain_lines)} серверов прошли проверку из >= {MIN_RU_REGIONS_OK}/3 регионов РФ.")
+    plain_text = "\n".join(header + plain_lines) + ("\n" if plain_lines else "")
+    _atomic_write(WORKING_OUTPUT, plain_text)
+    upload_to_github_with_retry(plain_text, WORKING_OUTPUT)
+
+    if safe_lines:
+        safe_text = "\n".join(header + safe_lines) + "\n"
+        _atomic_write(SAFE_OUTPUT, safe_text)
+        upload_to_github_with_retry(safe_text, SAFE_OUTPUT)
+
+    log(f"Готово: TXT={len(plain_lines)}, JSON={nodes_cnt} ({groups_cnt} стран), SAFE_JSON={safe_cnt}")
 
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: exit(0))
     main()
-```[cite: 6]
