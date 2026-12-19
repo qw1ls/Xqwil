@@ -1,106 +1,71 @@
-name: Xqwil - @qw1lsVPN Auto Update
+name: Proxy Checker
 
 on:
   schedule:
-    # Каждые 2 часа в :15 минут (00:15, 02:15, 04:15, ...)
-    - cron: "15 */2 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
-
-concurrency:
-  group: xqwil-vpn-checker
-  cancel-in-progress: true
 
 permissions:
   contents: write
 
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+concurrency:
+  group: proxy-checker
+  cancel-in-progress: true
 
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: main
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 1
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: "pip"
 
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install "requests[socks]" urllib3
+      - name: Install Python deps
+        run: pip install --upgrade pip && pip install requests urllib3
+
+      - name: Cache Xray binary
+        id: xray-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            xray
+            .xray_version
+          key: xray-linux-64-${{ hashFiles('.github/workflows/checker.yml') }}
 
       - name: Install Xray-core
+        if: steps.xray-cache.outputs.cache-hit != 'true'
         run: |
-          set -euo pipefail
-          FALLBACK_VER="v26.11.9"
-          XRAY_VER=$(
-            curl -fsSL \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-              "https://api.github.com/repos/XTLS/Xray-core/releases?per_page=10" \
-              | grep -oE '"tag_name"\s*:\s*"v[0-9.]+"' \
-              | head -n 1 \
-              | sed -E 's/.*"([^"]+)".*/\1/' || true
-          )
-          if [ -z "$XRAY_VER" ]; then
-            XRAY_VER="$FALLBACK_VER"
-          fi
-          echo "Installing Xray-core version: $XRAY_VER"
-          if ! curl -fsSL "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VER}/Xray-linux-64.zip" -o /tmp/xray.zip; then
-            echo "Fallback to ${FALLBACK_VER}"
-            XRAY_VER="$FALLBACK_VER"
-            curl -fsSL "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VER}/Xray-linux-64.zip" -o /tmp/xray.zip
-          fi
-          unzip -o /tmp/xray.zip -d /tmp/xray_bin
-          sudo install -m 0755 /tmp/xray_bin/xray /usr/local/bin/xray
-          xray version
+          curl -fsSL -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          unzip -q xray.zip xray
+          chmod +x xray
+          rm -f xray.zip
 
       - name: Run checker
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          BRANCH: "main"
-          SERVER_BRAND: "Xqwil"
-          TG_LINK_SHORT: "t.me/qw1lsVPN"
-          TG_URL: "https://t.me/qw1lsVPN"
-          SITE_URL: "https://github.com/qw1ls/Xqwil"
-          SUB_TITLE: "Xqwil - @qw1lsVPN"
-          SUB_DESC_TEMPLATE: "последнее обновление - {time} | серверов - {count} | подписывайтесь в тг! - {tg_short}"
-          MAX_RUN_SECONDS: "1500"
-          MAX_WORKERS: "20"
-          RU_3REG_WORKERS: "6"
-          MAX_PER_COUNTRY: "20"
-          MAX_SAFE_LATENCY_MS: "2400"
-          REALITY_SNI_EXPAND: "1"
-          REALITY_SNI_TOP_N: "3"
-          OUTPUT_FILE: "working_configs.txt"
-          MAX_CANDIDATES: "0"
-          MAX_RU_3REG_CANDIDATES: "0"
-          MAX_XRAY_STAGE_CANDIDATES: "0"
-          MAX_SPEED_CANDIDATES: "0"
-          SAFE_OUTPUT_FILE: "safe_configs.txt"
-          HAPP_JSON_FILE: "happ_servers.json"
-        run: |
-          python3 checker.py
+          RUN_ONCE: "1"
+          XRAY_BIN: ${{ github.workspace }}/xray
+          SOURCES_LIST_URL: ${{ vars.SOURCES_LIST_URL }}
+          PANEL_TITLE: ${{ vars.PANEL_TITLE }}
+          TG_BOT_LINK: ${{ vars.TG_BOT_LINK }}
+          WEBPAGE_LINK: ${{ vars.WEBPAGE_LINK }}
+          UPLOAD_VIA_API: "0"
+          MAX_XRAY_CANDIDATES: "400"
+          MAX_SPEED_CANDIDATES: "100"
+          MIN_SPEED_NORMAL: "1.0"
+        run: python3 checker.py
 
-      - name: Commit and push results
+      - name: Commit updated outputs
         run: |
-          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout main || git checkout -b main
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "chore(Xqwil): auto-update configs ($(date -u '+%Y-%m-%d %H:%M UTC'))"
-            git pull --rebase --autostash origin main || true
-            git push origin main
-          else
-            echo "No changes to commit."
+            git commit -m "chore: update checked configs $(date -u +'%Y-%m-%d %H:%M')"
+            git push
           fi
