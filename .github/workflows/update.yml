@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "checker.py"
+      - "data/**"
       - ".github/workflows/update.yml"
 
 permissions:
@@ -19,9 +20,9 @@ concurrency:
 
 jobs:
   check:
-    name: Шаги 1-3 (TCP, Xray, блок-сервисы)
+    name: Шаги 1-3 (TCP, Xray, сервисы)
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
 
@@ -43,8 +44,8 @@ jobs:
       - name: Run checker (stages 1-3)
         env:
           XRAY_BIN: bin/xray
-          XRAY_WORKERS: "25"
-          MAX_NODES: "1500"
+          XRAY_PROCS: "4"
+          SNI_VARIANTS: "1"
           SOURCES_URL: https://raw.githubusercontent.com/qw1ls/Xqwil/refs/heads/main/sources.txt
         run: python checker.py --stage check --out output
 
@@ -58,12 +59,13 @@ jobs:
   region:
     name: Шаг 4 (${{ matrix.probe }})
     needs: check
+    if: ${{ vars.ENABLE_REGIONS == 'true' }}
     strategy:
       fail-fast: false
       matrix:
         probe: [msk, spb]
     runs-on: [self-hosted, linux, "ru-${{ matrix.probe }}"]
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
 
@@ -89,7 +91,7 @@ jobs:
       - name: Run region probe
         env:
           XRAY_BIN: bin/xray
-          XRAY_WORKERS: "15"
+          XRAY_PROCS: "3"
         run: python checker.py --stage region --probe ${{ matrix.probe }} --out output
 
       - uses: actions/upload-artifact@v4
@@ -101,9 +103,9 @@ jobs:
   publish:
     name: Финал и публикация
     needs: [check, region]
-    if: ${{ always() && needs.check.result == 'success' }}
+    if: ${{ always() && needs.check.result == 'success' && (needs.region.result == 'success' || needs.region.result == 'skipped' || needs.region.result == 'failure') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -117,7 +119,6 @@ jobs:
           path: output
 
       - name: Download region results
-        id: regions
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -132,8 +133,7 @@ jobs:
         run: |
           git config user.name "xqwil-bot"
           git config user.email "xqwil-bot@users.noreply.github.com"
-          git add output/all.txt output/all_base64.txt output/white.txt output/white_base64.txt \
-                  output/black.txt output/black_base64.txt output/report.json
+          git add output/*.txt output/json output/report.json
           if git diff --cached --quiet; then
             echo "Изменений нет"
           else
