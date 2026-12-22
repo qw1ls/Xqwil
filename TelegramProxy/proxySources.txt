@@ -1,0 +1,5 @@
+# Xqwil proxy sources
+https://raw.githubusercontent.com/tgmtproxy/telegram-mtproto-proxy-list/refs/heads/main/proxies.txt
+https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/refs/heads/main/verified/proxy_all.txt
+https://raw.githubusercontent.com/Chumbayoumba/free-telegram-proxy-russia-2026/refs/heads/main/proxy-list.txt
+https://raw.githubusercontent.com/dubblebyte/free-mtproto-proxies/refs/heads/main/all_proxies.txt
