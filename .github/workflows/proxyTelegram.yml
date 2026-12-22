@@ -7,9 +7,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "proxyTelegram.py"
+      - "TelegramProxy/proxyTelegram.py"
       - "TelegramProxy/**"
       - ".github/workflows/proxyTelegram.yml"
+
 
 permissions:
   contents: write
