@@ -1,0 +1,125 @@
+name: Telegram proxy checker
+
+on:
+  schedule:
+    - cron: "15 */2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "proxyTelegram.py"
+      - "TelegramProxy/**"
+      - ".github/workflows/proxyTelegram.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xqwil-telegram-proxy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Шаги 1-3 (TCP, MTProto, стабильность)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "httpx" "cryptography"
+
+      - name: Run checker (stages 1-3)
+        env:
+          SOURCES_URL: https://raw.githubusercontent.com/qw1ls/Xqwil/refs/heads/main/TelegramProxy/proxySources.txt
+          MAX_PROXIES: "0"
+        run: python proxyTelegram.py --stage check --out output_tg
+
+      - name: Upload alive proxies
+        uses: actions/upload-artifact@v4
+        with:
+          name: alive-tg
+          path: output_tg/alive.json
+          retention-days: 1
+
+  region:
+    name: Шаг 4 (${{ matrix.probe }})
+    needs: check
+    if: ${{ vars.ENABLE_REGIONS == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [msk, spb]
+    runs-on: [self-hosted, linux, "ru-${{ matrix.probe }}"]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "httpx" "cryptography"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: alive-tg
+          path: output_tg
+
+      - name: Run region probe
+        run: python proxyTelegram.py --stage region --probe ${{ matrix.probe }} --out output_tg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: region-tg-${{ matrix.probe }}
+          path: output_tg/region_${{ matrix.probe }}.json
+          retention-days: 1
+
+  publish:
+    name: Финал и публикация
+    needs: [check, region]
+    if: ${{ always() && needs.check.result == 'success' && (needs.region.result == 'success' || needs.region.result == 'skipped' || needs.region.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "httpx" "cryptography"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: alive-tg
+          path: output_tg
+
+      - name: Download region results
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: region-tg-*
+          path: output_tg
+          merge-multiple: true
+
+      - name: Build final lists
+        run: python proxyTelegram.py --stage final --out output_tg --regions-dir output_tg --region-min-ok 1
+
+      - name: Commit results
+        run: |
+          git config user.name "xqwil-bot"
+          git config user.email "xqwil-bot@users.noreply.github.com"
+          git add output_tg/all.txt output_tg/all_named.txt output_tg/proxies.json output_tg/report.json
+          if git diff --cached --quiet; then
+            echo "Изменений нет"
+          else
+            git commit -m "update telegram proxies $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
