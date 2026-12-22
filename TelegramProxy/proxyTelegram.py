@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Xqwil Telegram MTProto proxy checker v1.0
+Xqwil Telegram MTProto proxy checker v2
 
 Этапы:
-  1. TCP: порт открыт, замер задержки
-  2. MTProto-рукопожатие:
-       FakeTLS (ee...): ClientHello подписан секретом, проверяется HMAC в ServerHello
-       plain / dd:      обфусцированный init, соединение не должно закрываться
-  3. Стабильность: рукопожатие повторяется через 1 сек и должно пройти снова
-  4. Регион РФ (self-hosted раннеры): --stage region --probe msk|spb
-  final: отбор, геолокация, запись списков
+  check  — сбор источников, отсев мусора и рекламных записей, дедупликация,
+           TCP (шаг 1), MTProto-рукопожатие 2 из 3 (шаг 2), дедупликация по адресу
+  region — повторная проверка alive.json из региона РФ (шаг 3)
+  final  — отбор по регионам, переименование, запись списков
 """
 from __future__ import annotations
 
@@ -21,11 +18,13 @@ import glob
 import hashlib
 import hmac
 import html
+import ipaddress
 import json
 import os
 import random
 import re
 import secrets
+import statistics
 import struct
 import time
 import urllib.parse
@@ -46,7 +45,9 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 TCP_CONCURRENCY = 300
 TCP_TIMEOUT = 3.0
 HS_CONCURRENCY = 150
-HS_TIMEOUT = 5.0
+HS_TIMEOUT = 6.0
+HS_ATTEMPTS = 3          # попыток рукопожатия на прокси
+HS_MIN_OK = 2            # сколько должно пройти из HS_ATTEMPTS
 
 URL_RE = re.compile(r"(?:tg://proxy|https?://t\.me/proxy)\?[^\s\"'<>)\]]+", re.I)
 PLAIN_RE = re.compile(
@@ -54,6 +55,9 @@ PLAIN_RE = re.compile(
     r":(\d{2,5}):((?:dd|ee)[0-9a-fA-F]{32,}|[0-9a-fA-F]{32})(?![0-9a-fA-F])",
     re.I,
 )
+HOST_RE = re.compile(r"^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+# Рекламный мусор вида TG-TG-TG-..., t.me-ссылки и адреса с @ в поле сервера
+AD_HOST_RE = re.compile(r"(?:tg[-_]){2,}|t\.me|@", re.I)
 
 RU_NAMES = {
     "DE": "Германия", "NL": "Нидерланды", "FI": "Финляндия", "US": "США",
@@ -80,17 +84,21 @@ def log(msg: str) -> None:
 class Proxy:
     server: str
     port: int
-    secret: str                      # нормализованный hex
+    secret: str                       # нормализованный hex
     tcp_ms: Optional[float] = None
-    handshake: bool = False
-    stable: bool = False
+    hs_ms: Optional[float] = None     # медиана успешных рукопожатий
+    hs_ok: int = 0
+    hs_total: int = 0
     country_code: str = ""
     country: str = ""
 
     @property
     def key(self) -> str:
-        raw = f"{self.server}:{self.port}:{self.secret}".encode()
-        return hashlib.sha1(raw).hexdigest()[:16]
+        return hashlib.sha1(f"{self.server}:{self.port}:{self.secret}".encode()).hexdigest()[:16]
+
+    @property
+    def endpoint(self) -> str:
+        return f"{self.server}:{self.port}"
 
     @property
     def kind(self) -> str:
@@ -118,12 +126,33 @@ class Proxy:
         return f"tg://proxy?server={self.server}&port={self.port}&secret={self.secret}"
 
 
-# ============================================================ парсинг
+def load_proxies(items: list[dict]) -> list[Proxy]:
+    fields = set(Proxy.__dataclass_fields__)
+    out = []
+    for d in items:
+        p = Proxy(**{k: v for k, v in d.items() if k in fields})
+        p.hs_ok, p.hs_total, p.hs_ms = 0, 0, None
+        out.append(p)
+    return out
+
+
+# ============================================================ парсинг и очистка
 
 def b64decode_any(data: str) -> str:
     s = re.sub(r"\s+", "", data).replace("-", "+").replace("_", "/")
     s += "=" * (-len(s) % 4)
     return base64.b64decode(s).decode("utf-8", errors="ignore")
+
+
+def valid_server(s: str) -> bool:
+    if not s or len(s) > 253 or AD_HOST_RE.search(s):
+        return False
+    try:
+        ip = ipaddress.ip_address(s)
+        return not (ip.is_unspecified or ip.is_loopback or ip.is_multicast
+                    or ip.is_private or ip.is_reserved)
+    except ValueError:
+        return bool(HOST_RE.match(s))
 
 
 def normalize_secret(raw: str) -> Optional[str]:
@@ -151,36 +180,35 @@ def make_proxy(server, port, secret_raw) -> Optional[Proxy]:
         port = int(port)
     except (TypeError, ValueError):
         return None
-    if not server or not (1 <= port <= 65535):
+    if not (1 <= port <= 65535) or not valid_server(server):
         return None
     secret = normalize_secret(secret_raw)
-    if not secret:
+    # секрет из одного-двух символов (000..., abab...) — заглушка, а не рабочий прокси
+    if not secret or len(set(secret)) < 5:
         return None
     return Proxy(server=server, port=port, secret=secret)
 
 
-def parse_text(text: str) -> list[Proxy]:
+def parse_text(text: str) -> tuple[list[Proxy], int]:
     text = html.unescape(text)
-    found: list[Proxy] = []
+    raw: list[tuple] = []
     for m in URL_RE.finditer(text):
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(m.group(0)).query)
-        if all(k in q for k in ("server", "port", "secret")):
-            p = make_proxy(q["server"][0], q["port"][0], q["secret"][0])
-            if p:
-                found.append(p)
+        if "server" in q and "port" in q and "secret" in q:
+            raw.append((q["server"][0], q["port"][0], q["secret"][0]))
     for m in PLAIN_RE.finditer(text):
-        p = make_proxy(m.group(1), m.group(2), m.group(3))
-        if p:
-            found.append(p)
-    return found
+        raw.append((m.group(1), m.group(2), m.group(3)))
+    found = [p for p in (make_proxy(*r) for r in raw) if p]
+    return found, len(raw)
 
 
-def parse_body(text: str) -> list[Proxy]:
-    found = parse_text(text)
-    if not found and text.strip() and re.fullmatch(r"[A-Za-z0-9+/=_\-\s]+", text.strip()):
+def parse_body(text: str) -> tuple[list[Proxy], int]:
+    found, raw = parse_text(text)
+    t = text.strip()
+    if t and not found and re.fullmatch(r"[A-Za-z0-9+/=_\-\s]+", t):
         with suppress(Exception):
-            found = parse_text(b64decode_any(text))
-    return found
+            found, raw = parse_text(b64decode_any(t))
+    return found, raw
 
 
 def parse_sources(text: str) -> list[str]:
@@ -227,20 +255,35 @@ async def collect(args) -> tuple[list[Proxy], Counter]:
                                  follow_redirects=True) as client:
         async def get(u: str):
             async with sem:
-                return u, await fetch_text(client, u)
+                return await fetch_text(client, u)
         fetched = await asyncio.gather(*(get(u) for u in urls))
 
     stats: Counter = Counter()
     unique: dict[str, Proxy] = {}
-    for url, text in fetched:
-        found = parse_body(text)
-        stats["found"] += len(found)
-        stats["sources_ok"] += bool(found)
+    for text in fetched:
+        found, raw = parse_body(text)
+        stats["raw"] += raw
+        stats["valid"] += len(found)
         for p in found:
-            unique.setdefault(p.key, p)
+            if p.key in unique:
+                stats["dup_exact"] += 1
+            else:
+                unique[p.key] = p
+    stats["invalid_or_ads"] = stats["raw"] - stats["valid"]
     stats["unique"] = len(unique)
-    log(f"Найдено: {stats['found']}, уникальных: {stats['unique']}")
+    log(f"Записей: {stats['raw']}, мусор/реклама: {stats['invalid_or_ads']}, "
+        f"уникальных: {stats['unique']}")
     return list(unique.values()), stats
+
+
+def dedupe_endpoints(items: list[Proxy]) -> list[Proxy]:
+    """Один сервер и порт — один секрет. Оставляем самый быстрый вариант."""
+    best: dict[str, Proxy] = {}
+    for p in items:
+        cur = best.get(p.endpoint)
+        if cur is None or (p.hs_ms or 1e9) < (cur.hs_ms or 1e9):
+            best[p.endpoint] = p
+    return list(best.values())
 
 
 # ============================================================ шаг 1: TCP
@@ -297,8 +340,10 @@ def build_mtproto_init(key: bytes, dc: int = 2) -> bytes:
     return bytes(init[:56]) + encrypted[56:64]
 
 
-async def handshake_once(p: Proxy, timeout: float) -> bool:
+async def handshake_once(p: Proxy, timeout: float) -> Optional[float]:
+    """Возвращает время рукопожатия в мс или None, если прокси не ответил корректно."""
     writer = None
+    t0 = time.perf_counter()
     try:
         reader, writer = await asyncio.wait_for(
             asyncio.open_connection(p.server, p.port), timeout)
@@ -309,31 +354,51 @@ async def handshake_once(p: Proxy, timeout: float) -> bool:
             await writer.drain()
             head = await asyncio.wait_for(reader.readexactly(5), timeout)
             if head[:3] != b"\x16\x03\x03":
-                return False
+                return None
             ln = int.from_bytes(head[3:5], "big")
             if not 38 <= ln <= 16384:
-                return False
+                return None
             body = await asyncio.wait_for(reader.readexactly(ln), timeout)
             if body[0] != 2:
-                return False
+                return None
             zeroed = head + body[:6] + b"\x00" * 32 + body[38:]
             expected = hmac.new(p.key_bytes, client_random + zeroed, hashlib.sha256).digest()
-            return hmac.compare_digest(expected, body[6:38])
+            if not hmac.compare_digest(expected, body[6:38]):
+                return None
+            return (time.perf_counter() - t0) * 1000
 
+        # plain / dd: обфусцированный init; закрытие соединения = секрет не принят
         writer.write(build_mtproto_init(p.key_bytes))
         await writer.drain()
         try:
             data = await asyncio.wait_for(reader.read(1), 2.5)
-            return data != b""
         except asyncio.TimeoutError:
-            return True
+            return (time.perf_counter() - t0) * 1000
+        return (time.perf_counter() - t0) * 1000 if data else None
     except Exception:
-        return False
+        return None
     finally:
         if writer is not None:
             writer.close()
             with suppress(Exception):
                 await writer.wait_closed()
+
+
+async def handshake_series(p: Proxy, timeout: float, attempts: int, min_ok: int) -> None:
+    times: list[float] = []
+    for i in range(attempts):
+        ms = await handshake_once(p, timeout)
+        p.hs_total += 1
+        if ms is not None:
+            p.hs_ok += 1
+            times.append(ms)
+        if i < attempts - 1:
+            await asyncio.sleep(0.7)
+    p.hs_ms = round(statistics.median(times), 1) if p.hs_ok >= min_ok else None
+
+
+def passed(p: Proxy) -> bool:
+    return p.hs_ms is not None and p.hs_ok >= HS_MIN_OK
 
 
 # ============================================================ геолокация и имена
@@ -393,27 +458,21 @@ async def stage_check(args) -> None:
 
     async def hs(p: Proxy):
         async with sem2:
-            p.handshake = await handshake_once(p, HS_TIMEOUT)
+            await handshake_series(p, HS_TIMEOUT, HS_ATTEMPTS, HS_MIN_OK)
 
     await asyncio.gather(*(hs(p) for p in s1))
-    s2 = [p for p in s1 if p.handshake]
-    log(f"Шаг 2 (MTProto): прошли {len(s2)}")
+    s2 = [p for p in s1 if passed(p)]
+    log(f"Шаг 2 (MTProto, {HS_MIN_OK} из {HS_ATTEMPTS}): прошли {len(s2)}")
 
-    async def stable(p: Proxy):
-        async with sem2:
-            await asyncio.sleep(1)
-            p.stable = await handshake_once(p, HS_TIMEOUT)
-
-    await asyncio.gather(*(stable(p) for p in s2))
-    s3 = [p for p in s2 if p.stable]
-    log(f"Шаг 3 (стабильность): прошли {len(s3)}")
+    s3 = dedupe_endpoints(s2)
+    log(f"После дедупликации по адресу: {len(s3)}")
 
     geo = await geolocate([p.server for p in s3])
     for p in s3:
         p.country_code, p.country = geo.get(p.server, ("", ""))
 
     stats.update({"checked": len(proxies), "tcp_ok": len(s1),
-                  "handshake_ok": len(s2), "stable_ok": len(s3)})
+                  "handshake_ok": len(s2), "alive": len(s3)})
     data = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
         "stats": dict(stats),
@@ -426,19 +485,17 @@ async def stage_check(args) -> None:
 async def stage_region(args) -> None:
     out = Path(args.out)
     data = json.loads((out / "alive.json").read_text(encoding="utf-8"))
-    proxies = [Proxy(**{k: v for k, v in d.items()
-                        if k in Proxy.__dataclass_fields__}) for d in data["nodes"]]
-    log(f"Шаг 4, регион '{args.probe}': прокси {len(proxies)}")
+    proxies = load_proxies(data["nodes"])
+    log(f"Шаг 3, регион '{args.probe}': прокси {len(proxies)}")
 
     sem = asyncio.Semaphore(HS_CONCURRENCY)
-    results: dict[str, dict] = {}
 
     async def probe(p: Proxy):
         async with sem:
-            ok = await handshake_once(p, HS_TIMEOUT)
-            results[p.key] = {"ok": ok}
+            await handshake_series(p, HS_TIMEOUT, HS_ATTEMPTS, HS_MIN_OK)
 
     await asyncio.gather(*(probe(p) for p in proxies))
+    results = {p.key: {"ok": passed(p), "ms": p.hs_ms, "hs_ok": p.hs_ok} for p in proxies}
     (out / f"region_{args.probe}.json").write_text(
         json.dumps({"probe": args.probe, "results": results}, ensure_ascii=False),
         encoding="utf-8")
@@ -448,8 +505,7 @@ async def stage_region(args) -> None:
 def stage_final(args) -> None:
     out = Path(args.out)
     data = json.loads((out / "alive.json").read_text(encoding="utf-8"))
-    proxies = [Proxy(**{k: v for k, v in d.items()
-                        if k in Proxy.__dataclass_fields__}) for d in data["nodes"]]
+    proxies = load_proxies(data["nodes"])
 
     files = sorted(glob.glob(str(Path(args.regions_dir) / "region_*.json")))
     if files:
@@ -458,32 +514,27 @@ def stage_final(args) -> None:
         before = len(proxies)
         proxies = [p for p in proxies
                    if sum(1 for pr in probes if pr["results"].get(p.key, {}).get("ok")) >= need]
-        log(f"Шаг 4 ({len(probes)} регион(а), нужно >= {need}): {before} -> {len(proxies)}")
+        log(f"Шаг 3 ({len(probes)} регион(а), нужно >= {need}): {before} -> {len(proxies)}")
     else:
-        log("Региональные результаты не найдены, шаг 4 пропущен")
+        log("Региональные результаты не найдены, шаг 3 пропущен")
 
-    proxies.sort(key=lambda p: p.tcp_ms or 1e9)
+    proxies = dedupe_endpoints(proxies)
+    proxies.sort(key=lambda p: p.hs_ms or 1e9)
 
-    links, named, items = [], [], []
+    links, named = [], []
     for p in proxies:
         name = (f"{flag(p.country_code)} {country_ru(p.country_code, p.country)} | "
-                f"{round(p.tcp_ms or 0)} ms | Xqwil")
+                f"{round(p.hs_ms or 0)} ms | Xqwil")
         links.append(p.link())
         named.append(f"{name}\n{p.link()}")
-        items.append({"name": name, "link": p.link(), "kind": p.kind,
-                      "country": country_ru(p.country_code, p.country),
-                      "tcp_ms": round(p.tcp_ms or 0, 1)})
 
     (out / "all.txt").write_text("\n".join(links) + ("\n" if links else ""), encoding="utf-8")
-    (out / "all_named.txt").write_text("\n\n".join(named) + ("\n" if named else ""), encoding="utf-8")
-    (out / "proxies.json").write_text(json.dumps(items, ensure_ascii=False, indent=2),
-                                      encoding="utf-8")
-
+    (out / "all_named.txt").write_text("\n\n".join(named) + ("\n" if named else ""),
+                                       encoding="utf-8")
     report = {
         "updated": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
         "alive_stats": data.get("stats", {}),
         "total": len(proxies),
-        "by_kind": dict(Counter(p.kind for p in proxies)),
         "by_country": dict(Counter(country_ru(p.country_code, p.country) for p in proxies)),
         "regions_used": len(files),
     }
@@ -493,7 +544,7 @@ def stage_final(args) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Xqwil Telegram proxy checker")
+    p = argparse.ArgumentParser(description="Xqwil Telegram proxy checker v2")
     p.add_argument("--stage", choices=["check", "region", "final"], default="check")
     p.add_argument("--out", default="output_tg")
     p.add_argument("--sources", default=os.environ.get("SOURCES_URL", DEFAULT_SOURCES_URL))
