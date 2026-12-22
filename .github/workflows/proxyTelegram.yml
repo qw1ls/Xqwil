@@ -7,10 +7,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "TelegramProxy/proxyTelegram.py"
       - "TelegramProxy/**"
       - ".github/workflows/proxyTelegram.yml"
-
 
 permissions:
   contents: write
@@ -19,26 +17,34 @@ concurrency:
   group: xqwil-telegram-proxy
   cancel-in-progress: false
 
+env:
+  SCRIPT: TelegramProxy/proxyTelegram.py
+  SOURCES_URL: https://raw.githubusercontent.com/qw1ls/Xqwil/refs/heads/main/TelegramProxy/proxySources.txt
+
 jobs:
   check:
-    name: Шаги 1-3 (TCP, MTProto, стабильность)
+    name: Шаги 1-2 (TCP, MTProto)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check script exists
+        run: |
+          ls -la TelegramProxy
+          test -f "$SCRIPT" || (echo "Нет файла $SCRIPT" && exit 1)
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install "httpx" "cryptography"
+        run: pip install httpx cryptography
 
-      - name: Run checker (stages 1-3)
+      - name: Run checker (stages 1-2)
         env:
-          SOURCES_URL: https://raw.githubusercontent.com/qw1ls/Xqwil/refs/heads/main/TelegramProxy/proxySources.txt
           MAX_PROXIES: "0"
-        run: python proxyTelegram.py --stage check --out output_tg
+        run: python "$SCRIPT" --stage check --out output_tg
 
       - name: Upload alive proxies
         uses: actions/upload-artifact@v4
@@ -48,7 +54,7 @@ jobs:
           retention-days: 1
 
   region:
-    name: Шаг 4 (${{ matrix.probe }})
+    name: Шаг 3 (${{ matrix.probe }})
     needs: check
     if: ${{ vars.ENABLE_REGIONS == 'true' }}
     strategy:
@@ -60,12 +66,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check script exists
+        run: test -f "$SCRIPT"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install "httpx" "cryptography"
+        run: pip install httpx cryptography
 
       - uses: actions/download-artifact@v4
         with:
@@ -73,7 +82,7 @@ jobs:
           path: output_tg
 
       - name: Run region probe
-        run: python proxyTelegram.py --stage region --probe ${{ matrix.probe }} --out output_tg
+        run: python "$SCRIPT" --stage region --probe ${{ matrix.probe }} --out output_tg
 
       - uses: actions/upload-artifact@v4
         with:
@@ -95,7 +104,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install "httpx" "cryptography"
+        run: pip install httpx cryptography
 
       - uses: actions/download-artifact@v4
         with:
@@ -111,13 +120,13 @@ jobs:
           merge-multiple: true
 
       - name: Build final lists
-        run: python proxyTelegram.py --stage final --out output_tg --regions-dir output_tg --region-min-ok 1
+        run: python "$SCRIPT" --stage final --out output_tg --regions-dir output_tg --region-min-ok 1
 
       - name: Commit results
         run: |
           git config user.name "xqwil-bot"
           git config user.email "xqwil-bot@users.noreply.github.com"
-          git add output_tg/all.txt output_tg/all_named.txt output_tg/proxies.json output_tg/report.json
+          git add output_tg/all.txt output_tg/all_named.txt output_tg/report.json
           if git diff --cached --quiet; then
             echo "Изменений нет"
           else
