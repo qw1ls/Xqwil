@@ -1,53 +1,74 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Xqwil VPN checker v1.1
+Xqwil VPN checker v3
 
-Этапы:
-  check  — сбор подписок, очистка ссылок, фильтр VMess без TLS, дедупликация,
-           TCP (шаг 1), проверка конфига через xray -test, реальный Xray (шаг 2),
-           доступ к заблокированным сервисам (шаг 3), геолокация, SNI-варианты
-  region — повторная проверка alive.json из региона РФ (шаг 4)
-  final  — отбор по регионам, переименование, запись txt / base64 / json
+Запуск (Termux или ПК):  python checker.py
+
+Публичные файлы:
+  output/  — black.txt, white.txt, lte.txt, all.txt (+ *_base64.txt), report.json
+  config/  — clash/blackList.clash, clash/whiteList.clash, blackList.json, whiteList.json
+Служебные файлы: work/ (не публикуются, в .gitignore)
+
+Шаги:
+  1. TCP-проверка сервера
+  2. xray -test конфига и реальный трафик через xray
+  3. доступ к популярным заблокированным сервисам через тот же туннель
 """
 from __future__ import annotations
 
-import argparse
 import asyncio
 import base64
 import copy
-import glob
 import hashlib
+import ipaddress
 import json
 import os
 import re
 import shutil
-import sys
 import time
 import urllib.parse
 from collections import Counter
 from contextlib import suppress
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
 import httpx
 
-DEFAULT_SOURCES_URL = "https://raw.githubusercontent.com/qw1ls/Xqwil/refs/heads/main/sources.txt"
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+# ------------------------------------------------------------ настройки
 
-LATENCY_URL = "https://www.gstatic.com/generate_204"
-TCP_CONCURRENCY = 400
+SOURCES_URL = os.environ.get(
+    "SOURCES_URL",
+    "https://raw.githubusercontent.com/qw1ls/Xqwil/refs/heads/main/sources.txt")
+XRAY_BIN = os.environ.get("XRAY_BIN", "xray")
+OUT_DIR = Path(os.environ.get("OUT_DIR", "output"))
+CONFIG_DIR = Path(os.environ.get("CONFIG_DIR", "config"))
+WORK_DIR = Path(os.environ.get("WORK_DIR", "work"))
+DATA_DIR = Path("data")
+
+TCP_CONC = int(os.environ.get("TCP_CONC", 120))
+TEST_CONC = int(os.environ.get("TEST_CONC", 3))
+XRAY_PROCS = int(os.environ.get("XRAY_PROCS", 2))
+SNI_VARIANTS = int(os.environ.get("SNI_VARIANTS", 0))
+FRAGMENT = os.environ.get("FRAGMENT", "1") == "1"
+TG_LINK = os.environ.get("TG_LINK", "").strip()     # пока пусто — в описании не выводится
+
+AUTHOR = "@Xqw1l"
+SITE_LINK = "https://github.com/qw1ls/Xqwil/tree/main"
+
 TCP_TIMEOUT = 3.0
 XRAY_TIMEOUT = 8.0
-SERVICE_TIMEOUT = 8.0
-BATCH_SIZE = 40          # конфигов в одном процессе xray
-PORT_STRIDE = 300        # диапазон портов на один слот (BATCH_SIZE < PORT_STRIDE)
-DIRECT_FILE = "data/ru_direct.txt"
-SNI_FILE = "data/ru_sni.txt"
+BATCH_SIZE = 40
+PORT_BASE = 20000
+PORT_STRIDE = 300
+SERVICES_MIN = 0.5
+LATENCY_URL = "https://www.gstatic.com/generate_204"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+MSK = timezone(timedelta(hours=3))
 
-# Шаг 3: сервисы, которые в РФ заблокированы или ограничены
 BLOCKED_SERVICES = [
     "https://www.youtube.com/",
     "https://www.instagram.com/",
@@ -59,8 +80,11 @@ BLOCKED_SERVICES = [
     "https://chatgpt.com/",
 ]
 
-# Стартовый список российских доменов, которые идут напрямую (расширьте в data/ru_direct.txt до ~300)
-DEFAULT_RU_DIRECT = [
+SS_SAFE = {"aes-128-gcm", "aes-256-gcm", "chacha20-ietf-poly1305",
+           "2022-blake3-aes-128-gcm", "2022-blake3-aes-256-gcm",
+           "2022-blake3-chacha20-poly1305"}
+
+DEFAULT_DIRECT = [
     "yandex.ru", "ya.ru", "yandex.net", "yastatic.net", "yandex.com",
     "vk.com", "vk.ru", "vkuser.net", "vk-cdn.net", "mail.ru", "ok.ru",
     "dzen.ru", "rutube.ru", "kinopoisk.ru", "gosuslugi.ru", "nalog.gov.ru",
@@ -73,8 +97,7 @@ DEFAULT_RU_DIRECT = [
     "rostelecom.ru", "kaspersky.ru", "1c.ru",
 ]
 
-# Крупные российские сайты для подмены SNI (проверяются реальным подключением)
-DEFAULT_RU_SNI = [
+DEFAULT_SNI = [
     "ya.ru", "yandex.ru", "vk.com", "ok.ru", "mail.ru", "gosuslugi.ru",
     "sberbank.ru", "ozon.ru", "wildberries.ru", "avito.ru", "rbc.ru",
     "kinopoisk.ru", "rutube.ru", "dzen.ru", "tbank.ru",
@@ -94,44 +117,27 @@ RU_NAMES = {
     "IL": "Израиль", "GE": "Грузия", "AM": "Армения", "BY": "Беларусь",
 }
 
+KIND_TEXT = {
+    "black": "блеклист для легких блокировок!",
+    "white": "вайтлист для серьезных блокировок!",
+    "lte": "белый список для LTE/5G",
+    "all": "все рабочие серверы",
+}
+
+FRAGMENT_OUT = {"tag": "fragment", "protocol": "freedom",
+                "settings": {"fragment": {"packets": "tlshello",
+                                          "length": "100-200", "interval": "10-20"}}}
+
+AD_RE = re.compile(r"(?:tg[-_]){2,}|t\.me|@|\s", re.I)
+HOST_RE = re.compile(r"(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+LINK_RE = re.compile(r"^(vless|vmess|trojan|ss)://\S+", re.I)
+
 
 def log(msg: str) -> None:
-    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+    print(f"[{datetime.now(MSK).strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-# ============================================================ модель узла
-
-@dataclass
-class Node:
-    spec: dict
-    category: str            # white | lte | black
-    key: str
-    sni_variant: bool = False
-    tcp_ms: Optional[float] = None
-    xray_ms: Optional[float] = None
-    services_ok: int = 0
-    services_total: int = 0
-    country_code: str = ""
-    country: str = ""
-
-    @property
-    def host(self) -> str:
-        return self.spec["host"]
-
-    @property
-    def port(self) -> int:
-        return self.spec["port"]
-
-    def outbound(self) -> dict:
-        return build_outbound(self.spec)
-
-
-def node_key(spec: dict) -> str:
-    raw = json.dumps(build_outbound(spec), sort_keys=True).encode()
-    return hashlib.sha1(raw).hexdigest()[:16]
-
-
-# ============================================================ очистка параметров
+# ------------------------------------------------------------ очистка и парсинг
 
 def b64decode_any(data: str) -> str:
     s = re.sub(r"\s+", "", data).replace("-", "+").replace("_", "/")
@@ -139,31 +145,32 @@ def b64decode_any(data: str) -> str:
     return base64.b64decode(s).decode("utf-8", errors="ignore")
 
 
-def clean_host(value) -> str:
-    v = str(value or "").strip()
-    v = re.sub(r"^[a-z][a-z0-9+.-]*://", "", v, flags=re.I)
-    v = v.split("/", 1)[0].split("#", 1)[0].split("?", 1)[0]
-    v = re.sub(r"\s+", "", v).strip("[]").strip(".").lower()
-    if v.count(":") == 1:          # host:port -> host
+def clean_host(v) -> str:
+    v = str(v or "").strip().lower()
+    v = re.sub(r"^[a-z][a-z0-9+.-]*://", "", v)
+    v = v.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+    v = re.sub(r"\s+", "", v).strip("[]").strip(".")
+    if v.count(":") == 1:
         v = v.split(":", 1)[0]
     return v
 
 
-def clean_path(value) -> str:
-    v = str(value or "").split("#", 1)[0].strip()
-    v = re.sub(r"\s+", "", v)
+def clean_path(v) -> str:
+    v = re.sub(r"\s+", "", str(v or "").split("#", 1)[0])
     if not v:
         return ""
     return v if v.startswith("/") else "/" + v
 
 
 def clean_params(q: dict) -> dict:
-    """Убирает пустые значения, теги, пробелы и мусор в host/path/sni."""
-    out: dict = {}
+    """Убирает пустые параметры (fp=, sni=), теги '#' и пробелы в host/path/sni."""
+    out = {}
     for k, v in q.items():
         if v is None:
             continue
         v = str(v).strip()
+        if not v:
+            continue
         if k in ("host", "sni"):
             v = clean_host(v)
         elif k == "path":
@@ -177,30 +184,27 @@ def clean_params(q: dict) -> dict:
     return out
 
 
-# ============================================================ парсеры ссылок -> spec
-
 def spec_vless(link: str) -> dict:
     u = urllib.parse.urlsplit(link)
     q = clean_params(dict(urllib.parse.parse_qsl(u.query, keep_blank_values=True)))
     q.setdefault("encryption", "none")
-    return {"proto": "vless", "host": clean_host(u.hostname), "port": int(u.port),
+    return {"proto": "vless", "host": clean_host(u.hostname), "port": int(u.port or 0),
             "cred": urllib.parse.unquote(u.username or ""), "q": q,
-            "remark": urllib.parse.unquote(u.fragment).strip()}
+            "remark": urllib.parse.unquote(u.fragment)}
 
 
 def spec_trojan(link: str) -> dict:
     u = urllib.parse.urlsplit(link)
     q = clean_params(dict(urllib.parse.parse_qsl(u.query, keep_blank_values=True)))
-    q.setdefault("security", "tls")
-    return {"proto": "trojan", "host": clean_host(u.hostname), "port": int(u.port),
+    return {"proto": "trojan", "host": clean_host(u.hostname), "port": int(u.port or 0),
             "cred": urllib.parse.unquote(u.username or ""), "q": q,
-            "remark": urllib.parse.unquote(u.fragment).strip()}
+            "remark": urllib.parse.unquote(u.fragment)}
 
 
 def spec_vmess(link: str) -> dict:
     d = json.loads(b64decode_any(link[len("vmess://"):]))
-    tls = str(d.get("tls") or "").lower() == "tls"
     path = str(d.get("path") or "")
+    tls = str(d.get("tls") or "").lower() == "tls"
     q = clean_params({
         "type": d.get("net") or "tcp",
         "host": d.get("host"),
@@ -214,7 +218,7 @@ def spec_vmess(link: str) -> dict:
     return {"proto": "vmess", "host": clean_host(d["add"]), "port": int(d["port"]),
             "cred": str(d["id"]), "aid": int(d.get("aid") or 0),
             "scy": d.get("scy") or "auto", "q": q,
-            "remark": str(d.get("ps") or "").strip()}
+            "remark": str(d.get("ps") or "")}
 
 
 def spec_ss(link: str) -> dict:
@@ -229,8 +233,8 @@ def spec_ss(link: str) -> dict:
     method, password = userinfo.split(":", 1)
     host, port_s = hostport.rsplit(":", 1)
     return {"proto": "ss", "host": clean_host(host), "port": int(port_s),
-            "cred": urllib.parse.unquote(password), "method": method, "q": {},
-            "remark": urllib.parse.unquote(frag).strip()}
+            "cred": urllib.parse.unquote(password), "method": method.lower(), "q": {},
+            "remark": urllib.parse.unquote(frag)}
 
 
 SPEC_PARSERS = {"vless": spec_vless, "vmess": spec_vmess,
@@ -238,124 +242,166 @@ SPEC_PARSERS = {"vless": spec_vless, "vmess": spec_vmess,
 
 
 def parse_link(link: str) -> Optional[dict]:
-    link = link.strip()
-    if "://" not in link:
-        return None
-    fn = SPEC_PARSERS.get(link.split("://", 1)[0].lower())
+    proto = link.split("://", 1)[0].lower()
+    fn = SPEC_PARSERS.get(proto)
     if fn is None:
         return None
     try:
-        spec = fn(link)
+        return fn(link.strip())
     except Exception:
         return None
-    if not spec["host"] or not spec["port"] or not spec["cred"]:
-        return None
-    return spec
 
 
-# ============================================================ сборка outbound / ссылок
+def valid_host(h: str) -> bool:
+    if not h or len(h) > 253 or AD_RE.search(h):
+        return False
+    try:
+        ip = ipaddress.ip_address(h)
+        return not (ip.is_private or ip.is_loopback or ip.is_unspecified
+                    or ip.is_multicast or ip.is_reserved or ip.is_link_local)
+    except ValueError:
+        return bool(HOST_RE.fullmatch(h))
 
-def build_stream(q: dict, host: str) -> dict:
+
+def valid_spec(s: dict) -> bool:
+    """Отбрасывает пустые, рекламные и небезопасные конфиги."""
+    if not valid_host(s["host"]) or not (1 <= s["port"] <= 65535) or not s["cred"]:
+        return False
+    q = s.get("q", {})
+    if q.get("allowInsecure") in ("1", "true"):
+        return False
+    if s["proto"] in ("vless", "trojan") and q.get("security") not in ("tls", "reality"):
+        return False
+    if s["proto"] == "vmess" and q.get("security") != "tls":
+        return False
+    if s["proto"] == "ss" and s.get("method") not in SS_SAFE:
+        return False
+    return True
+
+
+# ------------------------------------------------------------ сборка xray outbound
+
+def stream_settings(q: dict, host: str, fragment: bool = True) -> dict:
     net = (q.get("type") or "tcp").lower()
     net = {"raw": "tcp", "splithttp": "xhttp", "http": "h2"}.get(net, net)
-    security = (q.get("security") or "none").lower()
-    security = security if security in ("tls", "reality") else "none"
-    s: dict = {"network": net, "security": security}
+    sec = q.get("security") if q.get("security") in ("tls", "reality") else "none"
+    path = q.get("path") or "/"
+    s: dict = {"network": net, "security": sec}
 
     if net == "ws":
-        s["wsSettings"] = {"path": q.get("path") or "/",
+        s["wsSettings"] = {"path": path,
                            "headers": {"Host": q["host"]} if q.get("host") else {}}
     elif net == "grpc":
-        s["grpcSettings"] = {"serviceName": q.get("serviceName") or q.get("path", "").lstrip("/"),
+        s["grpcSettings"] = {"serviceName": q.get("serviceName", ""),
                              "multiMode": q.get("mode") == "multi"}
     elif net == "xhttp":
-        s["xhttpSettings"] = {"path": q.get("path") or "/", "host": q.get("host", ""),
+        s["xhttpSettings"] = {"path": path, "host": q.get("host", ""),
                               "mode": q.get("mode") or "auto"}
     elif net == "h2":
-        s["httpSettings"] = {"path": q.get("path") or "/",
-                             "host": [q["host"]] if q.get("host") else []}
+        s["httpSettings"] = {"path": path, "host": [q["host"]] if q.get("host") else []}
 
-    if security == "tls":
+    if sec == "tls":
         tls = {"serverName": q.get("sni") or q.get("host") or host,
-               "allowInsecure": q.get("allowInsecure") in ("1", "true"),
                "fingerprint": q.get("fp") or "chrome"}
-        if q.get("alpn"):
-            tls["alpn"] = [a for a in q["alpn"].split(",") if a]
+        alpn = [a for a in q.get("alpn", "").split(",") if a]
+        if alpn:
+            tls["alpn"] = alpn
         s["tlsSettings"] = tls
-    elif security == "reality":
+    elif sec == "reality":
         s["realitySettings"] = {"serverName": q.get("sni") or host,
                                 "fingerprint": q.get("fp") or "chrome",
                                 "publicKey": q.get("pbk", ""),
                                 "shortId": q.get("sid", ""),
                                 "spiderX": q.get("spx") or "/"}
+
+    if fragment and sec != "none":
+        s["sockopt"] = {"dialerProxy": "fragment",
+                        "tcpKeepAliveIdle": 300, "tcpKeepAliveInterval": 60}
     return s
 
 
-def build_outbound(spec: dict) -> dict:
-    p, host, port, q = spec["proto"], spec["host"], spec["port"], spec.get("q", {})
+def build_outbound(spec: dict, tag: str = "proxy", fragment: bool = True) -> dict:
+    p, host, port = spec["proto"], spec["host"], spec["port"]
+    q, cred = spec.get("q", {}), spec["cred"]
     if p == "vless":
-        user = {"id": spec["cred"], "encryption": q.get("encryption") or "none"}
+        user = {"id": cred, "encryption": q.get("encryption", "none")}
         if q.get("flow"):
             user["flow"] = q["flow"]
-        return {"protocol": "vless",
+        return {"tag": tag, "protocol": "vless",
                 "settings": {"vnext": [{"address": host, "port": port, "users": [user]}]},
-                "streamSettings": build_stream(q, host)}
+                "streamSettings": stream_settings(q, host, fragment)}
     if p == "vmess":
-        user = {"id": spec["cred"], "alterId": spec.get("aid", 0),
-                "security": spec.get("scy", "auto")}
-        return {"protocol": "vmess",
+        user = {"id": cred, "alterId": spec.get("aid", 0), "security": spec.get("scy", "auto")}
+        return {"tag": tag, "protocol": "vmess",
                 "settings": {"vnext": [{"address": host, "port": port, "users": [user]}]},
-                "streamSettings": build_stream(q, host)}
+                "streamSettings": stream_settings(q, host, fragment)}
     if p == "trojan":
-        return {"protocol": "trojan",
-                "settings": {"servers": [{"address": host, "port": port, "password": spec["cred"]}]},
-                "streamSettings": build_stream(q, host)}
+        return {"tag": tag, "protocol": "trojan",
+                "settings": {"servers": [{"address": host, "port": port, "password": cred}]},
+                "streamSettings": stream_settings(q, host, fragment)}
     if p == "ss":
-        return {"protocol": "shadowsocks",
+        return {"tag": tag, "protocol": "shadowsocks",
                 "settings": {"servers": [{"address": host, "port": port,
-                                          "method": spec["method"], "password": spec["cred"]}]}}
-    raise ValueError(f"unknown protocol {p}")
+                                          "method": spec["method"], "password": cred}]}}
+    raise ValueError(p)
 
 
-def render_link(spec: dict, remark: str) -> str:
-    p, host, port, q = spec["proto"], spec["host"], spec["port"], spec.get("q", {})
+def render_link(spec: dict, name: str) -> str:
+    p, host, port = spec["proto"], spec["host"], spec["port"]
+    q, cred = spec.get("q", {}), spec["cred"]
     hostp = f"[{host}]" if ":" in host else host
-    name = urllib.parse.quote(remark)
+    frag = urllib.parse.quote(name)
     if p in ("vless", "trojan"):
-        base = f"{p}://{urllib.parse.quote(spec['cred'], safe='')}@{hostp}:{port}"
-        qs = urllib.parse.urlencode(q)
-        return f"{base}?{qs}#{name}" if qs else f"{base}#{name}"
+        base = f"{p}://{urllib.parse.quote(cred, safe='')}@{hostp}:{port}"
+        qs = urllib.parse.urlencode({k: v for k, v in q.items() if v})
+        return f"{base}?{qs}#{frag}" if qs else f"{base}#{frag}"
     if p == "vmess":
-        d = {"v": "2", "ps": remark, "add": host, "port": str(port),
-             "id": spec["cred"], "aid": str(spec.get("aid", 0)),
-             "scy": spec.get("scy", "auto"), "net": q.get("type", "tcp"), "type": "none",
-             "host": q.get("host", ""),
-             "path": q.get("path") or q.get("serviceName", ""),
-             "tls": "tls" if q.get("security") == "tls" else "",
+        d = {"v": "2", "ps": name, "add": host, "port": str(port), "id": cred,
+             "aid": str(spec.get("aid", 0)), "scy": spec.get("scy", "auto"),
+             "net": q.get("type", "tcp"), "type": "none", "host": q.get("host", ""),
+             "path": q.get("path") or q.get("serviceName", ""), "tls": "tls",
              "sni": q.get("sni", ""), "fp": q.get("fp", ""), "alpn": q.get("alpn", "")}
         d = {k: v for k, v in d.items() if v not in ("", None)}
         return "vmess://" + base64.b64encode(json.dumps(d, ensure_ascii=False).encode()).decode()
     if p == "ss":
-        ui = base64.urlsafe_b64encode(f"{spec['method']}:{spec['cred']}".encode()).decode().rstrip("=")
-        return f"ss://{ui}@{hostp}:{port}#{name}"
+        ui = base64.urlsafe_b64encode(f"{spec['method']}:{cred}".encode()).decode().rstrip("=")
+        return f"ss://{ui}@{hostp}:{port}#{frag}"
     raise ValueError(p)
 
 
-# ============================================================ источники и сбор
+def make_key(spec: dict) -> str:
+    raw = json.dumps(build_outbound(spec, "k", False), sort_keys=True).encode()
+    return hashlib.sha1(raw).hexdigest()[:16]
 
-def read_list(path: str, default: list[str]) -> list[str]:
-    p = Path(path)
-    if p.exists():
-        items = [l.strip() for l in p.read_text(encoding="utf-8").splitlines()]
-        items = [i for i in items if i and not i.startswith("#")]
-        if items:
-            return items
-    return list(default)
 
+@dataclass
+class Node:
+    spec: dict
+    category: str
+    key: str = ""
+    tcp_ms: Optional[float] = None
+    xray_ms: Optional[float] = None
+    svc_ok: int = 0
+    svc_total: int = 0
+    cc: str = ""
+    country: str = ""
+
+    @property
+    def host(self) -> str:
+        return self.spec["host"]
+
+    @property
+    def port(self) -> int:
+        return self.spec["port"]
+
+    def outbound(self, tag: str = "proxy") -> dict:
+        return build_outbound(self.spec, tag, FRAGMENT)
+
+
+# ------------------------------------------------------------ источники и сбор
 
 def parse_sources(text: str) -> list[tuple[str, str]]:
-    """Возвращает (url, category). Маркеры в sources.txt:
-    до '# white list' — black; после '# white list' — white; после '# lte' или '# 5g' — lte."""
+    """До '# white list' — black, после — white, после '# lte' или '# 5g' — lte."""
     mode, out, seen = "black", [], set()
     for raw in text.splitlines():
         line = raw.strip()
@@ -377,8 +423,16 @@ def parse_sources(text: str) -> list[tuple[str, str]]:
     return out
 
 
-async def load_sources(src: str) -> str:
-    if os.path.exists(src):
+def extract_links(text: str) -> list[str]:
+    t = text.strip()
+    if not re.search(r"(vless|vmess|trojan|ss)://", t[:3000], re.I):
+        with suppress(Exception):
+            t = b64decode_any(t)
+    return [ln.strip() for ln in t.splitlines() if LINK_RE.match(ln.strip())]
+
+
+async def load_text(src: str) -> str:
+    if Path(src).exists():
         return Path(src).read_text(encoding="utf-8")
     async with httpx.AsyncClient(headers={"User-Agent": UA}, timeout=30,
                                  follow_redirects=True) as c:
@@ -387,7 +441,7 @@ async def load_sources(src: str) -> str:
         return r.text
 
 
-async def fetch_subscription(client: httpx.AsyncClient, url: str) -> str:
+async def fetch(client: httpx.AsyncClient, url: str) -> str:
     for attempt in range(3):
         try:
             r = await client.get(url)
@@ -399,80 +453,75 @@ async def fetch_subscription(client: httpx.AsyncClient, url: str) -> str:
     return ""
 
 
-def extract_links(text: str) -> list[str]:
-    text = text.strip()
-    if not re.search(r"(vless|vmess|trojan|ss)://", text[:3000]):
-        with suppress(Exception):
-            text = b64decode_any(text)
-    return [l.strip() for l in text.splitlines()
-            if re.match(r"^(vless|vmess|trojan|ss)://\S+", l.strip())]
+async def collect() -> tuple[list[Node], Counter]:
+    sources = parse_sources(await load_text(SOURCES_URL))
+    stats: Counter = Counter()
+    stats["sources"] = len(sources)
+    log(f"Источников: {len(sources)}")
 
-
-async def collect(args) -> tuple[list[Node], Counter]:
-    sources = parse_sources(await load_sources(args.sources))
-    log(f"Источников: {len(sources)} "
-        f"(black={sum(c == 'black' for _, c in sources)}, "
-        f"white={sum(c == 'white' for _, c in sources)}, "
-        f"lte={sum(c == 'lte' for _, c in sources)})")
-
-    sem = asyncio.Semaphore(12)
+    sem = asyncio.Semaphore(10)
     async with httpx.AsyncClient(headers={"User-Agent": UA}, timeout=40,
                                  follow_redirects=True) as client:
         async def get(url: str, cat: str):
             async with sem:
-                return cat, await fetch_subscription(client, url)
-
+                return cat, await fetch(client, url)
         fetched = await asyncio.gather(*(get(u, c) for u, c in sources))
 
     rank = {"white": 0, "lte": 1, "black": 2}
-    fetched.sort(key=lambda x: rank.get(x[0], 9))  # white первым, чтобы дубли сохраняли категорию
+    fetched.sort(key=lambda x: rank[x[0]])     # белые источники имеют приоритет при дублях
 
-    stats: Counter = Counter()
-    exact: set[str] = set()
-    endpoints: set[tuple] = set()
+    seen_exact: set[str] = set()
+    seen_ep: set[tuple] = set()
     nodes: list[Node] = []
-
-    for cat, text in fetched:
-        for link in extract_links(text):
+    for cat, body in fetched:
+        for link in extract_links(body):
             stats["links"] += 1
             spec = parse_link(link)
             if spec is None:
                 stats["bad"] += 1
                 continue
-            if spec["proto"] == "vmess" and spec["q"].get("security") != "tls":
-                stats["vmess_no_tls"] += 1
-                continue
-            node = Node(spec=spec, category=cat, key=node_key(spec))
-            if node.key in exact:
-                stats["dup_exact"] += 1
+            if not valid_spec(spec):
+                stats["rejected"] += 1
                 continue
             ep = (spec["proto"], spec["host"], spec["port"], spec["cred"])
-            if args.dedup and ep in endpoints:
-                stats["dup_endpoint"] += 1
+            if ep in seen_ep:
+                stats["dup"] += 1
                 continue
-            exact.add(node.key)
-            endpoints.add(ep)
+            node = Node(spec=spec, category=cat, key=make_key(spec))
+            if node.key in seen_exact:
+                stats["dup"] += 1
+                continue
+            seen_ep.add(ep)
+            seen_exact.add(node.key)
             nodes.append(node)
-
     stats["unique"] = len(nodes)
+    log(f"Ссылок: {stats['links']}, отброшено: {stats['rejected'] + stats['bad']}, "
+        f"дублей: {stats['dup']}, уникальных: {len(nodes)}")
     return nodes, stats
 
 
-def make_sni_variants(nodes: list[Node], sni_list: list[str], per_node: int) -> list[Node]:
-    out: list[Node] = []
-    i = 0
+def load_list(path: Path, default: list[str]) -> list[str]:
+    extra = []
+    if path.exists():
+        extra = [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines()
+                 if ln.strip() and not ln.startswith("#")]
+    return list(dict.fromkeys(default + extra))
+
+
+def make_sni_variants(nodes: list[Node], snis: list[str], per: int) -> list[Node]:
+    out, i = [], 0
     for n in nodes:
         if n.spec.get("q", {}).get("security") not in ("tls", "reality"):
             continue
-        for _ in range(per_node):
+        for _ in range(per):
             spec = copy.deepcopy(n.spec)
-            spec["q"]["sni"] = sni_list[i % len(sni_list)]
+            spec["q"]["sni"] = snis[i % len(snis)]
             i += 1
-            out.append(Node(spec=spec, category=n.category, key=node_key(spec), sni_variant=True))
+            out.append(Node(spec=spec, category=n.category, key=make_key(spec)))
     return out
 
 
-# ============================================================ шаг 1: TCP
+# ------------------------------------------------------------ шаг 1: TCP
 
 async def tcp_check(host: str, port: int) -> Optional[float]:
     t0 = time.perf_counter()
@@ -486,16 +535,16 @@ async def tcp_check(host: str, port: int) -> Optional[float]:
     return (time.perf_counter() - t0) * 1000
 
 
-# ============================================================ xray: валидация и запуск
+# ------------------------------------------------------------ шаг 2: xray
 
-async def xray_test(xray_bin: str, cfg: dict, workdir: Path, name: str) -> bool:
-    """Проверка конфига без запуска сервера: xray run -test."""
-    path = workdir / f"test_{name}.json"
+async def xray_test(cfg: dict, name: str) -> bool:
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
+    path = WORK_DIR / f"{name}.json"
     path.write_text(json.dumps(cfg), encoding="utf-8")
     proc = None
     try:
         proc = await asyncio.create_subprocess_exec(
-            xray_bin, "run", "-test", "-c", str(path),
+            XRAY_BIN, "run", "-test", "-c", str(path),
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
         rc = await asyncio.wait_for(proc.wait(), 20)
         return rc == 0
@@ -508,20 +557,20 @@ async def xray_test(xray_bin: str, cfg: dict, workdir: Path, name: str) -> bool:
         path.unlink(missing_ok=True)
 
 
-async def validate_configs(nodes: list[Node], args, workdir: Path) -> list[Node]:
-    sem = asyncio.Semaphore(args.test_workers)
+async def validate(nodes: list[Node]) -> list[Node]:
+    sem = asyncio.Semaphore(TEST_CONC)
 
-    async def check(n: Node) -> bool:
+    async def chk(i: int, n: Node) -> bool:
         async with sem:
             try:
                 cfg = {"log": {"loglevel": "none"},
-                       "outbounds": [{**n.outbound(), "tag": "proxy"}]}
+                       "outbounds": [n.outbound("proxy"), FRAGMENT_OUT]}
             except Exception:
                 return False
-            return await xray_test(args.xray_bin, cfg, workdir, n.key)
+            return await xray_test(cfg, f"t{i}")
 
-    results = await asyncio.gather(*(check(n) for n in nodes))
-    return [n for n, ok in zip(nodes, results) if ok]
+    res = await asyncio.gather(*(chk(i, n) for i, n in enumerate(nodes)))
+    return [n for n, ok in zip(nodes, res) if ok]
 
 
 async def wait_port(port: int, timeout: float = 8.0) -> bool:
@@ -538,21 +587,19 @@ async def wait_port(port: int, timeout: float = 8.0) -> bool:
     return False
 
 
-async def probe_node(n: Node, port: int, timeout_svc: float) -> None:
+async def probe(n: Node, port: int) -> None:
     proxy = f"socks5://127.0.0.1:{port}"
-    async with httpx.AsyncClient(proxy=proxy, timeout=timeout_svc,
+    async with httpx.AsyncClient(proxy=proxy, timeout=XRAY_TIMEOUT,
                                  headers={"User-Agent": UA}) as c:
-        # Шаг 2: реальный трафик через xray
         t0 = time.perf_counter()
         try:
-            r = await c.get(LATENCY_URL, timeout=XRAY_TIMEOUT)
+            r = await c.get(LATENCY_URL)
             if r.status_code >= 500:
                 return
             n.xray_ms = (time.perf_counter() - t0) * 1000
         except Exception:
             return
 
-        # Шаг 3: заблокированные сервисы через тот же туннель
         async def one(u: str) -> bool:
             try:
                 r = await c.get(u)
@@ -561,34 +608,30 @@ async def probe_node(n: Node, port: int, timeout_svc: float) -> None:
                 return False
 
         res = await asyncio.gather(*(one(u) for u in BLOCKED_SERVICES))
-        n.services_ok = sum(res)
-        n.services_total = len(res)
+        n.svc_ok, n.svc_total = sum(res), len(res)
 
 
-async def run_xray_batch(nodes: list[Node], slot: int, args, workdir: Path) -> None:
-    base = args.port_base + slot * PORT_STRIDE
+async def run_batch(nodes: list[Node], slot: int) -> None:
+    base = PORT_BASE + slot * PORT_STRIDE
     ports = [base + i for i in range(len(nodes))]
     cfg = {
         "log": {"loglevel": "none"},
         "inbounds": [{"tag": f"in{i}", "listen": "127.0.0.1", "port": p, "protocol": "socks",
                       "settings": {"auth": "noauth", "udp": False}}
                      for i, p in enumerate(ports)],
-        "outbounds": [{**n.outbound(), "tag": f"out{i}"} for i, n in enumerate(nodes)],
-        "routing": {"domainStrategy": "AsIs",
-                    "rules": [{"type": "field", "inboundTag": [f"in{i}"],
+        "outbounds": [FRAGMENT_OUT] + [n.outbound(f"out{i}") for i, n in enumerate(nodes)],
+        "routing": {"rules": [{"type": "field", "inboundTag": [f"in{i}"],
                                "outboundTag": f"out{i}"} for i in range(len(nodes))]},
     }
-    path = workdir / f"batch_{slot}.json"
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
+    path = WORK_DIR / f"batch{slot}.json"
     path.write_text(json.dumps(cfg), encoding="utf-8")
     proc = await asyncio.create_subprocess_exec(
-        args.xray_bin, "run", "-c", str(path),
+        XRAY_BIN, "run", "-c", str(path),
         stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
     try:
         ready = await asyncio.gather(*(wait_port(p) for p in ports))
-        if not all(ready):
-            log(f"  слот {slot}: xray не поднял все порты, батч пропущен")
-            return
-        await asyncio.gather(*(probe_node(n, p, SERVICE_TIMEOUT) for n, p in zip(nodes, ports)))
+        await asyncio.gather(*(probe(n, p) for n, p, ok in zip(nodes, ports, ready) if ok))
     finally:
         with suppress(ProcessLookupError):
             proc.kill()
@@ -597,52 +640,48 @@ async def run_xray_batch(nodes: list[Node], slot: int, args, workdir: Path) -> N
         path.unlink(missing_ok=True)
 
 
-async def run_all(nodes: list[Node], args, workdir: Path, title: str) -> None:
+async def run_all(nodes: list[Node]) -> None:
     if not nodes:
         return
-    queue: asyncio.Queue[int] = asyncio.Queue()
-    for s in range(args.procs):
-        queue.put_nowait(s)
     batches = [nodes[i:i + BATCH_SIZE] for i in range(0, len(nodes), BATCH_SIZE)]
+    queue: asyncio.Queue[int] = asyncio.Queue()
+    for s in range(XRAY_PROCS):
+        queue.put_nowait(s)
     done = 0
 
     async def run(batch: list[Node]):
         nonlocal done
         slot = await queue.get()
         try:
-            await run_xray_batch(batch, slot, args, workdir)
+            await run_batch(batch, slot)
         except Exception as e:
-            log(f"  батч ошибка: {type(e).__name__}: {e}")
+            log(f"  батч: {type(e).__name__}: {e}")
         finally:
             queue.put_nowait(slot)
             done += 1
-            if done % 20 == 0 or done == len(batches):
-                log(f"{title}: батчей {done}/{len(batches)}")
+            if done % 10 == 0 or done == len(batches):
+                log(f"Шаги 2-3: батчей {done}/{len(batches)}")
 
     await asyncio.gather(*(run(b) for b in batches))
 
 
-def services_passed(n: Node, min_ratio: float) -> bool:
-    return bool(n.services_total) and n.services_ok / n.services_total >= min_ratio
-
-
-# ============================================================ геолокация и имена
+# ------------------------------------------------------------ геолокация и имена
 
 async def geolocate(hosts: list[str]) -> dict[str, tuple[str, str]]:
     result: dict[str, tuple[str, str]] = {}
-    hosts = sorted(set(h for h in hosts if h))
+    hosts = sorted(set(hosts))
     async with httpx.AsyncClient(timeout=30, headers={"User-Agent": UA}) as c:
         for i in range(0, len(hosts), 100):
             chunk = hosts[i:i + 100]
-            payload = [{"query": h, "fields": "status,country,countryCode,query"} for h in chunk]
+            payload = [{"query": h, "fields": "status,countryCode,country,query"} for h in chunk]
             try:
                 r = await c.post("http://ip-api.com/batch", json=payload)
-                for item in r.json():
-                    if item.get("status") == "success":
-                        result[item["query"]] = (item.get("countryCode", ""), item.get("country", ""))
+                for it in r.json():
+                    if it.get("status") == "success":
+                        result[it["query"]] = (it.get("countryCode", ""), it.get("country", ""))
             except Exception as e:
                 log(f"geo ошибка: {type(e).__name__}")
-            await asyncio.sleep(4.5)  # лимит ip-api batch
+            await asyncio.sleep(4.5)
     return result
 
 
@@ -657,57 +696,188 @@ def country_ru(cc: str, en: str) -> str:
     return RU_NAMES.get(cc, en or "Неизвестно")
 
 
-def build_client_config(n: Node, name: str, direct_domains: list[str]) -> dict:
-    """Полный клиентский конфиг Xray: российские домены напрямую, остальное через прокси."""
+def make_names(nodes: list[Node]) -> list[tuple[str, Node]]:
+    """Формат: '🇩🇪 Германия | 24 ms | Xqwil'. При совпадении добавляется номер."""
+    used: Counter = Counter()
+    out = []
+    for n in nodes:
+        base = f"{flag(n.cc)} {country_ru(n.cc, n.country)} | {round(n.xray_ms or 0)} ms | Xqwil"
+        used[base] += 1
+        out.append((base if used[base] == 1 else f"{base} ({used[base]})", n))
+    return out
+
+
+def description(count: int, kind: str) -> str:
+    now = datetime.now(MSK).strftime("%H:%M %d.%m.%Y")
+    head = [AUTHOR, f"серверов = {count}", f"последнее обновление = {now}"]
+    tail = [f"сайт = {SITE_LINK}"] + ([f"тг = {TG_LINK}"] if TG_LINK else [])
+    if kind == "white":
+        return " | ".join(head + tail + [KIND_TEXT[kind]])
+    return " | ".join(head + [KIND_TEXT[kind]] + tail)
+
+
+# ------------------------------------------------------------ выходные файлы
+
+def write_plain(name: str, title: str, kind: str, items: list[tuple[str, Node]]) -> None:
+    links = [render_link(n.spec, nm) for nm, n in items]
+    text = "\n".join([f"#profile-title: {title}", f"# {description(len(items), kind)}"]
+                     + links) + "\n"
+    (OUT_DIR / f"{name}.txt").write_text(text, encoding="utf-8")
+    (OUT_DIR / f"{name}_base64.txt").write_text(
+        base64.b64encode(text.encode("utf-8")).decode(), encoding="utf-8")
+
+
+def clash_proxy(n: Node, name: str) -> Optional[dict]:
+    s, q = n.spec, n.spec.get("q", {})
+    sec = q.get("security")
+    net = {"raw": "tcp", "splithttp": "xhttp"}.get((q.get("type") or "tcp").lower(),
+                                                    (q.get("type") or "tcp").lower())
+    base = {"name": name, "server": n.host, "port": n.port, "udp": True}
+    if n.spec["proto"] == "ss":
+        return {**base, "type": "ss", "cipher": n.spec["method"], "password": n.spec["cred"]}
+    if net not in ("tcp", "ws", "grpc", "h2"):
+        return None                       # xhttp и другие типы Clash не поддерживает
+    sni = q.get("sni") or q.get("host") or n.host
+    fp = q.get("fp") or "chrome"
+    p = n.spec["proto"]
+    d = dict(base)
+    if p == "vless":
+        d.update({"type": "vless", "uuid": n.spec["cred"], "network": net,
+                  "tls": sec in ("tls", "reality"), "servername": sni,
+                  "client-fingerprint": fp, "skip-cert-verify": False})
+        if q.get("flow"):
+            d["flow"] = q["flow"]
+        if sec == "reality":
+            d["reality-opts"] = {"public-key": q.get("pbk", ""), "short-id": q.get("sid", "")}
+    elif p == "vmess":
+        d.update({"type": "vmess", "uuid": n.spec["cred"], "alterId": n.spec.get("aid", 0),
+                  "cipher": n.spec.get("scy", "auto"), "network": net, "tls": True,
+                  "servername": sni, "client-fingerprint": fp, "skip-cert-verify": False})
+    elif p == "trojan":
+        d.update({"type": "trojan", "password": n.spec["cred"], "network": net,
+                  "sni": sni, "client-fingerprint": fp, "skip-cert-verify": False})
+    else:
+        return None
+    if net == "ws":
+        d["ws-opts"] = {"path": q.get("path") or "/", "headers": {"Host": q.get("host") or sni}}
+    if net == "grpc":
+        d["grpc-opts"] = {"grpc-service-name": q.get("serviceName", "")}
+    if net == "h2":
+        d["h2-opts"] = {"path": q.get("path") or "/", "host": [q.get("host") or sni]}
+    return d
+
+
+def clash_yaml(title: str, desc: str, items: list[tuple[str, Node]], direct: list[str]) -> str:
+    proxies, names = [], []
+    for nm, n in items:
+        d = clash_proxy(n, nm)
+        if d:
+            proxies.append(d)
+            names.append(nm)
+    lines = [f"# {title}", f"# {desc}", "proxies:"]
+    lines += [f"  - {json.dumps(p, ensure_ascii=False)}" for p in proxies]
+    group_names = (["AUTO"] if names else []) + names + ["DIRECT"]
+    lines.append("proxy-groups:")
+    lines.append("  - " + json.dumps({"name": "PROXY", "type": "select",
+                                      "proxies": group_names}, ensure_ascii=False))
+    if names:
+        lines.append("  - " + json.dumps({"name": "AUTO", "type": "url-test", "proxies": names,
+                                          "url": LATENCY_URL, "interval": 300,
+                                          "tolerance": 50}, ensure_ascii=False))
+    rules = ["GEOSITE,category-ads-all,REJECT"]
+    rules += [f"DOMAIN-SUFFIX,{d},DIRECT" for d in direct]
+    rules += ["GEOSITE,category-ru,DIRECT", "GEOIP,RU,DIRECT", "GEOIP,LAN,DIRECT",
+              "MATCH,PROXY"]
+    lines.append("rules:")
+    lines += [f"  - {json.dumps(r)}" for r in rules]
+    return "\n".join(lines) + "\n"
+
+
+def happ_config(n: Node, name: str, direct: list[str]) -> dict:
+    rules = [
+        {"type": "field", "domain": ["geosite:category-ads-all"], "outboundTag": "block"},
+        {"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"},
+        {"type": "field", "domain": ["geosite:category-ru"] + [f"domain:{d}" for d in direct],
+         "outboundTag": "direct"},
+        {"type": "field", "ip": ["geoip:ru"], "outboundTag": "direct"},
+        {"type": "field", "network": "tcp,udp", "outboundTag": "proxy"},
+    ]
     return {
         "remarks": name,
         "log": {"loglevel": "warning"},
-        "dns": {"servers": ["https://1.1.1.1/dns-query", "8.8.8.8"]},
+        "dns": {"servers": ["https://1.1.1.1/dns-query",
+                            {"address": "77.88.8.8", "domains": ["geosite:category-ru"]}],
+                "queryStrategy": "UseIPv4"},
         "inbounds": [
             {"tag": "socks-in", "listen": "127.0.0.1", "port": 10808, "protocol": "socks",
              "settings": {"auth": "noauth", "udp": True},
-             "sniffing": {"enabled": True, "destOverride": ["http", "tls"]}},
+             "sniffing": {"enabled": True, "destOverride": ["http", "tls", "quic"]}},
             {"tag": "http-in", "listen": "127.0.0.1", "port": 10809, "protocol": "http",
-             "sniffing": {"enabled": True, "destOverride": ["http", "tls"]}},
+             "sniffing": {"enabled": True, "destOverride": ["http", "tls", "quic"]}},
         ],
         "outbounds": [
-            {**n.outbound(), "tag": "proxy"},
+            n.outbound("proxy"),
             {"tag": "direct", "protocol": "freedom"},
             {"tag": "block", "protocol": "blackhole"},
+            FRAGMENT_OUT,
         ],
-        "routing": {
-            "domainStrategy": "IPIfNonMatch",
-            "rules": [
-                {"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"},
-                {"type": "field", "domain": [f"domain:{d}" for d in direct_domains],
-                 "outboundTag": "direct"},
-                {"type": "field", "network": "tcp,udp", "outboundTag": "proxy"},
-            ],
-        },
+        "routing": {"domainStrategy": "IPIfNonMatch", "rules": rules},
     }
 
 
-# ============================================================ этапы
+def write_all(nodes: list[Node], stats: Counter) -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (CONFIG_DIR / "clash").mkdir(parents=True, exist_ok=True)
+    direct = load_list(DATA_DIR / "ru_direct.txt", DEFAULT_DIRECT)
 
-async def stage_check(args) -> None:
-    out = Path(args.out)
-    workdir = out / ".tmp"
-    workdir.mkdir(parents=True, exist_ok=True)
+    named = make_names(sorted(nodes, key=lambda n: n.xray_ms or 1e9))
+    black = [(nm, n) for nm, n in named if n.category == "black"]
+    white = [(nm, n) for nm, n in named if n.category == "white"]
+    lte = [(nm, n) for nm, n in named if n.category == "lte"]
 
-    nodes, stats = await collect(args)
-    log(f"Ссылок: {stats['links']}, уникальных: {stats['unique']}, "
-        f"VMess без TLS отброшено: {stats['vmess_no_tls']}, "
-        f"дублей: {stats['dup_exact'] + stats['dup_endpoint']}")
+    write_plain("all", "Xqwil - ALL", "all", named)
+    write_plain("black", "Xqwil - BLACK", "black", black)
+    write_plain("white", "Xqwil - WHITE", "white", white)
+    write_plain("lte", "Xqwil - LTE", "lte", lte)
 
-    if args.sni_variants > 0:
-        variants = make_sni_variants(nodes, read_list(SNI_FILE, DEFAULT_RU_SNI), args.sni_variants)
-        nodes.extend(variants)
-        stats["sni_variants"] = len(variants)
-        log(f"SNI-варианты: {len(variants)}")
-    log(f"Всего к проверке: {len(nodes)}")
+    (CONFIG_DIR / "clash" / "blackList.clash").write_text(
+        clash_yaml("Xqwil - BLACK", description(len(black), "black"), black, direct),
+        encoding="utf-8")
+    (CONFIG_DIR / "clash" / "whiteList.clash").write_text(
+        clash_yaml("Xqwil - WHITE", description(len(white), "white"), white, direct),
+        encoding="utf-8")
+    (CONFIG_DIR / "blackList.json").write_text(
+        json.dumps([happ_config(n, nm, direct) for nm, n in black], ensure_ascii=False, indent=1),
+        encoding="utf-8")
+    (CONFIG_DIR / "whiteList.json").write_text(
+        json.dumps([happ_config(n, nm, direct) for nm, n in white], ensure_ascii=False, indent=1),
+        encoding="utf-8")
 
-    # Шаг 1: TCP по всем серверам
-    sem = asyncio.Semaphore(TCP_CONCURRENCY)
+    report = {
+        "updated": datetime.now(MSK).strftime("%Y-%m-%d %H:%M MSK"),
+        "stats": dict(stats),
+        "counts": {"all": len(named), "black": len(black),
+                   "white": len(white), "lte": len(lte)},
+        "by_country": dict(Counter(country_ru(n.cc, n.country) for _, n in named)),
+    }
+    (OUT_DIR / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
+                                         encoding="utf-8")
+
+
+# ------------------------------------------------------------ конвейер
+
+async def pipeline() -> None:
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
+    nodes, stats = await collect()
+
+    if SNI_VARIANTS > 0:
+        extra = make_sni_variants(nodes, load_list(DATA_DIR / "ru_sni.txt", DEFAULT_SNI),
+                                  SNI_VARIANTS)
+        nodes += extra
+        stats["sni_variants"] = len(extra)
+        log(f"SNI-варианты: {len(extra)}")
+
+    sem = asyncio.Semaphore(TCP_CONC)
 
     async def tcp(n: Node):
         async with sem:
@@ -715,156 +885,35 @@ async def stage_check(args) -> None:
 
     await asyncio.gather(*(tcp(n) for n in nodes))
     s1 = [n for n in nodes if n.tcp_ms is not None]
+    stats["tcp_ok"] = len(s1)
     log(f"Шаг 1 (TCP): прошли {len(s1)} из {len(nodes)}")
 
-    s1 = await validate_configs(s1, args, workdir)
-    log(f"Конфиг принят xray: {len(s1)}")
+    s1 = await validate(s1)
+    stats["xray_config_ok"] = len(s1)
+    log(f"xray принял конфиг: {len(s1)}")
 
-    # Шаги 2-3: реальный xray и блокируемые сервисы
-    await run_all(s1, args, workdir, "Шаги 2-3")
+    await run_all(s1)
     s2 = [n for n in s1 if n.xray_ms is not None]
-    s3 = [n for n in s2 if services_passed(n, args.services_min_ratio)]
-    log(f"Шаг 2 (Xray): прошли {len(s2)}; шаг 3 (сервисы >= {args.services_min_ratio:.0%}): {len(s3)}")
+    stats["xray_ok"] = len(s2)
+    log(f"Шаг 2 (xray): прошли {len(s2)}")
+
+    s3 = [n for n in s2 if n.svc_total and n.svc_ok / n.svc_total >= SERVICES_MIN]
+    stats["services_ok"] = len(s3)
+    log(f"Шаг 3 (сервисы >= {SERVICES_MIN:.0%}): прошли {len(s3)}")
 
     geo = await geolocate([n.host for n in s3])
     for n in s3:
-        n.country_code, n.country = geo.get(n.host, ("", ""))
+        n.cc, n.country = geo.get(n.host, ("", ""))
 
-    stats.update({"tcp_ok": len(s1), "xray_ok": len(s2), "services_ok": len(s3)})
-    data = {
-        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
-        "stats": dict(stats),
-        "nodes": [asdict(n) for n in s3],
-    }
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "alive.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    shutil.rmtree(workdir, ignore_errors=True)
-    log("alive.json сохранён")
-
-
-async def stage_region(args) -> None:
-    out = Path(args.out)
-    data = json.loads((out / "alive.json").read_text(encoding="utf-8"))
-    nodes = [Node(**d) for d in data["nodes"]]
-    for n in nodes:
-        n.xray_ms, n.services_ok, n.services_total = None, 0, 0
-    workdir = out / ".tmp"
-    workdir.mkdir(parents=True, exist_ok=True)
-    log(f"Шаг 4, регион '{args.probe}': конфигов {len(nodes)}")
-
-    valid = await validate_configs(nodes, args, workdir)
-    await run_all(valid, args, workdir, f"Шаг 4 ({args.probe})")
-
-    results = {}
-    for n in nodes:
-        ok = n.xray_ms is not None and services_passed(n, args.services_min_ratio)
-        results[n.key] = {"ok": bool(ok),
-                          "xray_ms": round(n.xray_ms, 1) if n.xray_ms else None,
-                          "services_ok": n.services_ok,
-                          "services_total": n.services_total}
-    (out / f"region_{args.probe}.json").write_text(
-        json.dumps({"probe": args.probe, "results": results}, ensure_ascii=False), encoding="utf-8")
-    shutil.rmtree(workdir, ignore_errors=True)
-    log(f"Регион '{args.probe}': ok={sum(r['ok'] for r in results.values())}")
-
-
-def write_outputs(nodes: list[Node], out: Path, direct_domains: list[str]) -> None:
-    json_dir = out / "json"
-    json_dir.mkdir(parents=True, exist_ok=True)
-    nodes = sorted(nodes, key=lambda n: n.xray_ms or 1e9)
-
-    buckets = {"all": [], "white": [], "black": [], "lte": []}
-    json_buckets = {"all": [], "white": [], "black": [], "lte": []}
-    for n in nodes:
-        name = (f"{flag(n.country_code)} {country_ru(n.country_code, n.country)} | "
-                f"{round(n.xray_ms or 0)} ms | Xqwil")
-        link = render_link(n.spec, name)
-        buckets["all"].append(link)
-        buckets[n.category].append(link)
-        try:
-            cfg = build_client_config(n, name, direct_domains)
-        except Exception:
-            continue
-        json_buckets["all"].append(cfg)
-        json_buckets[n.category].append(cfg)
-
-    for bucket, lines in buckets.items():
-        text = "\n".join(lines) + ("\n" if lines else "")
-        (out / f"{bucket}.txt").write_text(text, encoding="utf-8")
-        (out / f"{bucket}_base64.txt").write_text(
-            base64.b64encode(text.encode("utf-8")).decode(), encoding="utf-8")
-
-    for bucket, cfgs in json_buckets.items():
-        (json_dir / f"{bucket}.json").write_text(
-            json.dumps(cfgs, ensure_ascii=False), encoding="utf-8")
-
-
-def stage_final(args) -> None:
-    out = Path(args.out)
-    data = json.loads((out / "alive.json").read_text(encoding="utf-8"))
-    nodes = [Node(**d) for d in data["nodes"]]
-
-    files = sorted(glob.glob(str(Path(args.regions_dir) / "region_*.json")))
-    if files:
-        probes = [json.loads(Path(f).read_text(encoding="utf-8")) for f in files]
-        need = min(args.region_min_ok, len(probes))
-        before = len(nodes)
-        nodes = [n for n in nodes
-                 if sum(1 for p in probes if p["results"].get(n.key, {}).get("ok")) >= need]
-        log(f"Шаг 4 ({len(probes)} регион(а), нужно >= {need}): {before} -> {len(nodes)}")
-    else:
-        log("Региональные результаты не найдены, шаг 4 пропущен")
-
-    direct = read_list(DIRECT_FILE, DEFAULT_RU_DIRECT)
-    write_outputs(nodes, out, direct)
-
-    report = {
-        "updated": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
-        "alive_stats": data.get("stats", {}),
-        "total": len(nodes),
-        "by_category": dict(Counter(n.category for n in nodes)),
-        "by_country": dict(Counter(country_ru(n.country_code, n.country) for n in nodes)),
-        "regions_used": len(files),
-    }
-    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
-                                     encoding="utf-8")
-    log(f"Готово: {len(nodes)} конфигов")
+    write_all(s3, stats)
+    shutil.rmtree(WORK_DIR, ignore_errors=True)
+    log(f"Готово: {len(s3)} серверов")
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Xqwil VPN checker v2")
-    p.add_argument("--stage", choices=["check", "region", "final"], default="check")
-    p.add_argument("--out", default="output")
-    p.add_argument("--sources", default=os.environ.get("SOURCES_URL", DEFAULT_SOURCES_URL))
-    p.add_argument("--xray-bin", default=os.environ.get("XRAY_BIN", "xray"))
-    p.add_argument("--procs", type=int, default=int(os.environ.get("XRAY_PROCS", 4)),
-                   help="параллельных процессов xray")
-    p.add_argument("--port-base", type=int, default=20000)
-    p.add_argument("--test-workers", type=int, default=8)
-    p.add_argument("--services-min-ratio", type=float, default=0.5)
-    p.add_argument("--sni-variants", type=int, default=int(os.environ.get("SNI_VARIANTS", 1)),
-                   help="сколько SNI-вариантов создавать для TLS/Reality (0 = выключить)")
-    p.add_argument("--dedup", action=argparse.BooleanOptionalAction, default=True,
-                   help="удалять дубли по host+port+учётка")
-    p.add_argument("--probe", default="", help="регион: msk, spb ...")
-    p.add_argument("--regions-dir", default="output")
-    p.add_argument("--region-min-ok", type=int, default=1, help="сколько регионов должны пройти")
-    args = p.parse_args()
-
-    if args.stage in ("check", "region"):
-        if not (shutil.which(args.xray_bin) or os.path.exists(args.xray_bin)):
-            sys.exit(f"xray не найден: {args.xray_bin}")
-
-    if args.stage == "check":
-        import asyncio as _a
-        _a.run(stage_check(args))
-    elif args.stage == "region":
-        if not args.probe:
-            sys.exit("для --stage region нужен --probe")
-        import asyncio as _a
-        _a.run(stage_region(args))
-    else:
-        stage_final(args)
+    if not (shutil.which(XRAY_BIN) or Path(XRAY_BIN).exists()):
+        raise SystemExit(f"xray не найден: {XRAY_BIN}")
+    asyncio.run(pipeline())
 
 
 if __name__ == "__main__":
