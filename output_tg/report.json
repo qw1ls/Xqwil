@@ -1,19 +1,27 @@
 {
-  "updated": "2027-01-01 23:47:34 UTC",
+  "updated": "2027-01-02 06:31:15 UTC",
   "alive_stats": {
-    "raw": 1405,
-    "valid": 1342,
-    "dup_exact": 203,
+    "raw": 1404,
+    "valid": 1341,
+    "dup_exact": 191,
     "invalid_or_ads": 63,
-    "unique": 1139,
-    "checked": 1139,
-    "tcp_ok": 986,
-    "handshake_ok": 230,
-    "alive": 227
+    "unique": 1150,
+    "checked": 1150,
+    "tcp_ok": 1042,
+    "handshake_ok": 288,
+    "alive": 285
   },
-  "total": 227,
+  "total": 285,
   "by_country": {
-    "Неизвестно": 227
+    "Германия": 68,
+    "Неизвестно": 130,
+    "Нидерланды": 28,
+    "США": 8,
+    "Iran": 43,
+    "Франция": 4,
+    "Финляндия": 2,
+    "Польша": 1,
+    "Россия": 1
   },
   "regions_used": 0
 }
